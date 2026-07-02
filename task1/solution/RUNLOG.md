@@ -1030,3 +1030,36 @@ blend.
   weightings over the 9-member blend7 base (+cond_k100), gates at
   train>=max-0.015 then max val, submits winner, then condfam ALONE 5 min
   later. Cluster: samplingid cross-check pending in queue.
+
+- **2026-07-03T00:05:33+02:00** submit `scores_test_hsmm_blend8.jsonl` — v24 blend8 condfam_heavy: train 0.5027 val 0.5110 (condfam = full-vocab rank-0 channel member, val 0.5008 alone)
+  - HTTP 200 · response: `{'submission_id': 1149, 'status': 'success', 'score': 0.4678, 'previous_best': 0.4711, 'delta': -0.0033, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T00:12:00+02:00** submit `scores_test_hsmm_condfam.jsonl` — v24b condfam alone: cond-margin HSMM + full-vocab exact rank-0 channel; train 0.4603 val 0.5008 (best single-model val)
+  - HTTP 200 · response: `{'submission_id': 1166, 'status': 'success', 'score': 0.4063, 'previous_best': 0.4711, 'delta': -0.0648, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T00:17:46+02:00** submit `scores_test_hsmm_blend9.jsonl` — v25 blend9 ch_w4: condfam weight 4 over {plain,cond,joint,flatABM2}; train 0.5012 val 0.5133 (local val record)
+  - HTTP 200 · response: `{'submission_id': 1180, 'status': 'success', 'score': 0.4661, 'previous_best': 0.4711, 'delta': -0.005, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T00:18:38+02:00** submit `scores_test_hsmm_blend9.jsonl` — v25 blend9 ch_w4: condfam weight 4 over {plain,cond,joint,flatABM2}; train 0.5012 val 0.5133 (new local val record)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 247 seconds before sending another submission.', '_status_code': 429}`
+
+- **~01:00-01:35 continued cooking:**
+  - blend8 (condfam w3) public **0.4678** (id 1149) — best from this repo,
+    0.0033 behind the off-box 0.4711. blend9 (condfam w4): 0.4661 — weight 3
+    is the public optimum; blend weights are in the noise zone now.
+  - condfam ALONE public 0.4063 (id 1166): the rank-0 channel is
+    val-flattered standalone (transfer 0.81) but genuinely additive in
+    blends (0.4622→0.4678). Keep it a member, never a solo submission.
+  - **condmar** member (margin-BINNED full-vocab channel, 5 bins/key):
+    train 0.4459 / val 0.4828 — weaker than condfam; low-weight diversity
+    member only. blend10 pipeline armed (submits only if it beats blend8
+    locally).
+  - **hsmm-M3** member launched (cond-margin + 'mixed' 6th state over the
+    matched filter — the M3 emissions the earlier agent built, never
+    HSMM'd).
+  - **gap-atom HSMM** launched (`ablate_hsmm_gap.py`): exact-gap {12,16}
+    bonuses (observed 10.2%/2.7% vs geometric ~1.6%) via span-end mass
+    tracking in the semi-Markov DP. Gate: both splits vs cond.
+  - samplingid cluster job resubmitted CLEAN (15402191; the first one died
+    on a botched sed of the sbatch — multi-line srun continuation left
+    dangling. Lesson: write sbatch files whole, don't sed them.)

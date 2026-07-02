@@ -562,6 +562,33 @@ candidates are zero-downside beyond the 5-min cooldown):**
   - HTTP 200 · response: `{'submission_id': 586, 'status': 'success', 'score': 0.3892, 'previous_best': 0.3887, 'delta': 0.0005, 'improved': True, ...}`
   - **PUBLIC 0.3892 (id 586).** Day trajectory: … → 0.3811 → 0.3887 → **0.3892**.
 
+- **BOARD DRIFT ~20:00: Syntax Terror jumped to 0.4005 — we are task1
+  rank 2 again (gap 0.0113). Overall still rank 1** (task2 0.8357 rank 1,
+  task3 0.4481 rank 1, both teammate gains).
+
+- **Recall diagnosis on val (v11, thr@0.1%FPR=3.0 log-odds):** gumbel 0.70,
+  textseal 0.68, kgw 0.28, unigram 0.00 (1 span), **unknown 0.025 over
+  11113 tokens (~25% of wm mass, 87% of those spans fully missed)** — the
+  unknown pool is the biggest remaining target, kgw second.
+
+- **v12 'mixed' 6th state on EM-residual unknown spans: REJECTED twice.**
+  (a) channels-only emissions: train −0.0036 / val −0.0078 — the residual
+  spans are HIGH-p (median p_obs 0.89 vs clean 0.62): the watermark had no
+  sampling freedom there, channels are silent BY CONSTRUCTION, the state
+  just leaks. (b) + p-bin occupancy LLR (unknowns overweight top p-bins,
+  0.49 vs 0.34 frac p>0.9): CATASTROPHIC (train 0.04) — occupancy evidence
+  fires on every clean high-p token; 1/3 of clean mass shares the signature.
+  **Conclusion: the residual-unknown pool is structurally undetectable at
+  the token level with these channels; don't chase it again.**
+  (`ablate_mixed.py` kept for the record.)
+
+- **Also rejected:** per-doc baseline subtraction (all q/w down — the HMM
+  log-odds are already globally calibrated; per-doc shifts destroy pooled
+  ranking); span-assignment z threshold {2, 2.5, 4} (split-inconsistent
+  both directions, z=3 stays); 2nd EM iteration under v11 (±0.0005 noise);
+  unigram 2D with 7B u0 (noise); U_EDGES finer/coarser re-check under v11
+  (all down).
+
 - **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
   folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
   detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch
@@ -586,3 +613,57 @@ candidates are zero-downside beyond the 5-min cooldown):**
 
 - **2026-07-02T19:48:08+02:00** submit `scores_test_best.jsonl` — hmm v11: own-token bonus from unmasked channel LLRs at w=0.15 (was masked 0.25); train 0.3894->0.3926, val 0.4418->0.4426, both splits up vs v10
   - HTTP 200 · response: `{'submission_id': 586, 'status': 'success', 'score': 0.3892, 'previous_best': 0.3887, 'delta': 0.0005, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+---
+
+## SESSION HANDOFF — 2026-07-02 ~20:30 (supersedes the ~19:30 handoff above)
+
+**Board:** task1 public **0.3892** (id 586, v11) — **rank 2**, leader
+Syntax Terror **0.4005** (gap 0.0113, they jumped past our 0.3892 around
+20:00). **Overall rank 1** (task2 0.8357 + task3 0.4481, both rank 1,
+teammates). Deadline 2026-07-03 10:00 CEST.
+
+**Shipped best = `strategies/hmm_posterior/run_best.py` (v11), one command
+regenerates everything.** Stack: run.py (v4 base: 5-state HMM, EM, own
+bonus) + 2D kgw emission p×g0 (`ablate_kgw2d.py`, NB_G=2) + fa=1.5/fb=3.0
+transition scaling with pi from UNSCALED rates + EM thr 0.7 + **7B-generator
+p_obs (7 quantile bins) + 7B-generator greenmass g0** (both under
+`common/{pobs,greenmass}_cache/Qwen2.5-7B-Instruct/`, extraction scripts in
+`cluster/{pobs,greenmass}_cluster.py` + sbatch, seeds verified bit-exact) +
+unmasked own-token bonus w=0.15.
+
+**Session trajectory (public):** 0.3204 → 0.3219 (v5 2D kgw) → 0.3297 (v6
+fb×2) → 0.3381 (v7 fa1.5/fb3) → 0.3393 (v8 EM .7) → **0.3811 (v9 7B pobs)**
+→ 0.3887 (v10 7B g0) → 0.3892 (v11). The 7B swap was the session's big
+lever (+0.05 public); everything since is +0.001-0.008 increments.
+
+**Kill-list additions this session (do NOT retry):** p-bins ≠ 7 under 7B
+(and ≠ 4 under 0.5B); NB_G ≠ 2; HMM×window blend (any form); Erlang-2 /
+duration states; analytic gumbel f(r|p) EVEN with 7B p; analytic kgw
+q0=g0 closed form (fp16 mismatch kills it at the tail); per-family fb;
+pi-factor ≠ 100 (200+ is the clamp-inversion artifact); per-doc baseline
+subtraction; 'mixed' 6th state on residual unknowns (channels silent —
+those spans are high-p, structurally undetectable; occupancy LLR craters);
+z_thr ≠ 3; U_EDGES changes; EM iter 2; 7B entropy as conditioner (p_obs
+is the right variable, entropy is not).
+
+**Where the remaining recall is (val, v11):** gumbel 0.70 / textseal 0.68 /
+kgw 0.28 / unknown 0.025 (~25% of wm mass, high-p, likely unreachable).
+KGW is the only realistic pool left (8571 val tokens at 0.28).
+
+**Ideas NOT yet tried (for whoever resumes):**
+1. bf16/fp32 greenmass re-extraction (current is fp16; the analytic-q0
+   failure suggests logit precision matters at the tail — maybe exact-er
+   g0 unlocks NB_G=3-4 or the closed form).
+2. KGW span-level rescoring: two-pass with per-SPAN green-rate z added to
+   tokens inside detected spans (different from the dead window blend —
+   uses HMM segmentation, not fixed windows).
+3. Ask teammates what Syntax Terror-style scores need; their 0.4005 may be
+   a similar HMM — if they publish nothing, grind kgw.
+4. Cooldown is ~5 min; board keeps best-only, so ambiguous-close candidates
+   remain zero-downside to submit.
+
+**Gotchas:** unchanged from the 19:30 handoff (val architecture bias, 429
+stamps `.last_submit` → `force=True` retry, poll via
+`cluster/poll_leaderboard.py`, parse LAST json object). Everything through
+v11 + all caches is pushed to master.

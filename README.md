@@ -36,6 +36,37 @@ roles, SLURM job templates, and per-task submission format — including the
 important note that first SSH login each session needs a human present for
 MFA. The team's API key and shared config live in `cluster/team_config.sh`.
 
+## Recreate the cluster env locally
+
+The cluster lays each task out as a `uv` project with its dataset (and, for
+task2, the generative model) alongside. That layout is mirrored here under
+`task{N}/env/` (the Python env) and `task{N}/dataset/` (the data). Small files
+are committed; everything heavy is gitignored and rebuilt by scripts.
+
+| Cluster (`SeeWeedZ/…`) | Local | Committed (small) | Fetched by script (heavy, gitignored) |
+|---|---|---|---|
+| `watermark_localization/` | `task1/` | `env/{pyproject.toml,uv.lock,.python-version}`, `dataset/*.jsonl` (~31 MB), templates | — (jsonl small enough to commit) |
+| `MGI/` | `task2/` | `env/` lockfiles, templates | `dataset/data/` (900 PNGs, ~258 MB) + `dataset/model/` (RAR-XL + tokenizer, ~4.0 GB) |
+| `FL_Data_Reconstruction/` | `task3/` | `env/` lockfiles, templates | `dataset/{models,gradients}/` (~1.3 GB) |
+
+The cluster's shared `.uv/`, `.bootstrap/`, and `.cache/` (a JURECA scratch-quota
+workaround) are **not** mirrored — locally, default `~/.cache/uv` and
+`~/.cache/huggingface` are used.
+
+Drive it from the repo root (`uv` + `huggingface_hub` CLI required):
+
+```bash
+./setup_local.sh --all      # venvs + datasets + task2 model (everything)
+./setup_local.sh --envs     # build the three uv venvs only
+./setup_local.sh --data     # datasets only (skips task2's ~4 GB model)
+./setup_local.sh --model    # task2 RAR-XL + tokenizer weights only
+./setup_local.sh            # print help + a size guide, do nothing
+```
+
+Per-task equivalents: `task{N}/env/setup_local.sh` (build `.venv/` from
+`uv.lock`) and `task{N}/dataset/fetch_data.sh` (download from Hugging Face;
+task2's supports `--data-only` / `--model-only`).
+
 ## Fidelity tiers (what each folder means)
 
 - **brain_dead** — the minimal, toy-scale demo that makes the paper's core

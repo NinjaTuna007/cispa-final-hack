@@ -31,9 +31,24 @@ task2/**/model/
 **/rar_*.bin
 **/maskgit*.bin
 
+# local mirror of the cluster uv-projects: task{N}/env + task{N}/dataset
+# committed (small): env lockfiles (pyproject.toml, uv.lock, .python-version),
+# task templates, and task1's *.jsonl. regenerated (heavy, ignored below):
+# venvs (.venv/ above), run outputs, HF snapshot caches, task2 PNGs.
+# rebuild with the repo-root setup_local.sh -> task{N}/{env,dataset} scripts.
+task2/dataset/data/
+task*/**/output/
+task*/**/.cache/
+
+# task1 slides (local presentation assets, not code)
+task1/slides/
+
 # generated submission outputs (regeneratable via each task's build_submission.py;
 # task2's submission.npz alone is ~280MB, over GitHub's 100MB/file hard limit)
 task1/submission/
 task2/submission/
 task3/submission/
 task3/submission.pt
+
+# local leaderboard poll state (cluster/poll_leaderboard.py)
+cluster/.lb_state.json

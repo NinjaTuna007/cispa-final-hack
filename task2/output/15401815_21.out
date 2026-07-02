@@ -1,0 +1,7 @@
+task 21 -> gn [150:200] classes=generated/clf_top5.npy R=6
+device: cuda
+attention mode is flash
+  gn round 1/6: flip 100.00% (temp 0.90 eps 0.101)
+  gn round 2/6: flip 100.00% (temp 0.62 eps 0.142)
+  gn round 3/6: flip 100.00% (temp 0.52 eps 0.117)
+done!

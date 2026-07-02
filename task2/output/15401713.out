@@ -1,0 +1,12 @@
+device: cuda
+attention mode is flash
+  nm round 1/2: flip 0.00% (temp 0.41 eps 0.055)
+  nm round 2/2: flip 0.00% (temp 0.89 eps 0.044)
+saved /p/project1/training2625/nordqvist1/cispa-final-hack/task2/generated/nm/cand_000_004.npz  shape (4, 2, 256, 256, 3)  images with >=1 flipping candidate: 0.0%
+SMOKE_GM
+device: cuda
+attention mode is flash
+  gm round 1/2: flip 0.00% (temp 0.41 eps 0.055)
+  gm round 2/2: flip 0.00% (temp 0.89 eps 0.044)
+saved /p/project1/training2625/nordqvist1/cispa-final-hack/task2/generated/gm/cand_000_004.npz  shape (4, 2, 256, 256, 3)  images with >=1 flipping candidate: 0.0%
+done!

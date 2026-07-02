@@ -1,0 +1,4 @@
+task 5 -> gm [125:150]
+device: cuda
+attention mode is flash
+  gm round 1/6: flip 84.00% (temp 0.76 eps 0.149)

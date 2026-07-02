@@ -1,0 +1,6 @@
+device: cuda
+attention mode is flash
+  class 600: top5 [586, 847, 428, 917, 479]
+  class 650: top5 [215, 210, 211, 157, 192]
+  class 700: top5 [207, 213, 273, 160, 220]
+saved /p/project1/training2625/nordqvist1/cispa-final-hack/task2/generated/rar_top5_600_750.npy

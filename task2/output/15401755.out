@@ -1,0 +1,13 @@
+device: cpu; loading convnext_large.fb_in22k_ft_in1k ...
+input size 224, mean (0.485, 0.456, 0.406), std (0.229, 0.224, 0.225)
+  100/900  sample top1 451
+  200/900  sample top1 466
+  300/900  sample top1 130
+  400/900  sample top1 998
+  500/900  sample top1 589
+  600/900  sample top1 697
+  700/900  sample top1 586
+  800/900  sample top1 207
+  900/900  sample top1 571
+saved /p/project1/training2625/nordqvist1/cispa-final-hack/task2/generated/clf_top5.npy  (900,5); M/N/G top1 samples 451, 998, 586
+done!

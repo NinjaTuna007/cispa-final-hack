@@ -459,6 +459,19 @@ candidates are zero-downside beyond the 5-min cooldown):**
   - Day trajectory: 0.1694 → 0.1771 → 0.2585 → 0.2605 → 0.3204 → 0.3219
     → 0.3297 → **0.3381**.
 
+- **Post-v7 probes (REJECTED):** transition grid beyond the fa=1.5/fb=3
+  corner (fa 2-3, fb 4-6): everything worse on both splits — v7 sits on the
+  ridge. NB_G=3 under v7: both down (2 g0-bins stays). EM absorption
+  threshold sweep {0.3,0.5,0.7,0.8,0.9,0.95}: 0.7 is the peak.
+
+- **2026-07-02T19:31:47+02:00** submit `scores_test_best.jsonl` — hmm v8: EM absorption threshold 0.5->0.7 on v7; train 0.3127->0.3164, val 0.3838->0.3851, both splits up; consolidated in run_best.py
+  - HTTP 200 · response: `{'submission_id': 506, 'status': 'success', 'score': 0.3393, 'previous_best': 0.3381, 'delta': 0.0012, 'improved': True, ...}`
+  - **PUBLIC 0.3393 (id 506), rank 1 margin now +0.0031 over !!1337.**
+  - **`run_best.py` is now THE consolidated shipped-best script** (v5 2D kgw
+    + v7 transition scaling with safe pi + EM thr 0.7) — one command
+    regenerates train/val numbers and `scores_test_best.jsonl`.
+  - Day trajectory: … → 0.3297 → 0.3381 → **0.3393**.
+
 - **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
   folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
   detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch
@@ -468,3 +481,6 @@ candidates are zero-downside beyond the 5-min cooldown):**
 
 - **2026-07-02T19:06:08+02:00** submit `scores_test_trans2.jsonl` — hmm v7: v6 with fa=1.5 fb=3 (entry x1.5 exit x3, pi from unscaled rates); train 0.3118->0.3127, val 0.3811->0.3838, both splits up vs v6
   - HTTP 200 · response: `{'submission_id': 486, 'status': 'success', 'score': 0.3381, 'previous_best': 0.3297, 'delta': 0.0084, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T19:12:48+02:00** submit `scores_test_best.jsonl` — hmm v8: EM absorption threshold 0.5->0.7 on v7; train 0.3127->0.3164, val 0.3838->0.3851, both splits up; consolidated in run_best.py
+  - HTTP 200 · response: `{'submission_id': 506, 'status': 'success', 'score': 0.3393, 'previous_best': 0.3381, 'delta': 0.0012, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

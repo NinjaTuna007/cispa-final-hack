@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""SHIPPED BEST config, consolidated (v8). One command: python3 run_best.py
+
+Layers on top of run.py (v4), in the order they were validated:
+  v5: 2D kgw emission — 4 p-bins x 2 g0-bins (`common/greenmass_cache/`),
+      per-cell EMPIRICAL q0 from clean tokens and q1 from kgw spans.
+  v7: transition scaling fa=1.5 (entry), fb=3.0 (exit) applied to the ML
+      point fits AT SCORING TIME only; the prior pi is built from the
+      UNSCALED entry rates (scaling pi's a_tot is the fa>1 collapse artifact).
+  v8: EM span-absorption threshold 0.7 (was 0.5) — fewer, cleaner 'unknown'
+      re-assignments into the emission fits.
+
+Honest protocol preserved: fit train-only -> report both splits vs the v7
+baseline; refit train+val -> scores_test_best.jsonl.
+"""
+import importlib.util
+import os
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+FA, FB = 1.5, 3.0
+EM_THR = 0.7
+BASE_TRAIN, BASE_VAL = 0.3127, 0.3838   # v7 (id 486, public 0.3381)
+
+spec = importlib.util.spec_from_file_location(
+    "ablate_kgw2d", os.path.join(HERE, "ablate_kgw2d.py"))
+k2 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(k2)
+hmm = k2.hmm
+assert k2.NB_G == 2
+
+
+def em_fit(doc_list, thr=EM_THR):
+    """fit_params_em with a configurable absorption threshold."""
+    P0 = hmm.fit_params(doc_list)
+    logA = hmm.transition_matrix(P0)
+    lpi = _log_pi(P0)
+    orig = hmm.assign_family
+
+    def em_assign(obs, i, j):
+        fam = orig(obs, i, j)
+        if fam != "unknown":
+            return fam
+        L = hmm.emission_llr(obs, P0)
+        pf = hmm._full_posterior(L, logA, lpi)[i:j].mean(axis=0)
+        k = int(np.argmax(pf[1:])) + 1
+        return hmm.STATES[k] if pf[k] > thr else "unknown"
+
+    hmm.assign_family = em_assign
+    try:
+        return hmm.fit_params(doc_list)
+    finally:
+        hmm.assign_family = orig
+
+
+def _log_pi(P):
+    a_tot = sum(P["a"].values())
+    pi = np.array([1.0 - a_tot * 100] + [a_tot * 100 / (hmm.NF - 1)] * (hmm.NF - 1))
+    pi = np.maximum(pi, 1e-6)
+    return np.log(pi / pi.sum())
+
+
+def score(doc_obs, P):
+    Q = dict(P)
+    Q["a"] = {k: min(v * FA, 0.02) for k, v in P["a"].items()}
+    Q["b"] = {k: min(v * FB, 0.5) for k, v in P["b"].items()}
+    logA = hmm.transition_matrix(Q)
+    lpi = _log_pi(P)   # pi from UNSCALED rates
+    out = []
+    for obs in doc_obs:
+        L = hmm.emission_llr(obs, Q)
+        lo = hmm.forward_backward(L, logA, lpi)
+        out.append(lo + hmm.OWN_W * L[:, 1:].max(axis=1))
+    return out
+
+
+def main():
+    print(f"=== v8: 2D kgw + fa={FA} fb={FB} + EM thr={EM_THR} ===")
+    tr_rows, tr_obs = k2.load_split2("train")
+    va_rows, va_obs = k2.load_split2("validation")
+
+    P_tr = em_fit([(o, r["labels"]) for o, r in zip(tr_obs, tr_rows)])
+    t = hmm.pooled_tpr(score(tr_obs, P_tr), tr_rows)
+    v = hmm.pooled_tpr(score(va_obs, P_tr), va_rows)
+    print(f"  train {t:.4f} ({t-BASE_TRAIN:+.4f} vs v7)   "
+          f"val {v:.4f} ({v-BASE_VAL:+.4f} vs v7)")
+
+    P_all = em_fit([(o, r["labels"]) for o, r in
+                    zip(tr_obs + va_obs, list(tr_rows) + list(va_rows))])
+    te_rows, te_obs = k2.load_split2("test")
+    s_te = score(te_obs, P_all)
+    hmm.write_scores(te_rows, s_te, os.path.join(HERE, "scores_test_best.jsonl"))
+
+
+if __name__ == "__main__":
+    main()

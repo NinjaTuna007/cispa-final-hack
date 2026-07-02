@@ -40,7 +40,7 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 | oracle (score=label) | 1.0000 | — | — | metric ceiling check |
 | kgw | 0.0364 | in fusion | — | CUDA greenlists OK; single family vs all-family labels |
 | unigram | 0.0125 | in fusion | — | weak — greenlist RNG mismatch; likely a drag on max |
-| textseal_gumbel | 0.2336 | in fusion | — | **dominant signal** (2 of 4 families) |
+| textseal_gumbel (alone) | 0.2336 | YES (id 11) | 0.1474 | == max-fusion on public too → weak families add nothing; val→public = real generalization gap |
 | fuse:mean (all 3) | 0.1142 | no | — | mean dilutes the strong signal |
 | **fuse:max (all 3)** | **0.2336** | **YES (id 8)** | **0.1474** | val==textseal_gumbel; public < val → max likely adds test FPs from weak families |
 
@@ -56,6 +56,11 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 - **textseal_gumbel landed** (val TPR@0.1%FPR = **0.2336**) — the dominant signal. With all 3: fuse:max=0.2336 (==textseal_gumbel; weak families don't lift it at the operating point), fuse:mean=0.1142 (dilution).
 - **SUBMITTED (id 8, HTTP 200): public score = 0.1474** with fuse:max(all 3), on user request ("something is better than nothing" — but textseal_gumbel had landed, so this is ~0.23-class not 0.04). **val 0.2336 vs public 0.1474 gap.** Hypothesis: max inflates scores (val mean pred 0.607) so kgw/unigram add false positives on the public subset that weren't in the 90-doc validation. Cooldown now active (~5 min).
 - **Next (improve, then resubmit after cooldown):** (a) try **textseal_gumbel ALONE** (drop the weak families that may be adding test FPs); (b) **drop unigram / down-weight** via a calibrated weighted fusion or a meta-model fit on validation with CV. Note: unigram resume FAILED (subagent state gone) — dropping it is likely better than fixing it anyway.
+- **SUBMITTED (id 11): textseal_gumbel ALONE = 0.1474 — TIED with id 8 (max-fusion).** Hypothesis (max adds FPs) **rejected**: max == textseal_gumbel on public too, so KGW/Unigram contribute nothing at 0.1% FPR. The 0.2336→0.1474 drop is a **real generalization gap** on the dominant detector. Best on board stays **0.1474**.
+- **Levers left:** (a) improve textseal_gumbel robustness/localization (dominant — real ML work, uncertain gain); (b) CV-fit meta-model to extract any KGW contribution (likely marginal); (c) **STRATEGIC: task2 & task3 have NO submission → we are "not ranked overall" until they do.** Overall rank = mean of normalized scores across all 3 tasks; a baseline on each is worth more than squeezing task1.
 
 - **2026-07-02T13:16:16+02:00** submit `submission.jsonl` — fuse:max(textseal_gumbel+kgw+unigram) — val TPR@0.1%FPR=0.2336
   - HTTP 200 · response: `{'submission_id': 8, 'status': 'success', 'score': 0.1474, 'message': 'Submission accepted. Public-split score shown; the held out subset determines the final ranking.', '_status_code': 200}`
+
+- **2026-07-02T13:22:39+02:00** submit `submission_textseal_gumbel.jsonl` — textseal_gumbel ALONE (drop weak families) — val 0.2336; testing max-fusion FP hypothesis vs id8=0.1474
+  - HTTP 200 · response: `{'submission_id': 11, 'status': 'success', 'score': 0.1474, 'previous_best': 0.1474, 'delta': 0.0, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`

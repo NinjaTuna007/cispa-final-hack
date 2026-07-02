@@ -6,14 +6,17 @@ Handoff doc for anyone picking this up. **Live detail** is in [`RUNLOG.md`](RUNL
 
 | | Val TPR@0.1%FPR | Public score | Submission |
 |---|---|---|---|
-| **Shipped best** | **0.2722** | **0.1694** | id **49** — `submission_entropy.jsonl` |
+| **Shipped best** | 0.2624 | **0.2585** | id **352** — `strategies/hmm_posterior/scores_test.jsonl` |
+| prior best (window family) | 0.2805 | 0.1771 | id 253 — multiscale mean |
 
-**Config:** `strategies/textseal_gumbel_entropy/run.py` — TextSeal + Gumbel-Max PRF detection, entropy-weighted window statistic **`w = √H`**, window half-width **`H = 22`**, entropy proxy **`Qwen/Qwen2.5-0.5B-Instruct`**, edge-gated centered window, max over gumbel/textseal channels.
+**Config:** `strategies/hmm_posterior/run.py` — **5-state HMM** {clean, gumbel, textseal, kgw, unigram} with per-token log-likelihood-ratio emissions per channel (exact null CDFs for the PRF channels; Bernoulli green-bit LLRs for KGW/unigram; entropy-binned watermarked densities fit from family-assigned labeled spans), forward-backward, output = per-token **log-odds** of watermarked-vs-clean (not the posterior probability — that saturates and destroys the tail ranking).
 
-Regenerate scores:
+**Read this before trusting val numbers:** the HMM's val (0.2624) is *below* the window model's (0.2805), but its public is *massively higher* (0.2585 vs 0.1771) — val→public ratio ≈0.99 vs ≈0.62. The 90-doc val split is architecture-biased (the window model's H was tuned on it). Use val only to compare variants *within* one architecture; use the public split for structural decisions.
+
+Regenerate scores (needs GPU only for the cached KGW greenlists / entropy, both already cached):
 
 ```bash
-cd task1/solution/strategies/textseal_gumbel_entropy
+cd task1/solution/strategies/hmm_posterior
 python3 run.py
 ```
 
@@ -21,7 +24,7 @@ Submit (reads API key from `cluster/team_config.sh`, ~5 min cooldown):
 
 ```bash
 cd task1/solution
-python3 -m common.submit strategies/textseal_gumbel_entropy/scores_test.jsonl "note"
+python3 -m common.submit strategies/hmm_posterior/scores_test.jsonl "note"
 ```
 
 ---
@@ -33,7 +36,7 @@ solution/
 ├── common/           # data, metric, harness, submit, entropy cache loader
 ├── strategies/
 │   ├── textseal_gumbel/          # base PRF detector (no entropy)
-│   ├── textseal_gumbel_entropy/  # ★ best detector + diagnostics (_tune*, _diag*)
+│   ├── textseal_gumbel_entropy/  # ★ best detector: run_multiscale.py (shipped) + run.py (single-scale) + diagnostics (_tune*, _diag*)
 │   ├── kgw/                      # CUDA-correct greenlist detector
 │   ├── unigram/                  # weak (RNG mismatch)
 │   ├── fusion_meta/              # supervised multi-family fusion (CV)
@@ -54,9 +57,11 @@ Each strategy folder has `run.py` → `scores_validation.jsonl` + `scores_test.j
 |---|---|---|---|---|
 | `submission.jsonl` | 8 | 0.1474 | 0.2336 | max-fusion(textseal_gumbel + kgw + unigram) |
 | `submission_textseal_gumbel.jsonl` | 11 | 0.1474 | 0.2336 | textseal_gumbel alone (same as max → weak families useless) |
-| **`submission_entropy.jsonl`** | **49** | **0.1694** | **0.2722** | **★ entropy √H, 0.5B, H=22** |
-| `submission_entropy7b.jsonl` | 70 | 0.1595 | 0.2856 | 7B entropy, H=24 — higher val, **worse public** |
-| `strategies/token_stack/submission_kgw_boost.jsonl` | 176 | 0.1392 | 0.2793 | zc + KGW tail boost — **failed on public** (bad rank norm on test) |
+| `submission_entropy.jsonl` | 49 | 0.1694 | 0.2722 | entropy √H, 0.5B, H=22 |
+| `submission_entropy7b.jsonl` | 70 | 0.1595 | 0.2856 | 7B entropy, H=24 — higher val, worse public |
+| `strategies/token_stack/submission_kgw_boost.jsonl` | 176 | 0.1392 | 0.2793 | zc + KGW tail boost, logistic calib — grid-searched single point, **regressed on public** despite val/train lift |
+| **`strategies/textseal_gumbel_entropy/scores_test_multiscale.jsonl`** | **253** | **0.1771** | **0.2805** | **★ BEST — mean(z) over H=[16,22,30]** — not max; see "What worked" #5 |
+| `strategies/textseal_gumbel_entropy/scores_test_multiscale_kgw.jsonl` | 275 | 0.1681 | 0.2931 | + entropy-weighted KGW hinge boost — val/train both up, **regressed on public** (2nd KGW-hinge to fail this way, see RUNLOG) |
 | `strategies/fusion_meta/submission_meta.jsonl` | — | — | 0.24 CV | histGB fusion — not submitted to board |
 | `strategies/token_stack/submission_token_stack.jsonl` | — | — | — | LogReg token stack — not submitted |
 
@@ -71,6 +76,8 @@ Each strategy folder has `run.py` → `scores_validation.jsonl` + `scores_test.j
 3. **KGW on CUDA** — `torch.randperm` on CPU gives a different permutation; ~1/3 of KGW tokens look clean. `kgw/kgw_detector.py` uses CUDA and passes bit-exact selfcheck vs official repo.
 
 4. **Single-scale H=22 + edge gate** — after implementing TextSeal paper §6 (multi-scale dyadic cover, greedy extraction), all variants **regressed badly**. Our metric (pooled per-token TPR@0.1% FPR) is misaligned with the paper’s document-level FWER localization objective.
+
+5. **Multi-scale — but MEAN, not MAX, across nearby scales.** §6's own max-over-scales failed (below), but that only rules out *that* combine rule, not multi-scale itself. Averaging z across `H=[16,22,30]` (correlated windows → the null tail barely inflates, unlike max of near-independent order statistics) lifted **both** val (0.2722→0.2805) and train (0.1939→0.2113). A 3000-resample doc-level bootstrap gave 95% CI `[-0.011, +0.025]` (not decisive alone — matches the team's own val-noise floor), but since the leaderboard only keeps each team's best score, submitting was risk-free and it landed **+0.0077 public, new best (0.1771)**.
 
 ---
 
@@ -137,6 +144,39 @@ python3 strategies/token_stack/kgw_boost.py
 ```
 
 Cluster entropy (7B): see `cluster/entropy_cluster.py`, `entropy_7b.sbatch` — outputs under `entropy_7b/` on scratch; copy to `common/entropy_cache/Qwen2.5-7B-Instruct/`.
+
+---
+
+## Current status / what's next (2026-07-02T18:10+02:00)
+
+Public **0.2585** (id 352, `hmm_posterior`) — **rank 4** on task1, overall
+rank 3. Leader (`!!1337`) at 0.336 = 1.30x us (was 1.9x this morning).
+
+**How we got here (the audit that mattered):** per-family recall of the old
+window detector was gumbel 0.574 / textseal 0.418 / **kgw 0.002 / unigram
+0.000 / unknown 0.001** — ~45% of watermarked mass at zero recall. The
+signals were there all along (KGW spans: green 0.403 vs 0.25; unigram spans:
+0.821 vs 0.5 — the "RNG mismatch" verdict was wrong). Four attempts to add
+KGW *through a window statistic* failed on public (hinge ×2, gated-max,
+quantile-max); the **HMM posterior** (`strategies/hmm_posterior/`) is what
+harvested it — and its val→public ratio is ≈0.99 vs the window model's 0.62.
+
+**A teammate independently submitted 0.216 (~17:30, outside this repo) —
+find out what they did and merge ideas; it beat our window-family best.**
+
+**Next levers on the HMM (none tried yet):**
+1. **Recover gumbel/textseal sharpness** — HMM val recall dropped vs window
+   (0.474 vs 0.574 gumbel). Candidates: add own-token LLR bonus to the
+   log-odds; edge-gate the posterior; duration-explicit HSMM transitions.
+2. **Unigram channel is currently inert** (q1 fit found 0 train spans →
+   LLR 0 everywhere). Hand-set q1≈0.75 from the measured 0.821 (token-id
+   dedup) — small mass (~1-3%) but free.
+3. **Emission upgrades:** one EM pass (include 'unknown' spans by soft
+   assignment); finer entropy bins; per-token q1 for KGW computed from proxy
+   logits (P(green|logits+δ) exactly) instead of entropy-binned empirical.
+4. **Blend with window model** — rank-blend looked split-inconsistent
+   locally, but local splits under-rank the HMM; a posterior-gated window z
+   (window score only where HMM agrees) may beat both. Public is the arbiter.
 
 ---
 

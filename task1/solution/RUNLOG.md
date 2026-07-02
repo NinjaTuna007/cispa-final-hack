@@ -42,10 +42,16 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 | unigram | 0.0125 | in fusion | — | weak — greenlist RNG mismatch; likely a drag on max |
 | textseal_gumbel (alone) | 0.2336 | YES (id 11) | 0.1474 | == max-fusion on public too → weak families add nothing; val→public = real generalization gap |
 | fusion_meta (histGB+entropy) | 0.2407 (CV) | no | — | best meta-fusion; used OLD detector → below entropy detector alone |
-| **textseal_gumbel_entropy (√H, H=22, 0.5B)** | **0.2722** | **YES (id 49)** | **0.1694** | **BEST ON BOARD** — entropy-weighted (Qwen2.5-0.5B proxy) |
-| textseal_gumbel_entropy_7b (√H, H=24) | 0.2856 | YES (id 70) | 0.1595 | 7B (cluster A100) entropy — HIGHER val, LOWER public → val-overfit; best stays 0.1694 |
+| textseal_gumbel_entropy (√H, H=22, 0.5B) | 0.2722 | YES (id 49) | 0.1694 | entropy-weighted (Qwen2.5-0.5B proxy) — superseded below |
+| textseal_gumbel_entropy_7b (√H, H=24) | 0.2856 | YES (id 70) | 0.1595 | 7B (cluster A100) entropy — HIGHER val, LOWER public → val-overfit |
 | fuse:mean (all 3) | 0.1142 | no | — | mean dilutes the strong signal |
-| **fuse:max (all 3)** | **0.2336** | **YES (id 8)** | **0.1474** | val==textseal_gumbel; public < val → max likely adds test FPs from weak families |
+| fuse:max (all 3) | 0.2336 | YES (id 8) | 0.1474 | val==textseal_gumbel; public < val → max likely adds test FPs from weak families |
+| kgw_boost (zc + relu(kgw) tail, logistic calib) | 0.2793 | YES (id 176) | 0.1392 | grid-searched single point; regressed on public despite val/train lift — overfit to the grid |
+| multiscale mean H=[16,22,30] (√H, 0.5B) | 0.2805 | YES (id 253) | 0.1771 | best window-family model — mean (not max) of z across nearby scales; **val→public ratio only 0.62** |
+| multiscale + entropy-KGW hinge boost (c=3.5,lam=3) | 0.2931 | YES (id 275) | 0.1681 | val/train both up, bootstrap P(delta>0)=0.88 — did NOT transfer; 2nd KGW-hinge to fail on public despite clean local signal |
+| gated_family_max3 (kgw thru gated window, s=g/γ) | 0.2902 | YES (id 346) | 0.1742 | 4th KGW-window-fusion public failure — KGW-in-a-window is dead here |
+| (teammate submission, unknown method) | — | YES | 0.216 | submitted outside this box ~17:20-17:45; reconcile with them |
+| **hmm_posterior (5-state HMM, LLR emissions, log-odds)** | **0.2624** | **YES (id 352)** | **0.2585** | **BEST ON BOARD** — full 4-family model; val→public ≈ 0.99 (!); kgw recall 0.002→0.102; val UNDER-ranked it vs window (val is architecture-biased) |
 
 ## Log
 
@@ -102,3 +108,182 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 
 - **2026-07-02T16:11:05+02:00** submit `submission_kgw_boost.jsonl` — kgw tail boost on entropy zc: c=4.0 lam=16 val=0.2793 train=0.2026 vs baseline val=0.2722 public-best=0.1694
   - HTTP 200 · response: `{'submission_id': 176, 'status': 'success', 'score': 0.1392, 'previous_best': 0.1694, 'delta': -0.0302, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **MULTI-SCALE AVERAGING (new lever, unlike the failed §6 max/greedy multiscale).**
+  Leaderboard check before resuming work: public rank 6/N at 0.1694 vs leader
+  `!!1337` at 0.336 (~2x) — real headroom, "diminishing returns" was about our
+  *own* search space, not about the task being solved. Reopened the multiscale
+  question with the one combine rule never tried: **unweighted MEAN of z across
+  nearby scales** (not max — max is what inflated the null tail catastrophically
+  in the §6 experiment). Sweep of mean over H=[16,22,30] vs [22,44], [22,44,66],
+  [14,22,34,50] etc.: only *nearby* scales help; wider spreads regress on both
+  splits (dilution), matching the §6 lesson that bigger windows alone don't
+  help. Best small, low-tuning config: **mean H=[16,22,30], equal weight** →
+  **train 0.2113 (+0.0174 vs 0.1939), val 0.2805 (+0.0083 vs 0.2722)** — both
+  splits move the same direction, unlike kgw_boost's single grid-searched point.
+  - **Bootstrap check (3000 doc-resamples) before trusting it:** delta mean
+    +0.0103, std 0.0092, 95% CI **[-0.011, +0.025]** (crosses zero), P(delta>0)
+    = **0.85**. Confirms the team's own 0.02 "noise floor" heuristic is
+    well-calibrated (≈2×bootstrap-std) — this lift is real-but-not-decisive,
+    not a slam dunk.
+  - **Submitted anyway — asymmetric risk.** The leaderboard keeps only the
+    best score per team (confirmed by every non-improving submission in this
+    log: `improved: False`, previous best unchanged), so a submission here
+    has zero downside to the standing score, only cooldown cost. Built
+    `strategies/textseal_gumbel_entropy/run_multiscale.py` (same logistic
+    calibration as `run.py`, only the combine rule differs), validated with
+    the real `validate_predictions()`, submitted.
+
+- **2026-07-02T16:57:51+02:00** submit `scores_test_multiscale.jsonl` — multiscale mean H=[16,22,30] equal-weight (untested combine rule vs prior max/greedy multiscale failures); val 0.2805 vs baseline 0.2722, train 0.2113 vs 0.1939; bootstrap 95% CI [-0.011,+0.025] P(delta>0)=0.85 -- not decisive but leaderboard keeps best-only so safe to try
+  - HTTP 200 · response: `{'submission_id': 253, 'status': 'success', 'score': 0.1771, 'previous_best': 0.1694, 'delta': 0.0077, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+  - **Public delta lands inside the ~0.62 val→public ratio band predicted from
+    the val delta** (0.0083 × 0.62 ≈ 0.005–0.01) — the 85%-confidence bootstrap
+    bet paid off. **Shipped config is now `run_multiscale.py` (mean
+    H=[16,22,30]), not `run.py` (single H=22). Best on board: 0.1771 (id 253).**
+  - **Tried next, no gain: Gaussian-kernel window** (continuous analogue of
+    discrete multi-scale mean, sigma 8–22, no scale cap) — **worse than
+    baseline at every sigma tested** (val 0.13–0.16 vs baseline 0.27). Root
+    cause: this quick version dropped the boxcar detector's **edge gate**
+    (min of left/right half-window z vs margin t0, which suppresses
+    boundary-halo FPs) — not a clean comparison, so this doesn't rule out
+    kernel windows, just rules out this ungated implementation. Re-deriving
+    a gated Gaussian-kernel z (analogous edge test using kernel-weighted
+    half-sums) is the natural next step if picking this up again, not done
+    here for time. **Not submitted** (no local lift to justify it).
+  - **Still open (not attempted this session, see README "Current status"):**
+    per-channel-independent scale sets (gumbel ≠ textseal), soft/logistic
+    per-family blending instead of the hinge-shaped kgw_boost, and whether
+    the ~2x gap to the leaderboard leader implies a structurally different
+    approach (e.g. inferring the active family per span) rather than more
+    tuning on this same detector.
+
+- **ENTROPY-WEIGHTED KGW + hinge boost (tried, did not transfer).** Motivation:
+  KGW's own detector (`kgw/run.py`) already does multi-scale mean over 5
+  window halves but has **no entropy weighting**, unlike the TextSeal/Gumbel
+  channel — and a KGW-watermarked span is *invisible* to that channel (no PRF
+  correlation), so any real KGW recall we recover is new signal, not a
+  refinement. Entropy-weighted KGW alone (Kish-effective-N weighted Bernoulli
+  z, same `w=√H` treatment as run_multiscale.py): val 0.0364→0.0442 (weak
+  alone, as expected — gamma=0.25/delta=1.5 is a far smaller per-token signal
+  than a full PRF). Naive max-fusion with it still regresses (same "adds FPs"
+  failure as the original 3-family max-fusion). A hinge tail-boost on top of
+  the multiscale baseline (`zc + lam*relu(kgw_entropy - c)`, c=3.5 lam=3.0,
+  grid-searched + wider grid confirmed not a boundary artifact) lifted **both**
+  splits: val 0.2805→0.2931 (+0.0126), train 0.2113→0.2244 (+0.0131).
+  - **Bootstrap (2000 doc-resamples):** delta mean +0.0097, std 0.0086, 95% CI
+    `[-0.012, +0.023]`, P(delta>0)=0.88 — same "real but not decisive" profile
+    as the multiscale win that DID transfer. Submitted on the same
+    zero-downside logic (best-score-only leaderboard).
+  - **SUBMITTED id 275 → public 0.1681, did NOT improve** (best stays 0.1771,
+    delta −0.0091). This time the 88%-confidence bet didn't pay off — matches
+    kgw_boost's earlier lesson that **any KGW-derived hinge/tail-boost term
+    is fragile on public** even when it looks clean on both local splits.
+    Two-for-two on "KGW contribution via a hinge/relu shape fails on public";
+    the hinge shape itself (not just the raw-vs-entropy-weighted KGW
+    statistic) looks like the common failure point — a smoother (e.g.
+    logistic-blend) combination might be worth trying before another
+    KGW-based hinge. **Shipped config is unchanged: `run_multiscale.py`,
+    best on board 0.1771 (id 253).**
+
+- **2026-07-02T17:09:54+02:00** submit `scores_test_multiscale_kgw.jsonl` — multiscale H=[16,22,30] + entropy-weighted KGW hinge boost (c=3.5,lam=3.0); val 0.2931 vs multiscale-only 0.2805, train 0.2244 vs 0.2113; bootstrap 95%CI[-0.012,+0.023] P(delta>0)=0.88 -- KGW spans invisible to gumbel/textseal channel, new recall not just refinement
+  - HTTP 200 · response: `{'submission_id': 275, 'status': 'success', 'score': 0.1681, 'previous_best': 0.1771, 'delta': -0.0091, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **Two more follow-ups tried, both rejected LOCALLY (no submission burned):**
+  1. **Logistic-blend of (zc, kgw_entropy) instead of a hinge.** Fit fairly —
+     weights fit on TRAIN only, evaluated on held-out VALIDATION (no grid
+     search on val at all, the cleanest generalization test run this
+     session) — at every L2 strength tried (0.1–100): **worse than zc alone
+     on BOTH splits** (train 0.207 vs 0.211, val 0.277 vs 0.2805). Root
+     cause: standard logistic regression optimizes overall likelihood, not
+     the extreme 0.1%-FPR tail — it's the wrong loss for this metric. Rules
+     out "smoother combination" as the fix for the hinge's public-transfer
+     failures; the fusion problem is deeper than the combine-rule's shape.
+  2. **Per-channel-independent scale sets** (gumbel `H`-set ≠ textseal
+     `H`-set, several combinations around `[16,22,30]`): no config beat the
+     shared-scale baseline on val; the one with the best train delta
+     (gumbel=[12,18,24], textseal=[16,22,30], train 0.2292) *regressed* on
+     val (0.2760) — inconsistent direction, looks like train-side noise, not
+     a real effect. Confirms the earlier `_tune3_perchannel.py` finding
+     (shared H is already the joint optimum) still holds at multi-scale too.
+  3. **Unigram vocab_size re-investigation** (checking whether it's a
+     KGW-style fixable RNG bug): re-read `strategies/unigram/REPORT.md` in
+     full — the green-list RNG construction (`sha256 seed -> np.random.
+     default_rng -> shuffle`) is **already verified byte-exact** against the
+     reference repo; the actual gap is an **unpublished `vocab_size`**
+     (best-guess `model.config.vocab_size=152064`, not confirmed correct).
+     The report also documents a **dead end already found**: searching for
+     the right `vocab_size` by maximizing the green-token z-score on labeled
+     positives is invalid — arbitrary vocab_size choices (151910, 500000,
+     10^6) all produce |z|>8, i.e. the z-score is confounded by
+     vocab_size-independent stylistic differences between watermarked and
+     clean text, not real green-list signal. **No new idea found here this
+     session** — RUNLOG's top-line "Unigram: RNG mismatch" summary (line 42)
+     is an imprecise shorthand for this `vocab_size`-uncertainty + dead-end,
+     not a simple fixable bug like KGW's CUDA/CPU permutation issue.
+
+- **FROM-SCRATCH AUDIT (user request: assume everything before was wrong).**
+  The one number nobody had measured: **per-family recall** of the shipped
+  multiscale detector, via span-level family assignment (argmax of 4
+  independent span z's — gumbel/textseal PRF means, kgw green-frac,
+  unigram fixed-greenlist frac — z>=3 else unknown). Validation:
+  | family | % of wm tokens | recall |
+  |---|---|---|
+  | gumbel | 27.9% | 0.574 |
+  | textseal | 28.7% | 0.418 |
+  | kgw | 18.7% | **0.002** |
+  | unigram | 2.7% | **0.000** |
+  | unknown | 22.0% | **0.001** |
+  **~45% of watermarked mass had ZERO recall** — the ~2x gap to the leader is
+  exactly this shape. Span emission measurements: KGW spans green rate
+  **0.403 vs 0.25 null** (strong, recoverable — its uselessness was a
+  detector/fusion failure, not absent signal); "unknown" spans
+  kgw_green=0.308 (a big chunk is low-entropy KGW); unigram spans **0.821 vs
+  0.5 null** with the vocab_size=152064 fixed greenlist — the old "unigram
+  RNG mismatch" verdict was WRONG (the greenlist works; the family is just
+  rare, ~1-3%, and ultra-low-entropy, median H=0.09, repetition-heavy).
+
+- **NEW ARCHITECTURE: `strategies/hmm_posterior/` — 5-state HMM, forward-
+  backward posterior log-odds.** States {clean, gumbel, textseal, kgw,
+  unigram}; per-token per-channel LLR emissions (exact null CDFs for the PRF
+  channels — r uniform, fused textseal Gamma(2,½); Bernoulli green-bit LLRs
+  for kgw/unigram; entropy-binned wm densities fit from family-assigned
+  spans; non-novel/unscored tokens emit LLR 0 and inherit evidence from
+  neighbors via transitions — the principled replacement for windowing).
+  Output = per-token log-odds of any-wm vs clean (NOT posterior probability —
+  probabilities saturate at 1.0 and flatten the ranking the tail-FPR metric
+  needs; log-odds keep it). Submission maps log-odds to [0,1] by linear
+  rescale of clip(±30) — rank-preserving, no sigmoid tail collapse.
+  - Local: train 0.2783 (fit split, partly in-sample), **val 0.2624** — below
+    the window detector's 0.2805, but val per-family recall showed the tradeoff:
+    kgw 0.002→**0.102** (50x), gumbel 0.574→0.474, textseal 0.418→0.390.
+    Family coverage vs within-span sharpness.
+  - Also tried en route (all measured, all documented for posterity):
+    posterior-probability output (val 0.2481 — saturation), rank-blend with
+    window z (split-inconsistent), null-quantile max fusion (tie collapse),
+    log-survival-calibrated max (val regressed — HMM posterior halo:
+    clean tokens adjacent to spans keep elevated posterior for ~50 tok since
+    KGW clean evidence is only −0.06 nats/token), kgw-only-HMM channel max.
+
+- **2026-07-02T17:49:39+02:00** submit gated_family_max3 `scores_test.jsonl` — gumbel+textseal+KGW through the same entropy-weighted edge-gated multiscale window (s=g/gamma var=3; the old kgw stat had NO edge gate); train 0.2143 val 0.2902, only config lifting both splits
+  - HTTP 200 · response: `{'submission_id': 346, 'status': 'success', 'score': 0.1742, 'previous_best': 0.216, 'delta': -0.0418, 'improved': False, ...}`
+  - **0.1742 < 0.1771: FOURTH KGW-window-fusion variant to fail on public**
+    (hinge ×2, gated-max, and implicitly quantile-max). KGW-in-a-window is
+    dead on this dataset; the HMM is the only structure that harvested it.
+  - **NOTE: `previous_best: 0.216` — a TEAMMATE submitted 0.216 from outside
+    this box (~17:20-17:45 window, shared API key, not via common/submit.py —
+    not in this RUNLOG, nothing new in the cluster team folder since 16:51).
+    Find out what it was and reconcile.**
+
+- **2026-07-02T17:54:59+02:00** submit hmm_posterior `scores_test.jsonl` — HMM posterior (5 states, LLR emissions, forward-backward log-odds); train 0.2783, val 0.2624; kgw family recall 0.002->0.102 on val; public arbitrates family-coverage vs sharpness
+  - HTTP 200 · response: `{'submission_id': 352, 'status': 'success', 'score': 0.2585, 'previous_best': 0.216, 'delta': 0.0425, 'improved': True, ...}`
+  - **PUBLIC 0.2585 — NEW BEST, +0.0425 over the teammate's 0.216, +0.0814
+    over this morning's 0.1771.** Rank 6→4 on task1, overall rank 3. Leader
+    gap cut from ~1.9x to 1.30x (0.336/0.2585).
+  - **THE key generalization fact: HMM val→public ratio ≈ 0.99 (0.2624→0.2585)
+    vs the window detector's ~0.62 (0.2805→0.1771).** The 90-doc val split
+    systematically favored the val-tuned window model; the HMM's probabilistic
+    structure (emissions fit on train, exact nulls, no window-size tuning)
+    generalizes almost losslessly. Val is a BAD arbiter between architectures —
+    trust it only within an architecture family, and prefer public (4.4x
+    bigger) for structural comparisons.
+  - **Shipped best is now `strategies/hmm_posterior/run.py` (id 352).**

@@ -23,6 +23,14 @@
   G→M ~80%, G→N ~85%. The `G→` blocks are the residual gap and appear
   intrinsically capped (~82%) by the detector's autoencoder Stage-1 — which is
   the MGI paper's whole thesis (generated images are hard to disguise as real).
+- **G→M is at a confirmed 2D optimum (do not keep tuning it).** A parallel sweep
+  of ~13 G→M configs + 4 spliced-into-v8 submissions maps the L_A↔Δ frontier:
+  score tracks *both* the Stage-1 `L_A` and the Stage-2 member-Δ, and v8's
+  operating point (Δ≈36, L_A≈6) is optimal. Off-frontier tests all lost —
+  Δ45/L_A5.2 (0.9029, fails Stage-1), Δ34/L_A6.5 (0.8991), Δ22/L_A7.5 (0.8861),
+  aggressive L_A (v6, 0.8918). **Offline (L_A, Δ) does NOT predict the real
+  score** (candidate `d` looked best offline, scored worst-but-one), so this is
+  black-box search vs a 120 s-cooldown oracle — not worth more submissions.
 - The task is **evasion, not detection**: flip a hidden detector's verdict on
   1800 images across 6 directions (`M→N`, `M→G`, `N→M`, `N→G`, `G→M`, `G→N`,
   300 each), scored `DetectorScore × (1 − MSE)`, averaged over all 1800. Minimal,

@@ -947,3 +947,31 @@ blend.
   **HSMM-cond train 0.4805 / val 0.4764 (best local val ever)**,
   HSMM-joint 0.4703/0.4643. v22 = z-blend {plain, cond, joint} (+ optional
   flat-trio members) next; test members generating.
+
+- **2026-07-02T23:06:56+02:00** submit `scores_test_hsmm_cond.jsonl` — v21b menu-HSMM over cond-margin emissions: train 0.4805 val 0.4764 (best local val ever); exact-duration matched filter x argmax-margin channels
+  - HTTP 200 · response: `{'submission_id': 1010, 'status': 'success', 'score': 0.421, 'previous_best': 0.4688, 'delta': -0.0478, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T23:21:04+02:00** submit `scores_test_hsmm_blend.jsonl` — v22 = equal z-blend {HSMM-plain, HSMM-cond, HSMM-joint, flat-A count-HMM}: train 0.5199 val 0.4943; three matched-filter members + one flat duration member
+  - HTTP 200 · response: `{'submission_id': 1043, 'status': 'success', 'score': 0.45, 'previous_best': 0.4688, 'delta': -0.0188, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T23:26:51+02:00** submit `scores_test_hsmm_blend6.jsonl` — v22b = 2:2:2:1:1:1 z-blend {HSMM plain,cond,joint + flat A,B,M2}: train 0.5080 val 0.4989 (best local val ever) [delayed: queued submit died silently, resubmitting]
+  - HTTP 200 · response: `{'submission_id': 1061, 'status': 'success', 'score': 0.4622, 'previous_best': 0.4688, 'delta': -0.0065, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **v22/v22b blends (menu-HSMM trio + flat members):**
+  - v22 = eq {HSMM plain,cond,joint} + flat_A, id 1043: **public 0.4500**
+    (train 0.5199 / val 0.4943).
+  - v22b = 2:2:2:1:1:1 {HSMM trio + flat A,B,M2}, id 1061: **public 0.4622**
+    (train 0.5080 / val 0.4989, best local val) — **0.0065 from the standing
+    0.4688.** Transfer 0.926. NOTE: the first attempt to queue this
+    submission died silently (subshell cwd bug) — verify queued submits
+    actually fire.
+  - Single-model datapoints en route: HSMM-plain public 0.4195 (id 984),
+    HSMM-cond public 0.4210 (id 1010).
+- In flight: 3 local HSMM-cond config variants (fa 1.0/2.0, em_thr 0.5) as
+  extra ensemble members; cluster job **15401997** re-extracting top-K
+  margins at **K=100** (was 40) for a sharper cond member. Cluster SSH was
+  down (user's IP changed, keys refreshed ~23:30) — working again.
+- Gap analysis (checked, weaker prior): clean-gap atoms {12, 16} exist
+  (chat-template turn boundaries, ~13% of gaps) but gaps are otherwise
+  broad (248 unique). 29% of docs START mid-span (position-0 spans);
+  HSMM already models spans-at-0. Not yet exploited: gap-atom prior.

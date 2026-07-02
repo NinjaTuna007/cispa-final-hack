@@ -55,6 +55,9 @@ task3/submission/
 task3/submission.pt
 
 # local leaderboard poll state (cluster/poll_leaderboard.py)
-cluster/.lb_state.json
+cluster/.lb_*
+cluster/.lb_snapshot.json
 cluster/.lb_poll.log
 cluster/.lb_poll.pid
+cluster/.lb_report.pid
+task1/solution/common/topk_cache/Qwen2.5-7B-Instruct/test.npz

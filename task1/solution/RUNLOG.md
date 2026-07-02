@@ -705,6 +705,53 @@ to the kill-list):**
 2. Cooldown is ~5 min; board keeps best-only, so ambiguous-close candidates
    remain zero-downside to submit.
 
+---
+
+## THE BIG-JUMP ATTACK — 2026-07-02 ~20:35-21:35 (public 0.3914 → 0.4169, RANK 1)
+
+Directive: stop knob-turning, find structural gaps, leaderboard (not the
+90-doc val) arbitrates.
+
+**The killer feature — argmax-consistency margins.** Gumbel-max generation
+is `x_t = argmax_v R_v^{1/p_v}`; every detector so far (ours + the paper's)
+only scored the OBSERVED token's R. The losing candidates carry evidence
+too. New cluster extraction `topk_cluster.py` (job 15401344, top-40
+candidate ids+probs per position, `common/topk_cache/`, ~5 min) + the
+bit-exact PRF gives per token/key
+`margin = score(obs) − max_{v≠obs} score(v)`.
+Sanity: in the TOP p-bin (the "structurally undetectable" pool) margin AUC
+0.664 vs u_g 0.556 — the first signal that reaches high-p tokens.
+- v15a additive margin channel: FAILED (margin correlates with u/p —
+  double-counting; train 0.363).
+- **v15b `run_argmax2.py`: margin as part of a (p×u×margin) table.** Two
+  modes, BOTH useful as ensemble members:
+  - `cond` (v11 fine emissions + margin-given-(p,u) extra): train 0.4184.
+  - `joint` (3D joint table): train 0.3779 / val 0.4467.
+
+**Submissions this leg** (server cooldown confirmed ~5 min after success —
+429s at 11s/107s/295s remaining; `force=True` only skips the LOCAL guard):
+- v15 cond-margin+count alone: public 0.3889 (id 736) — below v14. Margin
+  alone shifts errors, doesn't dominate.
+- GBM v1 (56-feat supervised, `stacked_gbm/run.py`): val 0.3821 — feature
+  leakage (HMM features computed on fit docs). v2 (`run2.py`) cross-fits
+  2 folds + argmax features: val 0.3975. Still below HMM — 180 docs is too
+  little for 60 features. 0.5margin+0.5GBM blend: public 0.3985 (id 785).
+- v16 0.3·v13+0.7·v15 z-blend: public 0.4046 (id 770).
+- **v18 = EQUAL z-blend of {v13 count, v15 cond-margin+count, M2
+  joint-margin+count}: train 0.4191 / val 0.4647 → PUBLIC 0.4169 (id 796),
+  TASK1 RANK 1** (+0.0086 over the teammate's 0.4083 which appeared
+  ~21:05 outside this box, +0.0081 over Syntax Terror 0.4088). Board:
+  **rank 1 on ALL THREE tasks, overall rank 1.**
+- Boundary-halo attack rejected twice en route: oracle says halo removal
+  is worth +0.06 val, but CUSUM/erosion/kadane trims either never fire
+  usefully or trim watermarked tokens 2:1 — the HMM boundary is already
+  ML-optimal given the emissions. (86% of val FPs are within 10 tokens of
+  a true span boundary — the prize exists but needs better boundary
+  EVIDENCE, not post-hoc trimming.)
+
+Note: `common/topk_cache/` train/val committed; test.npz is 189MB (>github
+100MB limit) — regenerate via `cluster/topk_cluster.py` job (~5 min).
+
 **Gotchas:** unchanged from the 19:30 handoff (val architecture bias, 429
 stamps `.last_submit` → `force=True` retry, poll via
 `cluster/poll_leaderboard.py`, parse LAST json object). Everything through
@@ -718,3 +765,24 @@ v11 + all caches is pushed to master.
 
 - **2026-07-02T20:25:45+02:00** submit `scores_test_countens.jsonl` — hmm v14: 5-config z-ensemble over the count-augmented HMM (v13 x v12); train 0.3977 (tie), val 0.4447->0.4463; ambiguous-close, zero-downside
   - HTTP 200 · response: `{'submission_id': 664, 'status': 'success', 'score': 0.3914, 'previous_best': 0.3903, 'delta': 0.001, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T20:57:18+02:00** submit `scores_test_margin.jsonl` — hmm v15: argmax-consistency margin channels (top-40 candidates x bit-exact PRF, conditional (p,u,margin) LLR) + count prior; train 0.3978->0.4184, val 0.4430; leaderboard arbitrates
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 11 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T20:57:52+02:00** submit `scores_test_margin.jsonl` — hmm v15: argmax-consistency margin channels (top-40 candidates x bit-exact PRF, conditional (p,u,margin) LLR) + count prior; train 0.3978->0.4184, val 0.4430; leaderboard arbitrates
+  - HTTP 200 · response: `{'submission_id': 736, 'status': 'success', 'score': 0.3889, 'previous_best': 0.3914, 'delta': -0.0025, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T21:03:06+02:00** submit `scores_test_gbm.jsonl` — stacked GBM v1: 56-feature supervised scorer (channels+HMM stack+rolling windows), train-only val 0.3821 (overfit run, public data point per leaderboard-is-truth)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 295 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T21:15:26+02:00** submit `scores_test_blendAB.jsonl` — hmm v16: 0.3*v13(count) + 0.7*v15(argmax-margin) z-blend; train 0.4132 val 0.4534 (best local yet); complementary errors between geometry-driven and margin-driven models
+  - HTTP 200 · response: `{'submission_id': 770, 'status': 'success', 'score': 0.4046, 'previous_best': 0.4083, 'delta': -0.0038, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T21:23:31+02:00** submit `scores_test_blendBC.jsonl` — blend v17: 0.5*margin-HMM + 0.5*cross-fitted GBM (z-normalized); val 0.4534 = local best; members are architecture-orthogonal
+  - HTTP 200 · response: `{'submission_id': 785, 'status': 'success', 'score': 0.3985, 'previous_best': 0.4083, 'delta': -0.0099, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T21:26:43+02:00** submit `scores_test_blendABM.jsonl` — blend v18: equal z-blend of v13(count) + v15(cond-margin+count) + M2(joint-margin+count); train 0.4191 val 0.4647, best local; three orthogonal emission parameterizations
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 107 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T21:28:52+02:00** submit `scores_test_blendABM.jsonl` — blend v18: equal z-blend of v13(count) + v15(cond-margin+count) + M2(joint-margin+count); train 0.4191 val 0.4647, best local; three orthogonal emission parameterizations
+  - HTTP 200 · response: `{'submission_id': 796, 'status': 'success', 'score': 0.4169, 'previous_best': 0.4083, 'delta': 0.0086, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

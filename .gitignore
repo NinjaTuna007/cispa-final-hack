@@ -13,3 +13,12 @@ venv/
 *.safetensors
 checkpoints/
 outputs/
+
+# Task 3 (task3/ = FL Data Reconstruction): keep the small templates committed,
+# ignore the heavy HF data (~1.3GB, re-pull it) + HF snapshot artifacts + the
+# regenerable recon montages (reconstructed private faces — keep local).
+task3/dataset/models/
+task3/dataset/gradients/
+task3/dataset/.cache/
+task3/dataset/.gitattributes
+task3/recon/*.png

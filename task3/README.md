@@ -1,13 +1,21 @@
-# Task 3 — Curious Abandon Honesty (FL trap weights)
+# Task 3 — FL Data Reconstruction from Gradients
 
-✅ **Highest-confidence task** — paper predates the cutoff. `paper/summary.md` is
-substantive; all three implementations run and demonstrate the attack.
+Reconstruct 1536 private training images (12 models × 128) from shared FL
+gradients. Malicious/curious-server setting; white-box models + gradients.
 
-| Tier | Run | Status |
-|---|---|---|
-| brain_dead | `python brain_dead/reconstruct_single.py` | ✅ exact single-example x = dW/db |
-| middle_ground | `python middle_ground/trap_reconstruct.py` | ✅ trap weights recover a full summed batch |
-| carbon_copy | `python carbon_copy/attack.py` | ✅ multi-client + secure aggregation, ~55% exact recovery |
+**→ Read [`task.md`](task.md) first — it is the source of truth** (full spec,
+verified per-model reconnaissance, dataset findings, and the validated attack).
+Strategy log lives in [`APPROACHES.md`](APPROACHES.md).
 
-**Remaining TODOs:** exact trap-weight scaling constant, negative-half init
-variant, multi-step FedAvg, image-domain experiments (see summary).
+| Item | What |
+|---|---|
+| `task.md` | Definitive task brief + verified model/dataset intel + attack plan |
+| `APPROACHES.md` | Running log of reconstruction approaches |
+| `recon/inspect_data.py` | Dumps per-model architecture + gradient stats |
+| `recon/analytic_mlp.py` | Validated analytic reconstruction for the 4 MLP models → `partial_submission_mlp.pt` |
+| `dataset/` | `task_template.py` + `submission_template.py` + `requirements.txt` (committed); models/gradients gitignored (~1.3 GB) — re-pull per `task.md` |
+| `paper/` | `curious_abandon_honesty.pdf` (method), `Tasks-Final.pdf`, `summary.md` |
+
+**Status:** MLP models (1, 4, 5, 8) reconstruct to recognizable faces via the
+analytic attack. CNN (2, 3, 6, 7, 10, 12) and ViT (9, 11) models still to build —
+see the per-model triage table and difficulty tiers in `task.md`.

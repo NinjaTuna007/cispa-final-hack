@@ -293,3 +293,30 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 
 - **2026-07-02T18:27:11+02:00** submit `scores_test.jsonl` — hmm_posterior v3: emissions conditioned on OBSERVED-TOKEN PROBABILITY p_obs (0.5B proxy, 4 quantile bins) instead of entropy; train 0.2989 val 0.3558 (paired bootstrap vs v2: +0.090, CI[+0.016,+0.206], P>0=0.992); kgw q1 gradient now physical (0.518 low-p -> 0.268 high-p) [retry: first upload timed out mid-send]
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 23 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T18:32:54+02:00** submit `scores_test.jsonl` — hmm_posterior v4: p_obs-binned emissions (4 quantile bins, 0.5B proxy) + one EM iteration absorbing 'unknown' spans via posterior (35 spans, 20 kgw); train 0.3015 val 0.3718 vs v2 0.2809/0.2679; both levers lifted both splits independently
+  - HTTP 200 · response: `{'submission_id': 406, 'status': 'success', 'score': 0.3204, 'previous_best': 0.2605, 'delta': 0.06, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **HMM v2→v4 sprint (all three levers lifted both splits before submission):**
+  - **v2 (id 375, public 0.2605):** own-token LLR bonus (`OWN_W=0.25`,
+    recovers within-span sharpness the pure posterior flattens) + unigram
+    channel activated via q1 floor 0.75 (fit had 0 train spans → dead channel).
+  - **v3 (folded into v4's submission):** emissions conditioned on
+    **observed-token probability p_obs** (new `common/pobs.py` GPU pass,
+    cached in `common/pobs_cache/`) instead of entropy — val 0.2679→0.3558,
+    paired bootstrap vs v2: +0.090, CI [+0.016,+0.206], P(>0)=0.992. The kgw
+    q1-vs-p gradient is physical: 0.518 (lowest-p bin) → 0.268 (highest).
+    **Negative result to remember:** the fully-analytic gumbel emission
+    f(r|p)=(1/p)·r^((1-p)/p) CRATERED (train 0.069) — proxy-p error explodes
+    through the exponent; p-binned *empirical* histograms are the robust form.
+  - **v4 (id 406, public 0.3204):** + one EM iteration — 'unknown' spans
+    re-assigned by mean span posterior (>0.5), absorbing 35 spans (20 kgw)
+    into emission fits; train 0.3015, val 0.3718. A 2nd EM iteration is
+    converged (±0.001). val→public 0.86 for v4 (vs 0.99 for v1 — some EM/p-bin
+    gain was val-local, but most transferred).
+  - **Board after v4: task1 rank 3 (0.3204 vs leader 0.336 — gap 0.016),
+    OVERALL RANK 2.** Day trajectory: 0.1694 → 0.1771 → 0.2585 → 0.2605 → 0.3204.
+  - In flight: `common/greenmass.py` — per-token exact KGW green mass g0
+    (full per-position CUDA greenlists × proxy softmax) and unigram mass u0;
+    exact q1 via the δ-shift closed form q1 = e^δ·g0/(e^δ·g0+1−g0). Next
+    candidate: per-token exact-q1 KGW/unigram emissions.

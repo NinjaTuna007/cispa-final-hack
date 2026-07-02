@@ -33,13 +33,13 @@ results transcribed from the PDF.
 
 | Task | Summary | Code fidelity to the real method |
 |---|---|---|
-| task1 (MGI) | **verified** | `brain_dead`/`middle_ground` are real MI baselines the paper itself shows *fail* at MGI; `carbon_copy` still needs a rewrite as the real 3-stage Data Circuit Breaker (DCB) cascade |
+| task1 (MGI) | **verified** | all 3 tiers run: `brain_dead`/`middle_ground` are real MI baselines the paper itself shows *fail* at MGI; `carbon_copy` is now a faithful numpy-toy of the real 3-stage Data Circuit Breaker (DCB) cascade (AE filter → MIA on survivors → cross-generator attribution) |
 | task2 (FL trap weights) | **verified** | all 3 tiers run and implement the real analytic-reconstruction attack |
-| task3 (TextSeal) | **verified** | all 3 tiers currently implement green/red-list watermarking, but TextSeal is built on **Gumbel-max** — mechanism needs swapping in all three tiers (see task's `paper/summary.md` for the exact map) |
+| task3 (TextSeal) | **verified** | all 3 tiers now implement TextSeal's real **Gumbel-max** base scheme: single-key embed/detect (`brain_dead`), geometric-cover localization (`middle_ground`), and dual-key + entropy-weighted distillation radioactivity (`carbon_copy`) |
 
-Anything marked 🔴/🟡 in a task's README or summary is a known gap between the
-current code and the real paper — check that task's `paper/summary.md`
-"Reproduction map" section for exactly what to implement next.
+The reproduction gaps flagged 🔴/🟡 in earlier drafts of the task READMEs are
+now closed. Check each task's `paper/summary.md` "Reproduction map" for exactly
+what each tier implements.
 
 ## Running things
 
@@ -51,8 +51,8 @@ pip install numpy
 python <the_script>.py
 ```
 
-Verified runnable now: all of task2's tiers, task1's `brain_dead` +
-`middle_ground`, task3's `brain_dead` + `middle_ground` + the `carbon_copy`
-simulation. The `carbon_copy` files for task1/task3 intentionally raise
-`NotImplementedError` on parts that need the real method wired in — see each
-task's README/summary for the specific TODOs.
+Verified runnable now: **all tiers of all three tasks**, including task1's
+`carbon_copy` (real DCB numpy-toy) and task3's `carbon_copy` (dual-key
+Gumbel-max radioactivity). No tier raises `NotImplementedError` anymore — the
+previously stubbed `carbon_copy` files for task1/task3 have been rewritten to
+the real methods (see each task's README/summary for what each implements).

@@ -147,14 +147,15 @@ improving $\mathcal{L}_\mathcal{A}$'s stability without touching the decoder.
 
 | Level | File | What it shows | Status |
 |---|---|---|---|
-| `brain_dead` | `loss_threshold_mi.py` | classic loss-threshold MI baseline | ✅ runs — this is exactly the kind of likelihood-only baseline (§4) that the paper shows **breaks** once generated samples are introduced |
-| `middle_ground` | `lira_scaffold.py` | calibrated LiRA-style shadow-model MI | ✅ runs — matches the paper's §6.4 "strong MIA" baseline (LiRA/RMIA), which they show *also* fails on MGI even with shadow models |
-| `carbon_copy` | `mgi_pipeline.py` | best-guess member-vs-generated pipeline | 🔴 **stale — pre-dates reading the paper.** Needs rewriting as the real 3-stage DCB cascade: (1) $\mathcal{L}_\mathcal{A}$ autoencoder filter, (2) CPD/ICAS-style MIA on the filtered remainder, (3) KDE-based cross-generator attribution via $\phi(\mathbf{x},\mathbf{c})$ |
+| `brain_dead` | `loss_threshold_mi.py` | classic loss-threshold MI baseline | ✅ runs (AUC ~0.75) — this is exactly the kind of likelihood-only baseline (§4) that the paper shows **breaks** once generated samples are introduced; docstring explains why loss-only MI fails on MGI |
+| `middle_ground` | `lira_scaffold.py` | calibrated LiRA-style shadow-model MI | ✅ runs (AUC ~0.64) — matches the paper's §6.4 "strong MIA" baseline (LiRA/RMIA), which they show *also* fails on MGI even with shadow models |
+| `carbon_copy` | `mgi_pipeline.py` | real 3-stage DCB cascade (numpy toy) | ✅ **faithful DCB reproduction.** Implements $\mathcal{L}_{\text{Rec}}$, the double-recon ratio $\rho_{\text{Rec}}$, VQ round-trip $\mathcal{L}_Q$, and combined $\mathcal{L}_\mathcal{A}=\rho_{\text{Rec}}\cdot\mathcal{L}_Q$ (all matching the equations above), plus the genuine cascade: (1) Stage 1 $\mathcal{L}_\mathcal{A}$ autoencoder filter (gen-vs-natural), (2) Stage 2 MIA run only on Stage-1 survivors (member-vs-non-member), (3) Stage 3 cross-generator density attribution (G1-vs-G2). Runs clean with non-degenerate per-stage metrics |
 
-**To upgrade `carbon_copy` to real DCB:** implement `L_Rec`, the double-recon
-ratio `rho_Rec`, `L_Q` (VQ codebook round-trip error), the combined score
-`L_A`, then the three-stage cascade above. A numpy-toy version can simulate a
-small autoencoder (e.g. random linear encoder/decoder + a discretization step
-for the VQ analogue) to demonstrate the *mechanism* without needing real
-diffusion/IAR weights — that's a reasonable `brain_dead`-tier target too if
-the team wants a true DCB toy demo instead of the current MI baselines.
+**`carbon_copy` implementation notes:** it simulates a small autoencoder
+(linear encoder/decoder + a discretization step for the VQ analogue) to show
+the DCB *mechanism* without real diffusion/IAR weights. Disclosed proxies
+appropriate to a weight-free toy: Gaussian density instead of KDE in Stage 3,
+a reconstruction-error proxy instead of latent-generator log-likelihood, and
+idealized separable toy data (metrics can hit 1.000). The score direction
+matches the paper — generated samples score **low** on $\mathcal{L}_\mathcal{A}$/$\mathcal{L}_Q$
+because they sit on the decoder manifold and codebook.

@@ -4,11 +4,15 @@ Task 1 - middle_ground level
 A calibrated, likelihood-ratio membership-inference scaffold (LiRA-style):
 instead of a single global loss threshold, calibrate PER-EXAMPLE using shadow
 models, then score membership as a likelihood ratio. This is the standard strong
-MI recipe and a sensible substrate for the paper's member-vs-generated signal.
+MI recipe — and exactly the kind of shadow-model baseline (LiRA/RMIA, §6.4)
+that the paper (../paper/summary.md) shows ALSO FAILS on the harder
+member-vs-generated task once generated samples are introduced.
 
-STATUS: 🟡 runnable scaffold. The shadow-model machinery is real; the
-"member vs GENERATED" part (the paper's actual novelty) is a [TODO] because we
-could not read the paper — see ../paper/summary.md.
+This baseline demonstrates: (1) why likelihood-only MIA collapses under MGI,
+and (2) provides the foundation for understanding why the paper's Data Circuit
+Breaker (DCB) solution adds autoencoder artifacts on top. The real DCB cascade
+(autoencoder filter → CPD/ICAS MIA → cross-generator attribution) is
+implemented in ../carbon_copy/mgi_pipeline.py.
 
 Run:  python lira_scaffold.py
 Deps: numpy
@@ -81,9 +85,13 @@ def main():
         in_s, out_s = calibrate(i)
         scores.append(lira_score(Xpool[i], ypool[i], in_s, out_s))
         labels.append(1 if i < 200 else 0)
-    print(f"LiRA-style calibrated MI AUC : {auc(np.array(scores), np.array(labels)):.3f}")
-    print("\n[TODO] Swap the confidence signal for the paper's member-vs-generated "
-          "statistic once the PDF is read.")
+    auc_val = auc(np.array(scores), np.array(labels))
+    print(f"LiRA-style calibrated MI AUC : {auc_val:.3f}")
+    print("\nNote: This strong shadow-model MI baseline succeeds on the classic")
+    print("member-vs-non-member task (see AUC above), but the paper (§6.4, Table 5)")
+    print("shows LiRA/RMIA collapse when the task shifts to member-vs-GENERATED.")
+    print("The autoencoder-artifact-based DCB cascade in ../carbon_copy/mgi_pipeline.py")
+    print("fixes this by filtering generated samples BEFORE running MIA.")
 
 
 if __name__ == "__main__":

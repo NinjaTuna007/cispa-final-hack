@@ -1,13 +1,25 @@
 """
-Task 1 - brain_dead level
-=========================
-A REAL, runnable membership-inference baseline (the "LOSS attack"): train a
-model, then exploit that members (training points) tend to have LOWER loss than
-non-members. Threshold the loss -> membership score -> AUC.
+Task 1 - brain_dead level: Loss-Threshold Membership Inference
+==============================================================
+A classic, working membership-inference baseline (the "LOSS attack"):
+train a logistic regression model, then exploit that members (training
+points) tend to have LOWER loss (binary cross-entropy) than non-members.
+Threshold negative loss -> membership score -> AUC.
 
-This is the standard MI starting point. It is NOT the paper's MGI method (which
-we could not read); it gives the team a correct, working baseline to build the
-real member-vs-generated signal on top of. See ../paper/summary.md (UNVERIFIED).
+This baseline demonstrates the paper's starting point (§2–4 of
+../paper/summary.md), which shows that pure likelihood-based MIA scores
+fail catastrophically once the task is reframed from "member vs. held-out
+data" to "member vs. GENERATED samples" (the MGI task). This happens
+because generated samples are, by construction, also optimized to score
+highly under the latent generator — so their loss is similarly low to
+true members, and the log-likelihood signal alone cannot distinguish them.
+
+This file remains useful as the baseline that the real DCB method
+(in carbon_copy/) needs to beat, demonstrating concretely why pure
+likelihood-based approaches are insufficient for MGI.
+
+See ../paper/summary.md (verified from PDF) for the full method and
+task definition.
 
 Run:  python loss_threshold_mi.py
 Deps: numpy
@@ -68,8 +80,10 @@ def main():
     print(f"mean loss  members     : {loss_members.mean():.4f}")
     print(f"mean loss  non-members : {loss_nonmembers.mean():.4f}")
     print(f"loss-threshold MI AUC  : {auc(scores, labels):.3f}  (0.5 = no leak)")
-    print("\nBaseline only. Replace the score with the paper's member-vs-generated "
-          "signal once the PDF is available.")
+    print("\nThis baseline (pure likelihood-based MI) works here but fails on the")
+    print("paper's MGI task: generated samples score similarly to members under")
+    print("loss alone. DCB (carbon_copy/) beats this by adding autoencoder-based")
+    print("reconstruction/quantization signals that distinguish members from generations.")
 
 
 if __name__ == "__main__":

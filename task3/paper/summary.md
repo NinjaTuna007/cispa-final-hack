@@ -157,13 +157,12 @@ equalized (because its diversity lets more traces pass quality filtering).
 
 | Level | File | What it shows | Status |
 |---|---|---|---|
-| `brain_dead` | `greenlist_watermark.py` | Kirchenbauer green/red-list embed + z-score detect | ⚠️ **real statistics, but not TextSeal's actual base scheme.** TextSeal is built on **Gumbel-max** (Aaronson & Kirchner), a *different*, non-distortionary family from green/red-list (which the paper explicitly calls distortionary, §2.2). Still a reasonable warm-up file, but should probably be rewritten as basic single-key Gumbel-max (`x_t = argmax_v R_v^(1/p_v)`, detection `S_T = -Σ ln(1-R_t)`) to be an honest "brain dead" version of the real base scheme |
-| `middle_ground` | `localized_watermark.py` | watermark some spans; sliding-window detector localizes them | 🟡 right *idea* (localization), wrong *mechanism/base*: needs to swap the green-list primitive for Gumbel-max scores and swap the sliding-window z-test for the real geometric cover search (dyadic window lengths + greedy extraction + Bonferroni-style multi-strategy correction, Eq. 7) |
-| `carbon_copy` | `distillation_radioactivity.py` | detect watermark surviving distillation | 🔴 **stale — pre-dates reading the paper**, but the *design* (teacher-forcing, dedup within/across traces, p-value aggregation) is directionally correct per §6. Needs: real Gumbel-max/dual-key token scoring, entropy-weighted Gamma-calibrated p-values, and the paper's exact within-trace/across-trace deduplication rule |
+| `brain_dead` | `greenlist_watermark.py` | single-key Gumbel-max embed + exact-Gamma detect | ✅ **real Gumbel-max base scheme.** Embeds via `x_t = argmax_v R_v^(1/p_v)` (implemented as the monotone-equivalent `argmax(log R / p)`), detects `S_T = -Σ ln(1-R_t)` recomputed from the same seeded PRF, and reports an **exact** integer-shape-Gamma tail p-value (Poisson-form finite sum, not a z-test). Watermarked p≈0 vs. unwatermarked near E[S_T]=T; FPR calibration tracks alpha. Green/red-list scheme fully removed (only referenced in the docstring explaining the swap + the retained filename) |
+| `middle_ground` | `localized_watermark.py` | localization on the Gumbel-max base | ✅ **real geometric cover search.** Per-token `s_i=-ln(1-R_i)` (Gamma(T,1) under $H_0$), exact log-space incomplete-gamma p-value, geometric cover over **dyadic** window lengths {32,64,128,256,512} at half-length offsets with O(1) prefix-sum window scoring, greedy masking + residual repeat up to $Y_{\max}=5$ zones, and the adaptive 3-strategy ensemble `min(p_global·3, p_single·M·3, p_multi·C(M,y)·Y_max·3)` matching the Eq. 7 penalty. Multi-region strategy fires and wins under fragmentation |
+| `carbon_copy` | `distillation_radioactivity.py` | dual-key Gumbel-max + entropy-weighted radioactivity | ✅ **faithful TextSeal carbon_copy tier.** (A) Gumbel-max pick + dual-key early fusion `s_i=(1-α)s_i^(1)+α s_i^(2)`, `s_i^(j)=-ln(1-R_i^(j))`; (B) entropy weighting `w_i=0.1+0.9·(H_i−Hmin)/(Hmax−Hmin)`, `θ_R=α²+(1−α)²`, moment-matched Gamma `(k_new, θ_new)` p-value; (C) teacher-forcing with within-trace (context scored once) and across-trace ((context, predicted-token)) dedup. Direct detection well-calibrated; radioactivity p rises monotonically with distillation strength |
 
-**To upgrade all three tiers:** implement single-key Gumbel-max embed+detect
-first (this alone fixes `brain_dead`), then layer dual-key routing +
-entropy-weighted Gamma calibration (`middle_ground`'s detector), then the
-geometric cover search for localization and the teacher-forcing radioactivity
-test (`carbon_copy`). All of this is numpy-implementable offline (synthetic
-vocab + synthetic entropy model) without needing to load Qwen3.5 weights.
+**Implementation notes.** All three tiers are numpy-only and offline (synthetic
+vocab + synthetic entropy model), no Qwen weights required. Minor disclosed
+fidelity caveats only (e.g. Wilson–Hilferty tail approximation for very large
+shape $k$, linear rather than the paper's best concave $\sqrt{H}$ weighting
+ablation, mild zone over-extraction) — none change the reproduced mechanism.

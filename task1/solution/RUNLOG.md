@@ -320,3 +320,66 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
     (full per-position CUDA greenlists × proxy softmax) and unigram mass u0;
     exact q1 via the δ-shift closed form q1 = e^δ·g0/(e^δ·g0+1−g0). Next
     candidate: per-token exact-q1 KGW/unigram emissions.
+
+---
+
+## SESSION HANDOFF — 2026-07-02 ~19:30 (context may be lost; resume from here)
+
+**Board state:** task1 public **0.3204** (id 406, `strategies/hmm_posterior/`),
+**rank 3**; leader `!!1337` 0.336 (gap 0.016). **Overall rank 2.**
+Deadline **2026-07-03 10:00 CEST**. Cooldown ~5 min (`.last_submit`).
+
+**Shipped best = `strategies/hmm_posterior/run.py` (v4).** One command
+regenerates everything (fit train-only → honest val, refit train+val → test):
+`cd strategies/hmm_posterior && python3 run.py` then
+`python3 -m common.submit strategies/hmm_posterior/scores_test.jsonl "note"`.
+Its pieces: 5-state HMM, p_obs-binned emissions (4 train-quantile bins via
+`common/pobs.py` cache), one EM iteration (`fit_params_em`), own-token bonus
+OWN_W=0.25, unigram q1 floor 0.75, log-odds output, linear [0,1] mapping.
+
+**Today's public trajectory:** 0.1694 → 0.1771 (multiscale window, id 253)
+→ 0.2585 (HMM v1, id 352) → 0.2605 (v2, id 375) → **0.3204 (v4, id 406)**.
+
+**Killed today (do NOT retry, see log above for numbers):** KGW-through-any-
+window fusion (4 public failures); fully-analytic gumbel emission f(r|p)
+(train 0.069 — proxy-p explodes in the exponent); exact-g0-binned kgw/uni
+emissions (train 0.2955 / val 0.3659, both below v4 — conditioning on g0
+explains away the very variance that carries the watermark signal; the
+p-binned MARGINAL model is stronger); logistic-blend; per-channel window
+scales; ungated Gaussian kernel; 2nd EM iteration (converged, ±0.001).
+
+**In flight when session ended:**
+- `common/greenmass.py --split test` GPU extraction was at ~350/1320 docs.
+  If `common/greenmass_cache/Qwen2.5-0.5B-Instruct/test.npz` is missing,
+  re-run it (~6 min on the local RTX 4000). train/val .npz are committed.
+  NOTE: with exact-g0 emissions rejected, this cache is currently only
+  needed if someone revisits g0-based ideas (e.g. the 2D hybrid below).
+- An **8 p-bin** ablation was queued but never ran (user interrupted).
+
+**Next candidates, in priority order (rule: submit only if BOTH train and
+val improve over v4's 0.3015/0.3718; public keeps best-only so ambiguous
+candidates are zero-downside beyond the 5-min cooldown):**
+1. **8 p-bins** (`hmm.N_PBINS=8`) — more emission resolution; 1-line change,
+   5-min eval.
+2. **2D kgw emission (p-bin × g0-bin)** — marginal-strength × calibration
+   hybrid; ~600 tokens/cell, feasible.
+3. **HMM × window blend** — own-token bonus partially covers this; a light
+   `logodds + c·window_z` (c~0.1-0.3) might add gumbel/textseal sharpness.
+   Window z code: `strategies/textseal_gumbel_entropy/run_multiscale.py`.
+4. **Transition/duration tuning** — a/b are ML point fits; a small sweep
+   (×0.5/×2) is untested.
+5. **Reconcile the teammate's 0.216 submission** (~17:30, method unknown,
+   outside this repo) — if it's not an HMM, its signal may be orthogonal
+   and blendable.
+
+**Gotchas for whoever resumes:**
+- val is ARCHITECTURE-BIASED (window 0.62 transfer vs HMM 0.86-0.99); use it
+  only within-architecture. Both-splits-up is the submission bar.
+- Server upload can time out (12MB file) — retry once; the 429 attempt also
+  stamps `.last_submit`, so a retry may need `force=True` in
+  `common.submit.submit()` after verifying the server-side cooldown passed.
+- Leaderboard poll: `python3 cluster/poll_leaderboard.py` from repo root
+  (it can emit multiple JSON objects — parse the last one).
+- Everything through v4 + RUNLOG/README + pobs/greenmass code+caches is
+  pushed to master (last commit ~19:15). Uncommitted here: greenmass.py +
+  cache (committed in the handoff commit), unrelated task2 edits (teammates').

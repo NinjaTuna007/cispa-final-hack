@@ -37,3 +37,6 @@ task1/submission/
 task2/submission/
 task3/submission/
 task3/submission.pt
+
+# task2: vendored upstream tokenizer code + local pydeps (regenerate via clone + uv pip install)
+task2/vendor/

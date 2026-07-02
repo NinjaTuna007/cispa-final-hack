@@ -1,0 +1,35 @@
+device: cuda
+====================================================================
+ Phase A - real DCB signals on 900 labelled images (mean +/- std)
+====================================================================
+  lrec   M=0.0159+/-0.0108  N=0.0165+/-0.0099  G=0.0086+/-0.0050
+  rho    M=2.4145+/-0.5054  N=2.4950+/-0.5535  G=1.7740+/-0.4098
+  lq     M=1.9540+/-0.8526  N=2.0429+/-0.8153  G=1.3734+/-0.4921
+  la     M=4.7301+/-2.2879  N=5.1242+/-2.4289  G=2.4182+/-0.9569
+
+  AUC(G vs natural)  [sanity; expect HIGH, G scores LOW on L_A]:
+    lrec : 0.748
+    rho  : 0.864
+    lq   : 0.751
+    la   : 0.870
+
+  AUC(M vs N)  [feasibility; >0.5 means members separable]:
+    lrec : AUC(member|-signal)=0.527
+    rho  : AUC(member|-signal)=0.541
+    lq   : AUC(member|-signal)=0.544
+    la   : AUC(member|-signal)=0.556
+
+  Stage-1 L_A floor = P10(natural) = 2.4698  (P99 of G's L_A = 5.0750)
+  member_score logistic [L_Rec,rho,L_Q]: train AUC(M vs N)=0.556, M median score=0.041
+====================================================================
+
+ Phase B - per-image calibrated blend
+   chosen alpha: mean 0.411, nonzero 253/300
+   alpha histogram: 0.0:47, 0.1:23, 0.2:31, 0.3:22, 0.4:41, 0.5:40, 0.6:22, 0.7:25, 0.8:31, 0.9:18
+   blends improving member_score vs as-is: 253/300
+   blends with member_score >= M median  : 293/300
+   mean quality (1-MSE) of N->M block     : 0.9955
+
+saved -> submission/submission_nm.npz
+validation OK: 253 images changed, all within N->M block [600,900). Other blocks byte-identical to base.
+done!

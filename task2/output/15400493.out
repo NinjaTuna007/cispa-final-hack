@@ -1,0 +1,23 @@
+attention mode is flash
+device: cuda
+loading RAR-XL ...
+computing Delta for M (60 imgs) ...
+    ...class-scan 25/60
+    ...class-scan 50/60
+  M: Delta mean 31.2+/-11.0, logP|c* mean -1103.4, c* unique 60
+computing Delta for N (60 imgs) ...
+    ...class-scan 25/60
+    ...class-scan 50/60
+  N: Delta mean -2.6+/-9.1, logP|c* mean -1136.7, c* unique 59
+computing Delta for G (30 imgs) ...
+    ...class-scan 25/30
+  G: Delta mean 104.5+/-25.0, logP|c* mean -998.3, c* unique 30
+
+============================================================
+ RAR-Delta feasibility (membership signal)
+============================================================
+  delta  : AUC(M vs N)=0.984   AUC(natural vs G)=0.000
+  logp_c : AUC(M vs N)=0.558   AUC(natural vs G)=0.177
+============================================================
+ Reference: tokenizer-only member AUC was ~0.556 (nm_blend Phase A).
+done!

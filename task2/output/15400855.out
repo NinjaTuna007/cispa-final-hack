@@ -1,0 +1,12 @@
+attention mode is flash
+device: cuda
+  loaded cached c* for M: submission/cstar_M.npy
+  loaded cached c* for N: submission/cstar_N.npy
+
+== M->N attack (lower Δ) ==
+  M->N 12/300: reached 12, mean Δ -1.5
+  M->N 24/300: reached 24, mean Δ -3.3
+  M->N 36/300: reached 36, mean Δ -3.7
+  M->N 48/300: reached 48, mean Δ -5.2
+  M->N 60/300: reached 60, mean Δ -4.7
+done!

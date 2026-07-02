@@ -1,0 +1,17 @@
+attention mode is flash
+device: cuda
+  M class-scan 50/300
+  M class-scan 100/300
+  M class-scan 150/300
+  M class-scan 200/300
+  M class-scan 250/300
+  M class-scan 300/300
+  N class-scan 50/300
+  N class-scan 100/300
+  N class-scan 150/300
+  N class-scan 200/300
+  N class-scan 250/300
+  N class-scan 300/300
+
+== M->N attack (lower Δ) ==
+done!

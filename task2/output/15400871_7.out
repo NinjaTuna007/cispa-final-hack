@@ -1,0 +1,11 @@
+array task 7 -> nm [50:100]
+attention mode is flash
+device: cuda
+  nm[50:100] 12/50: reached 5, mean Δ 16.6
+  nm[50:100] 24/50: reached 12, mean Δ 16.9
+  nm[50:100] 36/50: reached 16, mean Δ 16.2
+  nm[50:100] 48/50: reached 20, mean Δ 16.1
+  nm[50:100] 50/50: reached 20, mean Δ 15.8
+  [nm[50:100]] reached 20/50, Δ -2.3->15.8, mean quality(1-MSE) 0.9939
+shard saved -> submission/shards/nm_050_100.npy
+done!

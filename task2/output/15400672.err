@@ -1,0 +1,54 @@
+/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/modules/losses.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @autocast(enabled=False)
+Traceback (most recent call last):
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 328, in <module>
+    main()
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 324, in main
+    _build(args)
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 279, in _build
+    m_adv, _ = _attack_set(gen, tok, M, cM, "lower", args.mn_target,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 255, in _attack_set
+    bx, st = attack_batch(gen, tok, x0, c, direction, steps=steps, lr=lr,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 150, in attack_batch
+    delta, _ = delta_from_x(gen, tok, x, c_star, tau)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 124, in delta_from_x
+    logits_n = forward_from_image_embeds(gen, e, null, orders)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/delta_attack.py", line 95, in forward_from_image_embeds
+    x = blk(x, attn_mask=attn_mask, c=condition_token)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/rar.py", line 181, in forward
+    x = x + gate_msa * self.attn(modulate(self.norm1(x), shift_msa, scale_msa), attn_mask=attn_mask)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/rar.py", line 94, in forward
+    q, k = self.q_norm(q), self.k_norm(k)
+           ^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/normalization.py", line 228, in forward
+    return F.layer_norm(
+           ^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/functional.py", line 2939, in layer_norm
+    return torch.layer_norm(
+           ^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 26.00 MiB. GPU 0 has a total capacity of 39.49 GiB of which 21.31 MiB is free. Including non-PyTorch memory, this process has 39.46 GiB memory in use. Of the allocated memory 38.38 GiB is allocated by PyTorch, and 600.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+srun: error: jrc0233: task 0: Exited with exit code 1

@@ -1,0 +1,19 @@
+attention mode is flash
+device: cuda
+STE-forward vs rar_lik Δ (must match):
+  STE: [ 25.17  -0.19 -14.03  -6.1  -11.77  -6.4 ]
+  ref: [ 25.17  -0.19 -14.03  -6.1  -11.77  -6.4 ]
+  max abs diff: 0.0
+
+N->M attack (raise Δ), steps 60
+  Δ before: [ 25.2  -0.2 -14.   -6.1 -11.8  -6.4]
+  Δ after : [25.2 13.8  0.7 22.8 24.4 -6.4]
+  mse(uint8^2): [  0.  123.1 119.8 109.3 107.7   0. ]
+  reached(Δ>=20): [False, False, False, True, True, False]
+
+M->N attack (lower Δ), steps 60
+  Δ before: [31.6 18.7 17.3 28.7 21.4 32.8]
+  Δ after : [ -2.9  -8.8   0.    2.   -0.5 -11.3]
+  mse(uint8^2): [ 6.5 14.   6.5 14.4  6.5 23.1]
+  reached(Δ<=5): [True, True, True, True, True, True]
+done!

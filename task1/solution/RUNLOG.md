@@ -849,3 +849,44 @@ needs way fewer features or way more regularization); kgw-margin channel
   --watch` + lb_briefing ticks) — the board is being monitored.
 - All extraction sbatch scripts live in `task1/solution/cluster/`; JURECA
   team folder `watermark_localization/` has the data + .venv ready.
+
+- **2026-07-02T22:14:03+02:00** submit `scores_test_m2joint.jsonl` — fingerprint resubmission: is the mystery 0.4688 = M2 joint-margin+count standalone? (submitted off-box ~21:40 from pushed files; exact-score match identifies it)
+  - HTTP 200 · response: `{'submission_id': 883, 'status': 'success', 'score': 0.4154, 'previous_best': 0.4688, 'delta': -0.0534, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+---
+
+## 0.4688 RECONCILIATION — 2026-07-02 ~22:25
+
+**Fingerprint test:** resubmitted `scores_test_m2joint.jsonl` (the last
+unknown-on-public suspect from this box) → **0.4154 (id 883)**, not 0.4688.
+Every candidate file from this machine is now publicly accounted for:
+margin 0.3889 / blendBC 0.3985 / blendAB 0.4046 / m2joint 0.4154 / mega15
+0.4167 / blendABM 0.4169 / blendW 0.4183 (gbm/gbm2 val 0.38-0.40, cannot
+reach 0.4688 at any observed transfer ratio).
+
+**Transfer-ceiling argument (why 0.4688 is unreachable from local space):**
+all 7 val→public pairs this session transfer at **0.878–0.930**; public
+0.4688 therefore requires val ≥ ~0.504. Our best local val is 0.4684
+(mega15). ⇒ The mystery submission contains ~+0.04-val-equivalent signal
+that does not exist in this repo.
+
+**Working theory (quantitative):** z-blend of our pushed v19-class scores
+(public 0.4183) with the teammate's independent model (public 0.4083,
+~21:05, also off-box). Two decorrelated ~0.41-0.42 models blending to
+~0.47 matches exactly the jump our own 3-way blend showed (members
+0.39-0.42 → 0.4169). The human confirms it was "one of the approaches we
+were testing" — i.e. blending, executed elsewhere with a member we don't
+have.
+
+**ACTION (human):** get from the teammate (a) what exactly id-of-0.4688
+was, (b) their scores_test jsonl (or code) into the repo/team folder.
+`strategies/hmm_posterior/blend_external.py` is ready: given their file it
+blends them with our cached members (A/B/M2/mega15, coarse weights) —
+the mystery blend likely used only ONE of our files, so a blend with all
+our orthogonal members plausibly beats 0.4688. External members have no
+train/val → leaderboard arbitrates (zero-downside, keep weights coarse for
+private-split robustness).
+
+**Also worth securing for tomorrow:** the 0.4688 recipe for the final
+presentation / any organizer reproducibility check — it is currently the
+team's standing score on task1 and nobody in this repo can regenerate it.

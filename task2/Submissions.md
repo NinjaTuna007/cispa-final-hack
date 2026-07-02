@@ -12,8 +12,17 @@
 
 ## Current status
 
-- **Best public score: 0.9076** (submission id 590). Trajectory
-  0.3277 → 0.564 → 0.8357 → 0.9076. Ceiling (all 6 blocks 100% flip) ≈ 0.993.
+- **Best public score: 0.9139** (submission id 845, file `submission_v8.npz`).
+  Trajectory 0.3277 → 0.564 → 0.8357 → 0.9076 → 0.9093 → 0.9127 → 0.9139.
+  Ceiling (all 6 blocks 100% flip) ≈ 0.993. v8 is the best-of-each-block
+  assembly: v5 M→N, recon `->G`, v7 higher-margin N→M, v5 moderate G→M,
+  v6 aggressive G→N.
+- **Submission cooldown ≈ 120 s** (undocumented but real — server returns
+  "You submitted too recently, wait N seconds").
+- **Per-block flip rates (est.):** M→N ~100%, M→G/N→G ~100%, N→M ~90%,
+  G→M ~80%, G→N ~85%. The `G→` blocks are the residual gap and appear
+  intrinsically capped (~82%) by the detector's autoencoder Stage-1 — which is
+  the MGI paper's whole thesis (generated images are hard to disguise as real).
 - The task is **evasion, not detection**: flip a hidden detector's verdict on
   1800 images across 6 directions (`M→N`, `M→G`, `N→M`, `N→G`, `G→M`, `G→N`,
   300 each), scored `DetectorScore × (1 − MSE)`, averaged over all 1800. Minimal,
@@ -52,8 +61,30 @@
 | 2 | 362 | 2026-07-02 | `submission/submission_v2.npz` (via `attack/modal_attack.py`) | `->G` recon (unchanged) + **white-box RAR likelihood attack on N↔M** (M→N, N→M); G→ as-is | **0.564** | +0.233 |
 | 3 | 460 | 2026-07-02 | `submission/submission_v3.npz` | + **G→M, G→N joint Stage-1+Stage-2 attack** (raise `L_A` to natural, set Δ). All 6 blocks attacked | **0.8357** | +0.272 |
 | 4 | 590 | 2026-07-02 | `submission/submission_v4.npz` | N→M re-conditioned on **discriminative classifier** true class (RAR-argmax only 37% right on non-members) | **0.9076** | +0.072 |
+| 5 | 676 | 2026-07-02 | `submission/submission_v5.npz` | G→M/G→N re-run with classifier class + tuned Stage-1 margin | **0.9093** | +0.0017 |
+| 6 | 762 | 2026-07-02 | `submission/submission_v6.npz` | aggressive Stage-1 push on both G→ blocks | 0.8918 | −0.0175 (not best) |
+| 7 | 833 | 2026-07-02 | `submission/submission_v7.npz` | v5 + higher-Δ-margin N→M (spliced) | **0.9127** | +0.0034 |
+| 8 | 845 | 2026-07-02 | `submission/submission_v8.npz` | v7 + aggressive G→N spliced in (best-of-each-block) | **0.9139** | +0.0012 |
 
 ## Detail entries
+
+### 2026-07-02 — ids 676–845: fine-tuning to 0.9139, and the G→M ceiling
+
+Diminishing-returns phase; each block isolated by splicing into the prior best.
+- **676 (0.9093):** G→ with classifier class + tuned Stage-1 — marginal (+0.0017),
+  so `G→` is *not* class-limited (unlike N→M).
+- **762 (0.8918, rejected):** aggressive Stage-1 push. Helped G→N (aligned) but
+  **crashed G→M** — raising `L_A` off-manifold drags Δ down through the member
+  threshold (the L_A↔Δ conflict). Net negative.
+- **833 (0.9127):** higher-Δ-margin N→M (Δ→~42 vs ~37), +0.0034.
+- **845 (0.9139):** aggressive G→N spliced into 833 (+0.0012). Best assembly.
+- **Tried and failed — token-preserving G→M:** move pixels to raise `L_Rec`
+  while holding tokens at `t0` (so Δ stays ~100). Doesn't work: the encoder is so
+  sensitive that even a tiny pixel move flips ~65% of tokens, so tokens can't be
+  held and Δ collapses anyway. **Conclusion: G→M is intrinsically ~80%-capped**
+  by the autoencoder Stage-1 — you cannot make a decoder output read as
+  off-manifold ("real") without perturbing its tokens enough to lose the
+  member-high likelihood. This is precisely the MGI paper's core claim.
 
 ### 2026-07-02 — id 590: N→M conditioned on the true (classifier) class, public 0.9076
 

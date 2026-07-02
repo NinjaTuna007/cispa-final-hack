@@ -657,6 +657,74 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
     return fn
 
 
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=7200)
+def attack_gm_preserve(steps: int = 300, lr: float = 0.02, eps: float = 0.10,
+                       target_lrec: float = 0.014, w_rec: float = 300.0,
+                       w_tok: float = 30.0, temp: float = 0.7, batch: int = 30,
+                       n_limit: int = 300):
+    """G->M without the L_A<->Delta conflict: keep the tokens fixed at t0 (so the
+    membership Delta stays ~100 = member) while moving pixels off the decoder
+    reconstruction decode(t0) to raise Stage-1 L_Rec to natural. Token-preserving,
+    so no perturbation-driven Delta collapse. Saves attack_gm_600.npy."""
+    import torch, numpy as np
+    import torch.nn.functional as F
+    dev = "cuda"
+    tok, rar = _load_models(dev)
+    refs = _load_refs()
+    result = np.empty((300, IMG, IMG, 3), np.uint8)
+    probe = n_limit < 300
+
+    for bi in range(0, n_limit, batch):
+        x0 = torch.from_numpy(refs[600+bi:600+bi+batch]).float().div(255).permute(0,3,1,2).to(dev)
+        with torch.no_grad():
+            h0 = tok.encoder(x0); _, t0, _ = tok.quantize(h0)          # (B,256) original tokens
+            recon0 = torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(t0)), 0, 1)  # decode(t0)
+        delta = torch.zeros_like(x0, requires_grad=True)
+        opt = torch.optim.Adam([delta], lr=lr)
+        best = x0.clone(); best_score = torch.full((x0.shape[0],), -1e30, device=dev)
+
+        for step in range(steps):
+            opt.zero_grad()
+            xadv = torch.clamp(x0 + delta, 0, 1)
+            h = tok.encoder(xadv)
+            soft, hard = tok.quantize.get_soft_code(h, temp=temp)      # (B,256,K),(B,256)
+            # keep tokens on t0: maximize soft prob mass on original tokens
+            keep = -torch.log(soft.gather(-1, t0.unsqueeze(-1)).squeeze(-1) + 1e-8).mean(1)
+            lrec = _mse01(xadv, recon0)                                # raise toward target
+            loss = (w_rec * torch.relu(target_lrec - lrec) + w_tok * keep).mean()
+            loss.backward(); opt.step()
+            with torch.no_grad():
+                delta.clamp_(-eps, eps)
+                xadv = torch.clamp(x0 + delta, 0, 1)
+                h = tok.encoder(xadv); _, hard = tok.quantize.get_soft_code(h, temp=temp)
+                same = (hard == t0).float().mean(1)                   # token retention
+                lrec_h = _mse01(xadv, torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(hard)),0,1))
+                # success: L_Rec natural AND tokens mostly preserved (Delta stays member)
+                sat = (lrec_h >= target_lrec*0.9) & (same >= 0.85)
+                q = 1 - _mse01(xadv, x0)
+                score = torch.where(sat, 10.0 + q, (lrec_h/target_lrec).clamp(max=1) + same)
+                imp = score > best_score
+                best[imp] = xadv[imp]; best_score[imp] = score[imp]
+            if step % 60 == 0:
+                print(f"  gmp@{bi} step{step}: L_Rec {lrec_h.mean():.4f} tok_same {same.mean():.2%} "
+                      f"q {q.mean():.4f} sat {sat.float().mean():.2f}")
+
+        with torch.no_grad():
+            result[bi:bi+batch] = (best.clamp(0,1)*255).round().to(torch.uint8).permute(0,2,3,1).cpu().numpy()
+            hb = tok.quantize(tok.encoder(best))[1]
+            sb,_,_ = _encode_soft(tok, best, temp=temp)
+            # Delta under RAR-argmax as a member sanity check
+            db,_,_ = _delta(rar, rar.embeddings(hb), sb, torch.tensor(_read_cstar()[600+bi:600+bi+batch],device=dev), hb, expected=False)
+            lrb = _mse01(best, torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(hb)),0,1))
+            print(f"  [done gmp@{bi}] L_Rec {lrb.mean():.4f} tok_same {(hb==t0).float().mean():.2%} "
+                  f"Delta {db.mean():.0f} q {1-_mse01(best,x0).mean().item():.4f}")
+
+    if probe:
+        print(f"  [PROBE n={n_limit}]"); return "probe"
+    np.save("/out/attack_gm_600.npy", result); out_vol.commit()
+    return "attack_gm_600.npy"
+
+
 @app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=1800)
 def reconstruct_g():
     """A(x)=decode(encode(x)) for M and N sources -> the winning sub-69 ->G blocks."""

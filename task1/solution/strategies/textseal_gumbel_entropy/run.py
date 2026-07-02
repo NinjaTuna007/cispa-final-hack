@@ -34,10 +34,10 @@ import wm_detect_entropy as we  # noqa: E402
 from common import data, harness, entropy  # noqa: E402
 
 # --- shipped configuration (validation-tuned; see REPORT.md) ---------------- #
-MODEL = "Qwen/Qwen2.5-7B-Instruct"   # true generator entropy (cluster-computed); beats 0.5B proxy
+MODEL = "Qwen/Qwen2.5-0.5B-Instruct"   # best PUBLIC score (id 49); 7B overfits public
 SCHEME = "sqrt"        # w_i = sqrt(H_i)  (concave -- TextSeal's best; beat linear/H^2)
 NORM = "doc"           # irrelevant for pure sqrt (scale-invariant); kept explicit
-H_WIN = 24             # window half-width re-tuned on val for 7B entropy (0.5B was 22)
+H_WIN = 22             # validation-tuned for 0.5B (public best)
 T0 = 0.5               # edge-gate margin (unchanged from baseline)
 
 

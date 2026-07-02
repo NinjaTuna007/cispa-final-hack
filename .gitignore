@@ -56,3 +56,5 @@ task3/submission.pt
 
 # local leaderboard poll state (cluster/poll_leaderboard.py)
 cluster/.lb_state.json
+cluster/.lb_poll.log
+cluster/.lb_poll.pid

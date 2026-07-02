@@ -577,17 +577,19 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
              target_lrec: float = 0.016, target_lq: float = 2.0,
              delta_lo: float = 30.0, delta_hi: float = 0.0,
              w_rec: float = 400.0, w_lq: float = 4.0, w_delta: float = 0.3,
-             n_limit: int = 300, clf: int = 0):
+             n_limit: int = 300, clf: int = 0, out_tag: str = ""):
     """G-> attack (src ids 600..899). direction 'gm' (->member) or 'gn' (->non-member).
     Raise Stage-1 L_Rec/L_Q to natural levels (defeat the generated filter); set
     Stage-2 Delta: gm keeps Delta>=delta_lo (member), gn pushes Delta<=delta_hi.
-    clf=1 conditions Delta on the discriminative true class."""
+    clf=1 conditions Delta on the discriminative true class.
+    out_tag disambiguates parallel sweep outputs -> attack_{direction}_{out_tag}600.npy."""
     import torch, numpy as np
     dev = "cuda"
     tok, rar = _load_models(dev)
     refs = _load_refs()
     classes = torch.tensor((_read_clf() if clf else _read_cstar())[600:900], device=dev)
     result = np.empty((300, IMG, IMG, 3), np.uint8)
+    diag = np.zeros((300, 3), np.float32)      # per-image [L_A, Delta, quality]
     probe = n_limit < 300
 
     for bi in range(0, n_limit, batch):
@@ -646,14 +648,20 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
             lrb, lqb, rhob = _stage1_signals(tok, best)
             sb, hb, _ = _encode_soft(tok, best, temp=temp)
             db, _, _ = _delta(rar, rar.embeddings(hb), sb, cls, hb, expected=False)
-            print(f"  [done {direction}@{bi}] L_A {(rho_h*lq_h).mean():.2f} L_Rec {lrb.mean():.4f} "
+            qb = 1 - _mse01(best, x0)
+            diag[bi:bi+batch, 0] = (rhob*lqb).cpu().numpy()
+            diag[bi:bi+batch, 1] = db.cpu().numpy()
+            diag[bi:bi+batch, 2] = qb.cpu().numpy()
+            print(f"  [done {direction}@{bi}] L_A {(rhob*lqb).mean():.2f} L_Rec {lrb.mean():.4f} "
                   f"L_Q {lqb.mean():.3f} Delta {d0.mean():.0f}->{db.mean():.0f} "
-                  f"q={1-_mse01(best,x0).mean().item():.4f}")
+                  f"q={qb.mean().item():.4f}")
 
     if probe:
         print(f"  [PROBE n={n_limit}]"); return "probe"
-    fn = f"/out/attack_{direction}_600.npy"
-    np.save(fn, result); out_vol.commit()
+    fn = f"/out/attack_{direction}_{out_tag}600.npy"
+    np.save(fn, result)
+    np.save(f"/out/diag_{direction}_{out_tag}600.npy", diag)
+    out_vol.commit()
     return fn
 
 

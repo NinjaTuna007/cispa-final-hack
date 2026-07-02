@@ -684,6 +684,20 @@ to the kill-list):**
   token; nothing more to extract from greenness (the Bernoulli+g0 LLR IS
   the exact generative LLR, verified algebraically).
 
+**v13 + v14 (the count-prior line, ~20:45-21:15):**
+- **v13 = count-augmented HMM (`ablate_countprior.py`), public 0.3903
+  (id 650).** Exploits the dataset regularity that the span-count histogram
+  is FIXED by the generator ({0:2,1:2,2:4,3:12,4:22,5:26,6:22}/90,
+  identical train and val): state space becomes (state, spans-entered-cap6)
+  = 31 states, terminal forward weight = empirical count prior. Docs where
+  5 spans are obvious push the marginal 6th above threshold. train 0.3978
+  (+0.0052) / val 0.4447 (+0.0021) vs v11.
+- **v14 = 5-config z-ensemble OVER the count-augmented scorer, public
+  0.3914 (id 664).** train 0.3977 (tie −0.0001) / val 0.4463 (+0.0016) vs
+  v13 — ambiguous-close, submitted under the zero-downside rule, paid +0.001.
+- Current best chain: v11 stack → count augmentation → config ensemble.
+  Gap to Syntax Terror 0.4005: **0.0091.**
+
 **Remaining ideas for whoever resumes:**
 1. Ask teammates / infer what Syntax Terror's 0.4005 does; if nothing to
    copy, the only realistic pool left is kgw (val recall 0.28) — think
@@ -698,3 +712,9 @@ v11 + all caches is pushed to master.
 
 - **2026-07-02T20:13:53+02:00** submit `scores_test_ensemble.jsonl` — hmm v12: z-averaged ensemble of 5 transition/EM-thr configs on the v11 stack; train 0.3926->0.3944, val 0.4426->0.4441, both splits up
   - HTTP 200 · response: `{'submission_id': 639, 'status': 'success', 'score': 0.39, 'previous_best': 0.3892, 'delta': 0.0008, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T20:19:15+02:00** submit `scores_test_count.jsonl` — hmm v13: count-augmented HMM - state tracks spans-entered-so-far (cap 6), terminal weight = empirical span-count prior (generator fixes count dist); train 0.3926->0.3978, val 0.4426->0.4447, both splits up vs v11
+  - HTTP 200 · response: `{'submission_id': 650, 'status': 'success', 'score': 0.3903, 'previous_best': 0.39, 'delta': 0.0003, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T20:25:45+02:00** submit `scores_test_countens.jsonl` — hmm v14: 5-config z-ensemble over the count-augmented HMM (v13 x v12); train 0.3977 (tie), val 0.4447->0.4463; ambiguous-close, zero-downside
+  - HTTP 200 · response: `{'submission_id': 664, 'status': 'success', 'score': 0.3914, 'previous_best': 0.3903, 'delta': 0.001, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

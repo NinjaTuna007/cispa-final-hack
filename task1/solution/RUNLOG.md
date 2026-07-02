@@ -651,16 +651,23 @@ is the right variable, entropy is not).
 kgw 0.28 / unknown 0.025 (~25% of wm mass, high-p, likely unreachable).
 KGW is the only realistic pool left (8571 val tokens at 0.28).
 
-**Ideas NOT yet tried (for whoever resumes):**
-1. bf16/fp32 greenmass re-extraction (current is fp16; the analytic-q0
-   failure suggests logit precision matters at the tail — maybe exact-er
-   g0 unlocks NB_G=3-4 or the closed form).
-2. KGW span-level rescoring: two-pass with per-SPAN green-rate z added to
-   tokens inside detected spans (different from the dead window blend —
-   uses HMM segmentation, not fixed windows).
-3. Ask teammates what Syntax Terror-style scores need; their 0.4005 may be
-   a similar HMM — if they publish nothing, grind kgw.
-4. Cooldown is ~5 min; board keeps best-only, so ambiguous-close candidates
+**Ideas tried after this handoff was first written (both REJECTED, added
+to the kill-list):**
+- KGW span-level rescoring (per-HMM-segment green-rate z added to segment
+  tokens, w {0.1-0.6} × post_thr {0.5,0.8,0.9}, positive-z-only variant
+  too): train +0.012-0.023 but val −0.020-0.033 EVERY time — the segment
+  z is fit-data leakage, same species as the dead window blend. Do not
+  retry span-level boosts.
+- bf16 greenmass re-extraction (job 15401166, `greenmass_cluster_fp32.py`
+  on the cluster): train +0.0009 / val −0.0137 — fp16-vs-bf16 g0 noise is
+  NOT the kgw bottleneck; keep the fp16 caches. (The bf16 test.npz may
+  still be mid-extraction on the cluster; it is unused.)
+
+**Remaining ideas for whoever resumes:**
+1. Ask teammates / infer what Syntax Terror's 0.4005 does; if nothing to
+   copy, the only realistic pool left is kgw (val recall 0.28) — think
+   about a fundamentally better kgw statistic, not more knobs on this one.
+2. Cooldown is ~5 min; board keeps best-only, so ambiguous-close candidates
    remain zero-downside to submit.
 
 **Gotchas:** unchanged from the 19:30 handoff (val architecture bias, 429

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SHIPPED BEST config, consolidated (v9). One command: python3 run_best.py
+"""SHIPPED BEST config, consolidated (v10). One command: python3 run_best.py
 
 Layers on top of run.py (v4), in the order they were validated:
   v5: 2D kgw emission — p-bins x 2 g0-bins (`common/greenmass_cache/`),
@@ -13,8 +13,11 @@ Layers on top of run.py (v4), in the order they were validated:
       `common/pobs_cache/Qwen2.5-7B-Instruct/`) instead of the 0.5B proxy —
       train +0.032/val +0.031 at 4 bins; the sharper conditioner supports
       7 quantile bins (0.5B capped at 4). fa/fb re-verified optimal under 7B.
+  v10: g0 axis of the 2D kgw emission also from the 7B generator
+      (`common/greenmass_cache/Qwen2.5-7B-Instruct/`) — the q0/q1 tables
+      become strongly diagonal; NB_G=2 re-verified (3/4 both-splits-down).
 
-Honest protocol preserved: fit train-only -> report both splits vs the v8
+Honest protocol preserved: fit train-only -> report both splits vs the v9
 baseline; refit train+val -> scores_test_best.jsonl.
 """
 import importlib.util
@@ -27,8 +30,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FA, FB = 1.5, 3.0
 EM_THR = 0.7
 POBS_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+GMASS_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 N_PBINS = 7
-BASE_TRAIN, BASE_VAL = 0.3164, 0.3851   # v8 (id 506, public 0.3393)
+BASE_TRAIN, BASE_VAL = 0.3823, 0.4260   # v9 (id 536, public 0.3811)
 
 spec = importlib.util.spec_from_file_location(
     "ablate_kgw2d", os.path.join(HERE, "ablate_kgw2d.py"))
@@ -40,6 +44,18 @@ hmm.ENT_MODEL = POBS_MODEL
 hmm.N_PBINS = N_PBINS
 hmm.NB_H = N_PBINS
 hmm._P_EDGES = None
+
+from common import greenmass as _gm  # noqa: E402
+
+
+class _Gmass7B:
+    @staticmethod
+    def load_greenmass(split, model_name=None):
+        return _gm.load_greenmass(split, GMASS_MODEL)
+
+
+k2.greenmass = _Gmass7B()
+k2._G0_EDGES = None
 
 
 def em_fit(doc_list, thr=EM_THR):
@@ -87,7 +103,7 @@ def score(doc_obs, P):
 
 
 def main():
-    print(f"=== v9: 2D kgw + fa={FA} fb={FB} + EM thr={EM_THR} "
+    print(f"=== v10: 2D kgw (7B g0) + fa={FA} fb={FB} + EM thr={EM_THR} "
           f"+ {POBS_MODEL} p_obs x{N_PBINS} bins ===")
     tr_rows, tr_obs = k2.load_split2("train")
     va_rows, va_obs = k2.load_split2("validation")
@@ -95,8 +111,8 @@ def main():
     P_tr = em_fit([(o, r["labels"]) for o, r in zip(tr_obs, tr_rows)])
     t = hmm.pooled_tpr(score(tr_obs, P_tr), tr_rows)
     v = hmm.pooled_tpr(score(va_obs, P_tr), va_rows)
-    print(f"  train {t:.4f} ({t-BASE_TRAIN:+.4f} vs v7)   "
-          f"val {v:.4f} ({v-BASE_VAL:+.4f} vs v7)")
+    print(f"  train {t:.4f} ({t-BASE_TRAIN:+.4f} vs v9)   "
+          f"val {v:.4f} ({v-BASE_VAL:+.4f} vs v9)")
 
     P_all = em_fit([(o, r["labels"]) for o, r in
                     zip(tr_obs + va_obs, list(tr_rows) + list(va_rows))])

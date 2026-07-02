@@ -527,6 +527,23 @@ candidates are zero-downside beyond the 5-min cooldown):**
   When done: pull to `common/greenmass_cache/Qwen2.5-7B-Instruct/`, point
   the 2D kgw g0-axis at the generator's green mass, re-gate both splits.
 
+- **7B greenmass = v10.** Job 15401088 done (~8 min for all splits, seeds
+  bit-exact verified pre-launch); caches at
+  `common/greenmass_cache/Qwen2.5-7B-Instruct/`. Swapping the g0 axis of
+  the 2D kgw emission to the generator's green mass:
+  - train 0.3894 (+0.0071) / val 0.4418 (+0.0158) — both up vs v9.
+  - The 7B q0/q1 tables are strongly diagonal (q0 tracks g0 almost exactly:
+    0.008 low-g0 / 0.968 high-g0 in the top p-bin) — the channel now
+    isolates the delta-shift itself.
+  - NB_G {3,4} re-checked: both splits down; 2 stays.
+
+- **2026-07-02T19:44:31+02:00** submit `scores_test_best.jsonl` — hmm v10: g0 axis of 2D kgw emission from 7B generator greenmass; train 0.3823->0.3894, val 0.4260->0.4418, both splits up vs v9
+  - HTTP 200 · response: `{'submission_id': 575, 'status': 'success', 'score': 0.3887, 'previous_best': 0.3811, 'delta': 0.0076, 'improved': True, ...}`
+  - **PUBLIC 0.3887 (id 575) — rank 1 margin +0.053 over !!1337 (0.336).**
+  - Day trajectory: … → 0.3381 → 0.3393 → 0.3811 → **0.3887**.
+  - `run_best.py` = v10 config (7B pobs ×7 bins + 7B g0 ×2 bins + fa1.5/fb3
+    + EM 0.7).
+
 - **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
   folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
   detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch
@@ -545,3 +562,6 @@ candidates are zero-downside beyond the 5-min cooldown):**
 
 - **2026-07-02T19:23:12+02:00** submit `scores_test_best.jsonl` — hmm v9: p_obs conditioner from the 7B generator (cluster extraction) at 7 quantile bins, on the v8 stack; train 0.3164->0.3823, val 0.3851->0.4260, both splits up big
   - HTTP 200 · response: `{'submission_id': 536, 'status': 'success', 'score': 0.3811, 'previous_best': 0.3393, 'delta': 0.0418, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T19:41:57+02:00** submit `scores_test_best.jsonl` — hmm v10: g0 axis of 2D kgw emission from 7B generator greenmass; train 0.3823->0.3894, val 0.4260->0.4418, both splits up vs v9
+  - HTTP 200 · response: `{'submission_id': 575, 'status': 'success', 'score': 0.3887, 'previous_best': 0.3811, 'delta': 0.0076, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

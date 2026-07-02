@@ -663,6 +663,27 @@ to the kill-list):**
   NOT the kgw bottleneck; keep the fp16 caches. (The bf16 test.npz may
   still be mid-extraction on the cluster; it is unused.)
 
+**Post-handoff continuation (~20:05-20:45):**
+- REJECTED: continuous-g0 kgw emission with fitted logit shifts
+  (`ablate_logitshift.py`): train −0.06/val −0.06 — the empirical per-p-bin
+  delta is NOT constant (2.06 → 0.31 from low-p to high-p bins), so a
+  single shift per bin over continuous g0 is worse than the 2-bin table.
+- REJECTED: transductive self-training (`ablate_selftrain.py`,
+  post>{0.9,0.99}, len>={20,40}): honest gate (pseudo-label val without
+  labels) fails both ways — pseudo-spans recycle what the model already
+  knows, contaminate emissions with false segments.
+- **v12 = z-averaged ensemble of 5 (fa, fb, em_thr) configs
+  (`run_ensemble.py`): train 0.3944 (+0.0018) / val 0.4441 (+0.0015),
+  public 0.3900 (id 639, +0.0008).** Averaging decorrelated
+  threshold-noise, same mechanism as the old multiscale-mean.
+- Diagnosis: docs have 0-6 spans with an IDENTICAL histogram on train and
+  val ({0:2,1:2,2:4,3:12,4:22,5:26,6:22} per 90) — the generation recipe
+  fixes span count; 66% of docs mix >=2 families.
+- Per-token emission LLR separation (train): gumbel 0.64 nats, textseal
+  0.48, kgw 0.13, unigram ~0.00 — kgw is intrinsically ~4x weaker per
+  token; nothing more to extract from greenness (the Bernoulli+g0 LLR IS
+  the exact generative LLR, verified algebraically).
+
 **Remaining ideas for whoever resumes:**
 1. Ask teammates / infer what Syntax Terror's 0.4005 does; if nothing to
    copy, the only realistic pool left is kgw (val recall 0.28) — think
@@ -674,3 +695,6 @@ to the kill-list):**
 stamps `.last_submit` → `force=True` retry, poll via
 `cluster/poll_leaderboard.py`, parse LAST json object). Everything through
 v11 + all caches is pushed to master.
+
+- **2026-07-02T20:13:53+02:00** submit `scores_test_ensemble.jsonl` — hmm v12: z-averaged ensemble of 5 transition/EM-thr configs on the v11 stack; train 0.3926->0.3944, val 0.4426->0.4441, both splits up
+  - HTTP 200 · response: `{'submission_id': 639, 'status': 'success', 'score': 0.39, 'previous_best': 0.3892, 'delta': 0.0008, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

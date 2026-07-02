@@ -11,6 +11,7 @@ venv/
 *.pth
 *.ckpt
 *.safetensors
+*.bin
 checkpoints/
 outputs/
 
@@ -22,3 +23,17 @@ task3/dataset/gradients/
 task3/dataset/.cache/
 task3/dataset/.gitattributes
 task3/recon/*.png
+
+# task2's on-demand RAR-XL / MaskGIT-VQ generator weights (~3.8GB+), fetched
+# by scripts via huggingface_hub into a local model/ cache dir at runtime —
+# never commit these regardless of where a script decides to cache them
+task2/**/model/
+**/rar_*.bin
+**/maskgit*.bin
+
+# generated submission outputs (regeneratable via each task's build_submission.py;
+# task2's submission.npz alone is ~280MB, over GitHub's 100MB/file hard limit)
+task1/submission/
+task2/submission/
+task3/submission/
+task3/submission.pt

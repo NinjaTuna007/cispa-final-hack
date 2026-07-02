@@ -1,0 +1,9 @@
+[submodule "task1/solution/strategies/kgw/lm-watermarking"]
+	path = task1/solution/strategies/kgw/lm-watermarking
+	url = https://github.com/jwkirchenbauer/lm-watermarking.git
+[submodule "task1/solution/strategies/textseal_gumbel/repo"]
+	path = task1/solution/strategies/textseal_gumbel/repo
+	url = https://github.com/facebookresearch/textseal
+[submodule "task1/solution/strategies/unigram/repo_ref"]
+	path = task1/solution/strategies/unigram/repo_ref
+	url = https://github.com/XuandongZhao/Unigram-Watermark.git

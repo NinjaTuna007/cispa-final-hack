@@ -1,0 +1,61 @@
+# Task 1 — Watermark Localization · run log
+
+Live tracker for the ultracode effort. Newest notes appended at the bottom.
+
+## Ground truth (verified from brief + `dataset/`)
+- **Metric:** TPR @ 0.1% FPR, pooled over all tokens in a leaderboard subset. Higher = better.
+- **Data:** 90 train / 90 val (labeled) / 1320 test (unlabeled). Fields: `document_id, text, token_ids, token_pieces, labels`. `token_ids` authoritative for length.
+- **Tokenizer:** `Qwen/Qwen2.5-7B-Instruct` @ rev `a09a35458c…`.
+- **Families present (mixed within a doc, family not disclosed per token):** TextSeal, Gumbel-Max, KGW, Unigram.
+- **Keys/params (`dataset/watermark_config.yaml`):**
+  - textseal: key_a=947821031, key_b=1562881159, ngram=3, alpha=0.5, method=uniform, scoring=v1
+  - gumbelmax: secret_key=2004683203, ngram=2, method=uniform, scoring=v1
+  - kgw: gamma=0.25, delta=1.5, seeding=`ff-anchored_minhash_prf-4-True-1306382177`, select_green=true, ignore_repeated_ngrams=true
+  - unigram: fraction=0.5, strength=1.0, key=1873092841
+- **Repos (pinned):** textseal `facebookresearch/textseal@788fe8b` (TextSeal + Gumbel-Max), kgw `jwkirchenbauer/lm-watermarking@8292251` (`extended_watermark_processor.WatermarkDetector`), unigram `XuandongZhao/Unigram-Watermark@b96cdb4`. All reachable.
+- **KGW gotcha:** greenlists built with `torch.randperm` on a **CUDA** Philox generator. Recompute on **CUDA** (we have a GPU) or ~1/3 of KGW tokens look clean.
+
+## Environment (this box)
+- NVIDIA RTX 4000 Ada, 12GB · torch 2.5.1+cu124 (**cuda available**) · transformers 4.46.1 · numpy/scipy/pandas present.
+- Detectors are statistical over `token_ids` + keys; the 7B LM is generally NOT needed (mind 12GB if loading any model).
+
+## Submission
+- `POST http://35.192.205.84:80/submit/30-watermark-localization`, header `X-API-Key`, multipart `file`=jsonl. Returns JSON (submission_id + score).
+- Key in `cluster/team_config.sh` (`CISPA_API_KEY`) — read via `common/submit.py`, never hardcode.
+- Format: one `{"document_id","scores"}` per line, flat floats in [0,1], `len(scores)==len(token_ids)`, every test id exactly once. Malformed → auto-reject.
+- **Deadline: 2026-07-03 10:00 (+02:00).** ~5-min cooldown. Public 30% / private 70%.
+- **Discipline:** rank strategies on local `validation` first; submit only clear improvements; `common/submit.py` self-throttles to 300s.
+
+## Harness (`common/`)
+- `data.load(split)`, `data.PARAMS`, `data.load_config()`
+- `metric.tpr_at_fpr(scores, labels, 0.001)` — pure-numpy, matches roc_curve point
+- `harness.evaluate(score_doc, "validation")`, `harness.build_submission(score_doc, out)`, `harness.sweep_threshold_report(...)`
+- `common/submit.py` — cooldown-guarded submit + appends here.
+- Strategy contract: `score_doc(row) -> list[float]` len==len(token_ids). Import via `sys.path.insert(0, ".../task1/solution"); from common import ...`.
+
+## Results (validation TPR@0.1%FPR)
+| strategy | val TPR@0.1%FPR | submitted? | public score | notes |
+|---|---|---|---|---|
+| random baseline | 0.0014 | — | — | sanity floor |
+| oracle (score=label) | 1.0000 | — | — | metric ceiling check |
+| kgw | 0.0364 | in fusion | — | CUDA greenlists OK; single family vs all-family labels |
+| unigram | 0.0125 | in fusion | — | weak — greenlist RNG mismatch; likely a drag on max |
+| textseal_gumbel | 0.2336 | in fusion | — | **dominant signal** (2 of 4 families) |
+| fuse:mean (all 3) | 0.1142 | no | — | mean dilutes the strong signal |
+| **fuse:max (all 3)** | **0.2336** | **YES (id 8)** | **0.1474** | val==textseal_gumbel; public < val → max likely adds test FPs from weak families |
+
+## Log
+
+- **Harness built + verified**: oracle(score=label)→val TPR@0.1%FPR=1.0000, random→0.0014, all-0.5→0.0000. Validation = 90 docs / 95704 tokens / 46.3% watermarked.
+- **Ultracode fan-out launched** (3 parallel background agents, each writes only `strategies/<name>/`, emits `scores_{validation,test}.jsonl` with `scores`[0,1]+`raw` float, and a `REPORT.md` with val TPR@0.1%FPR):
+  - `strategies/textseal_gumbel/` (opus) — TextSeal+Gumbel-Max via facebookresearch/textseal@788fe8b + keys.
+  - `strategies/kgw/` (opus) — KGW via lm-watermarking@8292251, CUDA-Philox greenlists, exact seeding scheme.
+  - `strategies/unigram/` (sonnet-5) — Unigram via XuandongZhao/Unigram-Watermark@b96cdb4, fixed greenlist.
+- Next: collect the 3 signals → fusion/calibration (+ optional supervised meta-model on 180 labeled docs) → rank on validation → submit best (cooldown-guarded).
+- **KGW done**: val 0.0364, CUDA greenlists verified, 1.39M test tokens in 56s (vocab=151936, γ=0.25, multi-window). **Unigram done but weak**: val 0.0125 (greenlist RNG not matching official repo). Fusion verified end-to-end (mean=0.0403). Single-family scores vs all-family labels are low by construction — the lift comes from fusion + the still-running textseal_gumbel (2 of the 4 families). **Gap noted:** strategies emitted validation+test but not train scores, so the supervised meta-model will fit on validation via CV (not train). **No submission yet** — holding for textseal_gumbel; wasting a 5-min cooldown on a 0.04 result is not worth it.
+- **textseal_gumbel landed** (val TPR@0.1%FPR = **0.2336**) — the dominant signal. With all 3: fuse:max=0.2336 (==textseal_gumbel; weak families don't lift it at the operating point), fuse:mean=0.1142 (dilution).
+- **SUBMITTED (id 8, HTTP 200): public score = 0.1474** with fuse:max(all 3), on user request ("something is better than nothing" — but textseal_gumbel had landed, so this is ~0.23-class not 0.04). **val 0.2336 vs public 0.1474 gap.** Hypothesis: max inflates scores (val mean pred 0.607) so kgw/unigram add false positives on the public subset that weren't in the 90-doc validation. Cooldown now active (~5 min).
+- **Next (improve, then resubmit after cooldown):** (a) try **textseal_gumbel ALONE** (drop the weak families that may be adding test FPs); (b) **drop unigram / down-weight** via a calibrated weighted fusion or a meta-model fit on validation with CV. Note: unigram resume FAILED (subagent state gone) — dropping it is likely better than fixing it anyway.
+
+- **2026-07-02T13:16:16+02:00** submit `submission.jsonl` — fuse:max(textseal_gumbel+kgw+unigram) — val TPR@0.1%FPR=0.2336
+  - HTTP 200 · response: `{'submission_id': 8, 'status': 'success', 'score': 0.1474, 'message': 'Submission accepted. Public-split score shown; the held out subset determines the final ranking.', '_status_code': 200}`

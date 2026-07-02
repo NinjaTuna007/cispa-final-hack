@@ -1,0 +1,19 @@
+=== KGW watermark localizer ===
+config: HALVES=[12, 18, 25, 35, 50]  OWN_BIT_BOOST=0.4  vocab=151936 gamma=0.25 dedup=True (CUDA greenlists)
+calibration (logistic a,b,mu,sd) = (0.444, -0.111, 0.468, 1.189)
+
+-- validation (official harness) --
+[validation] TPR@0.1%FPR = 0.0364  (90 docs, 95704 tokens, 44325 watermarked = 46.3%)
+  headline: validation TPR@0.1%FPR = 0.0364
+
+-- writing outputs --
+  wrote scores_validation.jsonl: 90 docs, 95704 tokens
+    test: 200/1320 docs, cache=81024, 12s
+    test: 400/1320 docs, cache=141290, 20s
+    test: 600/1320 docs, cache=195796, 29s
+    test: 800/1320 docs, cache=246125, 36s
+    test: 1000/1320 docs, cache=294301, 44s
+    test: 1200/1320 docs, cache=341486, 51s
+  green bits [test]: 1320 docs, 1394156 tokens, 55.8s, cache=369164
+  wrote scores_test.jsonl: 1320 docs, 1394156 tokens
+done.

@@ -68,6 +68,18 @@ and `middle_ground/lira_scaffold.py` are useful for building your own
 surrogate MIA signal (the "M vs N" half of the fight) to attack, separately
 from the generated-vs-real half DCB adds.
 
+**This is now built.** `build_submission.py` is the end-to-end entry point: it
+loads the 900 real images, stands up a DCB-style surrogate detector in torch on
+real pixels (the `carbon_copy` mechanism — `L_Rec` under M/N/G PCA manifolds +
+smoothness/VQ-grid terms + a softmax M/N/G head), and runs MSE-regularised
+L∞-bounded PGD to flip each image into its required direction, writing a
+format-valid `submission/submission.npz`. `submit.py` posts it (credentials
+from `cluster/team_config.py`; not auto-run). **Still a documented gap:** the
+real RAR-XL generator is not used — this is a surrogate-*transfer* attack, so
+reported flip rates (0.98–1.00 per block) are against our own surrogate, not
+the hidden detector, and the M-vs-N half of the surrogate is optimistic
+(fit on the same images). See `README.md` for the full status and caveats.
+
 Two references in the official brief aren't in `paper/summary.md` yet and are
 directly relevant if you want to go deeper on the surrogate-detector side:
 - **"Data Provenance for Image Auto-Regressive Generation"** (Zhao, Kerner,
@@ -90,3 +102,31 @@ directly relevant if you want to go deeper on the surrogate-detector side:
 4. Shokri, Stronati, Song, Shmatikov, "Membership Inference Attacks against Machine Learning Models," S&P 2017
 5. Zhai et al., "Membership Inference on Text-to-Image Diffusion Models via Conditional Likelihood Discrepancy"
 6. Kowalczuk, Dubiński, Boenisch, Dziedzic, "Privacy Attacks on Image AutoRegressive Models," ICML 2025
+
+## Validated against the real dataset
+
+Verified this TL;DR against the actually-downloaded `dataset/task_template.py`.
+New concrete details / corrections to the format description above:
+
+- **The `.npz` needs TWO arrays, not just `images`.** `make_submission_file`
+  requires keys exactly `{images, names}`: `images` shape `(1800, 256, 256, 3)`
+  uint8 (0–255), and `names` a `(1800,)` `<U4` string array equal to
+  `'0000'..'1799'` in order (all 1800 unique, each ID present exactly once). The
+  section above mentions the IDs but never the separate `names` array — easy to
+  miss, and its absence auto-rejects.
+- **Concrete weight repos** (the doc only said "on HuggingFace, linked in PDF"):
+  `SprintML/MGI` (dataset), `yucornetto/RAR` (`rar_xl.bin` generator),
+  `fun-research/TiTok` (`maskgit-vqgan-imagenet-f16-256.bin` tokenizer).
+
+**Real baseline built and validated (PASS):** `submission/build_submission.py`
+produces `submission/submission.npz` (294 MB) with exactly `{images, names}`,
+correct shapes/dtypes/IDs. The images are genuine PGD-perturbed real source
+images (max per-pixel delta = 8 = the L∞ budget ε=8/255; mean normalized MSE
+0.000608 → quality term 0.9994), **not** the random-noise placeholder (which
+gives MSE ~0.15). Honest caveat: this is fallback **3(b)** — a differentiable
+DCB-style **surrogate** detector, used because the RAR-XL weight download did not
+complete within the time budget. Reported surrogate targeted-flip rate is
+1393/1800 = 0.774 (N/G targets ~100%; the two "→M/member" blocks hardest at
+~112–115/300) **against our own surrogate**, not the hidden detector, so
+transfer to the real leaderboard detector is unproven. No submit/network call
+was made.

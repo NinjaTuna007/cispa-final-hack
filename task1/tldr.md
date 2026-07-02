@@ -125,3 +125,32 @@ ensemble) or a small supervised model trained on the 180 labeled documents.
 2. Sander et al., "TextSeal" — this folder's `paper/textseal.pdf`
 3. Aaronson & Kirchner, "Watermarking GPT Outputs" (Gumbel-Max), 2023
 4. Zhao et al., "Provable Robust Watermarking for AI-Generated Text" (Unigram), ICLR 2024
+
+## Validated against the real dataset
+
+Verified this TL;DR against the actually-downloaded `dataset/watermark_config.yaml`
+and `dataset/task_template.py`. Keys/ngrams match the brief exactly. New concrete
+details the docs above omitted:
+
+- **`watermark_config.yaml` extra fields** not captured prosaically above:
+  `schema_version: 1`; tokenizer `revision: a09a35458c702b33eeacc393d103063234e8bc28`;
+  `authoritative_sequence: token_ids`; per-scheme `method: uniform` + `scoring_method: v1`
+  (textseal & gumbelmax); pinned repo commits (textseal `788fe8b…`, kgw `82922516…`,
+  unigram `b96cdb4d…`); and an explicit `disclosure.public/hidden` block (hidden =
+  per-token family, test labels, span boundaries, private state arrays).
+- **Real `validate_predictions()` format nuances:** each row must have **exactly**
+  the two keys `{document_id, scores}` (extra keys are rejected); booleans-as-numeric
+  are rejected; values must be finite floats in `[0,1]`; per-doc `len(scores)` must
+  exactly equal `len(token_ids)`; no dupes/missing/extras. Default seed is `22`.
+  There is **no** `submit()`/upload code in `task_template.py` (local write only);
+  the live submit path and any TASK_ID/API string live in `submission_template.py`.
+
+**Real baseline built and validated (PASS):** `submission/build_submission.py`
+produces `submission/submission.jsonl` (1,320 docs / 1,394,156 scores, all finite in
+`[0,1]`), which passes the template's own imported `validate_predictions()`. The
+scores are genuine `HistGradientBoostingClassifier` outputs, **not** the seed=22
+random placeholder. Honest caveat: the signal is weak (held-out val AUC ~0.528,
+val TPR@0.1%FPR ~0.0053) because the official TextSeal/KGW PRF repos were
+policy-denied — the transferable signal is mostly a weak positional prior, so
+expect a near-baseline leaderboard score. Better than the random 0.001 baseline,
+but not strong. No submit/network call was made.

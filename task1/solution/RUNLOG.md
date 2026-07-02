@@ -890,3 +890,49 @@ private-split robustness).
 **Also worth securing for tomorrow:** the 0.4688 recipe for the final
 presentation / any organizer reproducibility check — it is currently the
 team's standing score on task1 and nobody in this repo can regenerate it.
+
+---
+
+## NEW SESSION — 2026-07-02 ~22:15 onward (fresh agent)
+
+**0.4688 mystery — RESOLVED as far as this box goes (exhaustive forensics):**
+- Fingerprint resubmission of the last unknown local file `m2joint` → 0.4154
+  (id 883). Every local score file is now publicly accounted for; none is
+  the 0.4688.
+- Transfer ceiling: all 7 val→public pairs sit at 0.878–0.930 ⇒ public
+  0.4688 needs val ≥ ~0.504; local max is 0.4684 ⇒ **not reproducible from
+  this repo's models at that time.**
+- Checked EVERY execution channel on this machine for the 21:34–22:05
+  window (all Cursor session logs incl. the 16:37 session that ran until
+  22:11, all Claude transcripts/task outputs, bash history): **zero
+  submissions from this box in the window.** The multi-core CPU "blend
+  process" the human remembered = the 15 mega15 workers (accounted: 0.4167,
+  id 868). The M3 member (cond-margin+mixed+count) found in /tmp pkls got
+  weight 0 in the (2,1,2,0) grid → it became v19/blendW, already known.
+- Conclusion: 0.4688 was submitted off-box on the shared key, minutes after
+  our 21:36 push of all blend score files — most plausibly THEIR model
+  (public 0.4083 at ~21:02) z-blended with our just-pushed blendW (0.4183).
+  **The human should check the OTHER chat they pinged by mistake at 21:17
+  ("I talked to the wrong chat") — that chat's history likely holds the
+  0.4688 recipe.** `blend_external.py` is ready to blend their member with
+  ours the moment the file appears.
+
+**STRUCTURAL DISCOVERY — the span-length MENU.** Span lengths in train+val
+are drawn from a 7-atom set {24, 31, 47, 63, 95, 159, 320}: **94% of all
+792 spans hit the menu exactly** (63×163, 159×158, 95×145, 47×133, 320×73,
+31×64, 24×5); only 3 of the 56 off-menu spans are doc-end truncations.
+Holds across families (94%+; kgw skews long 159/320, 'unknown' skews short
+— they're real spans, just weak). The kill-listed "Erlang-2 duration
+states" failed because it was SMOOTH; the truth is atomic.
+
+**v21 = menu-HSMM (`ablate_hsmm_menu.py`):** exact-duration semi-Markov —
+clean gaps token-by-token, spans as whole blocks (family × menu-length,
+block weight = entry rate + duration prior + summed emission LLRs), count
+prior at the terminal (subsumes v13), end-truncation allowed, v11 emissions
+and own-token bonus unchanged (pure duration-model comparison).
+**train 0.5138 (+0.116 vs v13!!), val 0.4642 (+0.0195)** — the biggest
+single-lever local jump of the day (bigger than the 7B swap). The matched
+filter attacks exactly the boundary-halo FP pool (+0.06 oracle) that every
+post-hoc trim failed on. Full test run + submission in flight; HSMM ×
+margin-emission variants (cond/joint) evaluating in parallel for a v22
+blend.

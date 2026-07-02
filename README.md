@@ -36,6 +36,13 @@ roles, SLURM job templates, and per-task submission format — including the
 important note that first SSH login each session needs a human present for
 MFA. The team's API key and shared config live in `cluster/team_config.sh`.
 
+The shared team repo lives at `/p/scratch/training2625/upadhyay2/SeeWeedZ` (a
+git checkout of this repo, with the datasets/venvs/weights in place). Teammates
+run `bash cluster/teammate_git.sh` once there to enable git for themselves — it
+marks the repo safe (files are owned by the team owner) and stores their own
+GitHub token for pull/push. It's a shared working tree, so coordinate to avoid
+concurrent `git pull`/`commit` collisions.
+
 ## Recreate the cluster env locally
 
 The cluster lays each task out as a `uv` project with its dataset (and, for

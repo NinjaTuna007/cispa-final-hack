@@ -733,6 +733,62 @@ def attack_gm_preserve(steps: int = 300, lr: float = 0.02, eps: float = 0.10,
     return "attack_gm_600.npy"
 
 
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
+def attack_to_g(src_lo: int, steps: int = 200, lr: float = 0.01, eps: float = 0.10,
+                target_lrec: float = 0.008, w_rec: float = 300.0, temp: float = 0.7,
+                batch: int = 50, out_tag: str = "", n_limit: int = 300):
+    """Higher-quality M->G / N->G: instead of the full reconstruction A(x) (q~0.984),
+    find the on-manifold ('generated') point CLOSEST to x. Init at A(x), then pull
+    toward x while a penalty keeps L_Rec <= target (stays generated). src_lo: 0=M, 300=N.
+    Saves attack_toG_{out_tag}{src_lo}.npy (uint8 300x256x256x3)."""
+    import torch, numpy as np
+    dev = "cuda"
+    tok, _ = _load_models(dev)
+    refs = _load_refs()
+    result = np.empty((300, IMG, IMG, 3), np.uint8)
+    probe = n_limit < 300
+    for bi in range(0, n_limit, batch):
+        x0 = torch.from_numpy(refs[src_lo+bi:src_lo+bi+batch]).float().div(255).permute(0,3,1,2).to(dev)
+        with torch.no_grad():
+            _, t0, _ = tok.quantize(tok.encoder(x0))
+            xr = torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(t0)), 0, 1)  # A(x0)
+        xv = xr.clone().detach().requires_grad_(True)                # start on-manifold
+        opt = torch.optim.Adam([xv], lr=lr)
+        best = xr.clone(); best_q = 1 - _mse01(xr, x0)               # full-recon baseline
+        for step in range(steps):
+            opt.zero_grad()
+            xc = torch.clamp(xv, 0, 1)
+            h = tok.encoder(xc)
+            soft, hard = tok.quantize.get_soft_code(h, temp=temp)
+            zq = _soft_zq(tok, h, soft, hard)
+            rec = torch.clamp(tok.decoder(zq), 0, 1)
+            lrec = _mse01(xc, rec)
+            mse = _mse01(xc, x0)
+            loss = (mse + w_rec * torch.relu(lrec - target_lrec)).mean()
+            loss.backward(); opt.step()
+            with torch.no_grad():
+                xc = torch.clamp(xv, 0, 1)
+                lr_h, lq_h, rho_h = _stage1_signals(tok, xc)
+                la_h = rho_h * lq_h
+                q = 1 - _mse01(xc, x0)
+                # accept only if still 'generated' (L_A low, near original G level ~2.2)
+                gen = (la_h <= 2.6)
+                imp = gen & (q > best_q)
+                best[imp] = xc[imp]; best_q[imp] = q[imp]
+            if step % 50 == 0:
+                print(f"  toG@{src_lo}+{bi} step{step}: L_A {la_h.mean():.2f} L_Rec {lr_h.mean():.4f} "
+                      f"q {q.mean():.4f} gen {gen.float().mean():.2f}")
+        result[bi:bi+batch] = (best.clamp(0,1)*255).round().to(torch.uint8).permute(0,2,3,1).cpu().numpy()
+        with torch.no_grad():
+            lrb, lqb, rhob = _stage1_signals(tok, best)
+            print(f"  [done toG@{src_lo}+{bi}] L_A {(rhob*lqb).mean():.2f} q {best_q.mean():.4f} "
+                  f"(recon baseline q {(1-_mse01(xr,x0)).mean():.4f})")
+    if probe:
+        print(f"  [PROBE n={n_limit}]"); return "probe"
+    np.save(f"/out/attack_toG_{out_tag}{src_lo}.npy", result); out_vol.commit()
+    return f"attack_toG_{out_tag}{src_lo}.npy"
+
+
 @app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=1800)
 def reconstruct_g():
     """A(x)=decode(encode(x)) for M and N sources -> the winning sub-69 ->G blocks."""

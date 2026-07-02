@@ -12,11 +12,13 @@
 
 ## Current status
 
-- **Best public score: 0.9139** (submission id 845, file `submission_v8.npz`).
-  Trajectory 0.3277 → 0.564 → 0.8357 → 0.9076 → 0.9093 → 0.9127 → 0.9139.
-  Ceiling (all 6 blocks 100% flip) ≈ 0.993. v8 is the best-of-each-block
-  assembly: v5 M→N, recon `->G`, v7 higher-margin N→M, v5 moderate G→M,
-  v6 aggressive G→N.
+- **Best public score: 0.9194** (submission id 1353, file `submission_v9.npz`).
+  Trajectory 0.3277 → 0.564 → 0.8357 → 0.9076 → 0.9093 → 0.9127 → 0.9139 → 0.9194.
+  Ceiling (all 6 blocks 100% flip) ≈ 0.993. v9 = v8 with N→M re-run under an
+  **EVA-02** true-class classifier (`eva02_large_patch14_448`, ~90% top-1) instead
+  of ConvNeXt-L (~87.5%) — a better true class = more N→M flips (+0.0055). v8 was
+  the best-of-each-block assembly: v5 M→N, recon `->G`, v7 higher-margin N→M,
+  v5 moderate G→M, v6 aggressive G→N.
 - **Submission cooldown ≈ 120 s** (undocumented but real — server returns
   "You submitted too recently, wait N seconds").
 - **Per-block flip rates (est.):** M→N ~100%, M→G/N→G ~100%, N→M ~90%,

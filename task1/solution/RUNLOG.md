@@ -433,5 +433,38 @@ candidates are zero-downside beyond the 5-min cooldown):**
   - HTTP 200 · response: `{'submission_id': 462, 'status': 'success', 'score': 0.3297, 'previous_best': 0.3219, 'delta': 0.0078, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
   - **PUBLIC 0.3297 (id 462), +0.0078 over v5. Leader 0.336 — gap 0.0065.**
     Shipped best = `ablate_trans.py` (fa=1, fb=2) over v5 (2D kgw, NB_G=2).
+
+- **Micro-lever sweeps on v6 (all measured, all REJECTED — for posterity):**
+  - pi wm-mass factor {25,50,100,200,400}: 25/50 val-up train-down; ≥200
+    collapses (pi_clean negative → clamp inversion, same artifact as fa=2).
+  - OWN_W {0, 0.15, 0.25, 0.4, 0.6} on v6: 0.25 remains the optimum exactly.
+  - Per-family exit scaling: textseal×2-only lifts train (+0.0113) but
+    kills val (−0.0088); kgw×2-only the mirror image. Uniform ×2 is the
+    balanced point — per-family fb is split-inconsistent, dead.
+  - U_EDGES finer tail / coarser: both val-up train-down. Dead.
+  - 2nd EM iteration under v6 transitions: train +0.0032 / val −0.0042. Dead
+    (matches the v4-era finding that EM is converged after 1 iter).
+  - 7B-entropy as the emission conditioner (instead of 0.5B p_obs): train
+    −0.0080 / val −0.0316. p_obs from the 0.5B proxy stays.
+
+- **Fine transition grid with the pi artifact fixed (pi built from UNSCALED
+  a) = v7.** fa∈{1,1.25,1.5}×fb∈{2,2.5,3}: only fa=1.5,fb=3 lifts both
+  splits vs v6 (train 0.3127 +0.0009, val 0.3838 +0.0027).
+
+- **2026-07-02T19:19:37+02:00** submit `scores_test_trans2.jsonl` — hmm v7: v6 with fa=1.5 fb=3 (entry x1.5 exit x3, pi from unscaled rates); train 0.3118->0.3127, val 0.3811->0.3838, both splits up vs v6
+  - HTTP 200 · response: `{'submission_id': 486, 'status': 'success', 'score': 0.3381, 'previous_best': 0.3297, 'delta': 0.0084, 'improved': True, ...}`
+  - **PUBLIC 0.3381 (id 486) — TASK1 RANK 1** (previous leader !!1337 0.336,
+    margin +0.0021). Board poll confirms: **rank 1 on ALL THREE tasks,
+    overall rank 1** (task2 jumped to 0.8357 via teammate, task3 0.4199).
   - Day trajectory: 0.1694 → 0.1771 → 0.2585 → 0.2605 → 0.3204 → 0.3219
-    → **0.3297**.
+    → 0.3297 → **0.3381**.
+
+- **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
+  folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
+  detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch
+  (job 15400263, failed after 44 min). The 0.216 was a tuned WINDOW-family
+  submission — same architecture we already dominate with the HMM, and
+  window blending is dead (above). Nothing orthogonal to harvest.
+
+- **2026-07-02T19:06:08+02:00** submit `scores_test_trans2.jsonl` — hmm v7: v6 with fa=1.5 fb=3 (entry x1.5 exit x3, pi from unscaled rates); train 0.3118->0.3127, val 0.3811->0.3838, both splits up vs v6
+  - HTTP 200 · response: `{'submission_id': 486, 'status': 'success', 'score': 0.3381, 'previous_best': 0.3297, 'delta': 0.0084, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

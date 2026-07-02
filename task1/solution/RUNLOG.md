@@ -975,3 +975,58 @@ blend.
   (chat-template turn boundaries, ~13% of gaps) but gaps are otherwise
   broad (248 unique). 29% of docs START mid-span (position-0 spans);
   HSMM already models spans-at-0. Not yet exploited: gap-atom prior.
+
+- **2026-07-02T23:44:49+02:00** submit `scores_test_hsmm_blend7.jsonl` — v23 blend7 hsmm6+flat3b: train 0.5056 val 0.5015 members=['plain', 'cond', 'joint', 'cond_fa10', 'cond_fa20', 'cond_em05', 'flat_A', 'flat_B', 'flat_M2'] w=[1, 1, 1, 1, 1, 1, 1, 1, 1]
+  - HTTP 200 · response: `{'submission_id': 1107, 'status': 'success', 'score': 0.4614, 'previous_best': 0.4711, 'delta': -0.0097, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **NOTE on blend7 (id 1107, 0.4614):** first local val above 0.50; public a
+  hair under blend6 (0.4622) — the 3 cond config-variants (fa10 val 0.4781,
+  fa20 train 0.4827, em05 0.4740) add ensemble mass but little new signal.
+  **The off-box channel submitted AGAIN during this window: team best moved
+  0.4688 → 0.4711 (unknown recipe, same channel as before). Reconcile!**
+
+- **FULL-VOCAB EXACT ARGMAX EXTRACTION (cluster jobs 15402047-52, ~8 min on
+  6 GPUs).** New `common/fullargmax_cache/`: for every token and each PRF
+  key (gumbel, ts_a, ts_b), the observed token's RANK and MARGIN against
+  ALL 152k vocab candidates under the exact Gumbel-max criterion
+  score_v = log(R_v)/p_v (7B probs; PRF bit-parity asserted in-script vs
+  wm_detect). This is K=infinity of the top-K margin channel. Validation
+  separation (rank==0, any key): **wm 0.188 vs clean 0.046** in the lowest
+  p-bin — the sharpest per-token signal found in the whole effort, located
+  exactly in the low-p dead zone. Extraction script:
+  `cluster/fullargmax_cluster.py` (copied to the cluster team folder).
+
+- **v24 member: `ablate_famchannel.py` ("condfam")** = cond-margin HSMM +
+  per-family rank-0 emission channel (gumbel key; textseal dual-key mixture
+  0.5·r_a + 0.5·r_b; 7 p-bins; tables from EM-assigned spans — lowest-p bin
+  contrast 0.323 vs 0.032). **train 0.4603 / val 0.5008 — best single-model
+  val of the effort (+0.024 over cond).** Train below cond (0.4805) —
+  split-inconsistent by the strict rule, but the val jump is architecture-
+  class (new channel), so the leaderboard arbitrates (precedent: the HMM
+  itself, which val UNDER-ranked).
+
+- **K=100 top-k margins (cluster job 15401997, `topk_cache_k100/`):**
+  cond rebuilt at K=100 → train 0.4821 / val 0.4659 vs K=40's 0.4805/0.4764
+  — **no gain, K=40 margins were already saturated.** Kept only as an
+  ensemble-diversity member. (`argmax_feats.py` now honors
+  `TOPK_DIR_OVERRIDE` env var. topk_cache_k100/test.npz is 423MB —
+  gitignored, regenerate via `topk100.sbatch` if needed.)
+
+- **Sampling-param identification:** local grid over (tau, top_p) via the
+  K=100 cache (nucleus + temperature re-weighted argmax hit-rates, wm vs
+  clean, train+val): separation is FLAT across the whole grid (~0.03-0.07,
+  no peak; aggregate rates dominated by high-p tokens) — no evidence the
+  generator used temperature/top-p != 1; the tau=1 fullargmax extraction
+  stands. Cluster cross-check job re-queued short (15402087, backfill;
+  the shared 40-node reservation is saturated by other teams at midnight —
+  short jobs get through, long ones queue).
+
+- **Family-repetition regularity: CHECKED, NONE.** Docs freely repeat span
+  families (36% adjacent same-family ≈ chance under popularity skew;
+  (3 spans, 1 family) occurs 9x). No without-replacement constraint to
+  exploit. Killed cheap.
+
+- **In flight (auto-submitting):** blend8 pipeline — sweeps condfam
+  weightings over the 9-member blend7 base (+cond_k100), gates at
+  train>=max-0.015 then max val, submits winner, then condfam ALONE 5 min
+  later. Cluster: samplingid cross-check pending in queue.

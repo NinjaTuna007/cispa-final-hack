@@ -29,8 +29,9 @@ sys.path.insert(0, os.path.join(SOLUTION_DIR, "strategies", "textseal_gumbel"))
 import wm_detect as wd  # noqa: E402
 from common import data  # noqa: E402
 
-TOPK_DIR = os.path.join(SOLUTION_DIR, "common", "topk_cache",
-                        "Qwen2.5-7B-Instruct")
+TOPK_DIR = os.environ.get(
+    "TOPK_DIR_OVERRIDE",
+    os.path.join(SOLUTION_DIR, "common", "topk_cache", "Qwen2.5-7B-Instruct"))
 P_FLOOR = 1e-6
 R_FLOOR = 1.0 / (2 * 8191.0)     # PRF is quantized to 8191 levels
 MARGIN_CLIP = 50.0

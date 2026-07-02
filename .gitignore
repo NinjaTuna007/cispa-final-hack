@@ -61,3 +61,4 @@ cluster/.lb_poll.log
 cluster/.lb_poll.pid
 cluster/.lb_report.pid
 task1/solution/common/topk_cache/Qwen2.5-7B-Instruct/test.npz
+task1/solution/common/topk_cache_k100/test.npz

@@ -6,18 +6,42 @@ Handoff doc for anyone picking this up. **Live detail** is in [`RUNLOG.md`](RUNL
 
 | | Val TPR@0.1%FPR | Public score | Submission |
 |---|---|---|---|
-| **Shipped best** | 0.2624 | **0.2585** | id **352** — `strategies/hmm_posterior/scores_test.jsonl` |
-| prior best (window family) | 0.2805 | 0.1771 | id 253 — multiscale mean |
+| **Team standing best** | — | **0.4711** | submitted OFF-BOX (recipe unknown — reconcile with the other agent/chat!) |
+| **Best from this repo** | 0.4989 | **0.4622** (id 1061) | v22b — `scores_test_hsmm_blend6.jsonl` |
+| best single model | 0.5008 | pending | condfam — `scores_test_hsmm_condfam.jsonl` |
 
-**Config:** `strategies/hmm_posterior/run.py` — **5-state HMM** {clean, gumbel, textseal, kgw, unigram} with per-token log-likelihood-ratio emissions per channel (exact null CDFs for the PRF channels; Bernoulli green-bit LLRs for KGW/unigram; entropy-binned watermarked densities fit from family-assigned labeled spans), forward-backward, output = per-token **log-odds** of watermarked-vs-clean (not the posterior probability — that saturates and destroys the tail ranking).
+**Architecture (the full stack, evolved v1→v24):** the model family is a
+**count-augmented, exact-duration semi-Markov model (menu-HSMM)** over
+per-token per-family log-likelihood-ratio emissions:
 
-**Read this before trusting val numbers:** the HMM's val (0.2624) is *below* the window model's (0.2805), but its public is *massively higher* (0.2585 vs 0.1771) — val→public ratio ≈0.99 vs ≈0.62. The 90-doc val split is architecture-biased (the window model's H was tuned on it). Use val only to compare variants *within* one architecture; use the public split for structural decisions.
+1. **5 states** {clean, gumbel, textseal, kgw, unigram}; emissions from exact
+   PRF null CDFs (gumbel/textseal), Bernoulli green bits (kgw 2D p×g0 tables,
+   unigram fixed list), all conditioned on the **7B-generator observed-token
+   probability** (7 quantile bins) — `run_best.py` (v11 emissions).
+2. **Exact span-length menu {24,31,47,63,95,159,320}** as the semi-Markov
+   duration prior (94% of labeled spans hit the menu exactly) + empirical
+   span-count prior (0..6/doc) — `ablate_hsmm_menu.py` (v21). This was the
+   single biggest lever: public 0.3914 → 0.4195 for one model, and it killed
+   the boundary-halo FP pool that all post-hoc trimming failed on.
+3. **Argmax-consistency channels**: top-K margins (`run_argmax2.py`, cond
+   mode) and the **full-vocab exact rank-0 bit** (`ablate_famchannel.py`,
+   `common/fullargmax_cache/` from cluster) — wm 0.188 vs clean 0.046
+   rank-0 rate in the lowest p-bin, the sharpest signal in the dead zone.
+4. **z-blends of member variants** (`blend_hsmm.py`, `run_hsmm_member.py`,
+   `run_hsmm_variant.py`; members cached in `/tmp/hsmm_cache/`).
 
-Regenerate scores (needs GPU only for the cached KGW greenlists / entropy, both already cached):
+**Val is architecture-biased** (window-family transferred 0.62, HSMM family
+0.88–0.93): rank variants within a family on both-splits; rank architectures
+on the public split.
+
+Regenerate the current best members (caches all committed or regenerable):
 
 ```bash
 cd task1/solution/strategies/hmm_posterior
-python3 run.py
+python3 run_hsmm_member.py plain     # menu-HSMM on v11 emissions
+python3 run_hsmm_member.py cond     # + top-K margin channel
+python3 ablate_famchannel.py         # + full-vocab rank-0 channel (best)
+python3 blend_hsmm.py                # blend sweep -> submission file
 ```
 
 Submit (reads API key from `cluster/team_config.sh`, ~5 min cooldown):
@@ -147,38 +171,27 @@ Cluster entropy (7B): see `cluster/entropy_cluster.py`, `entropy_7b.sbatch` — 
 
 ---
 
-## Current status / what's next (2026-07-02T18:10+02:00)
+## Current status / what's next (2026-07-03T00:30+02:00)
 
-Public **0.2585** (id 352, `hmm_posterior`) — **rank 4** on task1, overall
-rank 3. Leader (`!!1337`) at 0.336 = 1.30x us (was 1.9x this morning).
+**Board: rank 1 on all three tasks, overall rank 1.** Task1 team best
+**0.4711** (off-box, recipe unknown — RECONCILE), best from this repo
+**0.4622** (v22b blend, id 1061). Deadline 10:00 CEST.
 
-**How we got here (the audit that mattered):** per-family recall of the old
-window detector was gumbel 0.574 / textseal 0.418 / **kgw 0.002 / unigram
-0.000 / unknown 0.001** — ~45% of watermarked mass at zero recall. The
-signals were there all along (KGW spans: green 0.403 vs 0.25; unigram spans:
-0.821 vs 0.5 — the "RNG mismatch" verdict was wrong). Four attempts to add
-KGW *through a window statistic* failed on public (hinge ×2, gated-max,
-quantile-max); the **HMM posterior** (`strategies/hmm_posterior/`) is what
-harvested it — and its val→public ratio is ≈0.99 vs the window model's 0.62.
+Day trajectory (public): 0.1694 → 0.1771 (window) → 0.2585 (HMM) → 0.3204
+(p_obs bins + EM) → 0.3811 (7B conditioner) → 0.3914 (count prior + ens)
+→ 0.4183 (argmax margins + blends) → **0.4195 single menu-HSMM** →
+**0.4622 blend** — with condfam (val 0.5008) + blend8 auto-submitting now.
 
-**A teammate independently submitted 0.216 (~17:30, outside this repo) —
-find out what they did and merge ideas; it beat our window-family best.**
+Live machinery (all auto-submitting, see RUNLOG tail):
+- blend8 pipeline: condfam-weighted sweeps over the 9-member base.
+- Cluster: full-vocab argmax caches DONE; samplingid cross-check queued.
 
-**Next levers on the HMM (none tried yet):**
-1. **Recover gumbel/textseal sharpness** — HMM val recall dropped vs window
-   (0.474 vs 0.574 gumbel). Candidates: add own-token LLR bonus to the
-   log-odds; edge-gate the posterior; duration-explicit HSMM transitions.
-2. **Unigram channel is currently inert** (q1 fit found 0 train spans →
-   LLR 0 everywhere). Hand-set q1≈0.75 from the measured 0.821 (token-id
-   dedup) — small mass (~1-3%) but free.
-3. **Emission upgrades:** one EM pass (include 'unknown' spans by soft
-   assignment); finer entropy bins; per-token q1 for KGW computed from proxy
-   logits (P(green|logits+δ) exactly) instead of entropy-binned empirical.
-4. **Blend with window model** — rank-blend looked split-inconsistent
-   locally, but local splits under-rank the HMM; a posterior-gated window z
-   (window score only where HMM agrees) may beat both. Public is the arbiter.
-
----
+**The three biggest remaining leads:**
+1. **Reconcile the off-box 0.4711** (the human's other agent/chat) — their
+   member is orthogonal; blending it with the HSMM family is instant upside.
+2. Full-vocab rank channel is brand new — deeper variants (rank thresholds,
+   margins-not-just-rank0, per-key count features) untested.
+3. Gap-atom prior ({12,16} chat-template gaps) in the HSMM — unexploited.
 
 ## If you only read one other file
 

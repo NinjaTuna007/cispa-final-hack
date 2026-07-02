@@ -786,3 +786,66 @@ v11 + all caches is pushed to master.
 
 - **2026-07-02T21:28:52+02:00** submit `scores_test_blendABM.jsonl` — blend v18: equal z-blend of v13(count) + v15(cond-margin+count) + M2(joint-margin+count); train 0.4191 val 0.4647, best local; three orthogonal emission parameterizations
   - HTTP 200 · response: `{'submission_id': 796, 'status': 'success', 'score': 0.4169, 'previous_best': 0.4083, 'delta': 0.0086, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T21:33:55+02:00** submit `scores_test_blendW.jsonl` — blend v19: weighted z-blend 2*v13(count) + 1*v15(cond-margin) + 2*M2(joint-margin); train 0.4209 val 0.4673 (best local both splits)
+  - HTTP 200 · response: `{'submission_id': 806, 'status': 'success', 'score': 0.4183, 'previous_best': 0.4169, 'delta': 0.0014, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T22:06:21+02:00** submit `scores_test_mega15.jsonl` — mega15 v20: 3 architectures x 5 transition/EM configs, z-averaged within arch, weighted 2:1:2; train 0.4181 val 0.4684
+  - HTTP 200 · response: `{'submission_id': 868, 'status': 'success', 'score': 0.4167, 'previous_best': 0.4688, 'delta': -0.0521, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+---
+
+## SESSION HANDOFF — 2026-07-02 ~22:15 (supersedes all handoffs above)
+
+**Board:** task1 public **0.4688 — RANK 1 on task1, RANK 1 on all three
+tasks, OVERALL RANK 1.** Syntax Terror 2nd at 0.4183-gap ~0.05. Deadline
+2026-07-03 10:00 CEST.
+
+**IMPORTANT — the 0.4688 top score was NOT submitted from this box.** It
+appeared between 21:34 (id 806 = my blendW, 0.4183) and 22:05. Nothing in
+this RUNLOG, no other local agent session was active (checked transcripts +
+terminal logs), no new team-folder files on JURECA, no new commits. The
+human says it was "one of my approaches" — i.e. someone (teammate/another
+of the human's agents) took score files or code I pushed to master at
+~21:36 (commit f25bf94: margin, m2joint, blendAB/BC/ABM, gbm, gbm2 +
+all the run scripts) and submitted a variant from elsewhere. Public scores
+already known for: margin 0.3889, blendAB 0.4046, blendBC 0.3985, blendABM
+0.4169. UNKNOWN-on-public candidates from that commit: **m2joint alone,
+gbm, gbm2, or a re-weighted/re-run variant.** No server endpoint exposes
+submission history (probed /submissions etc — 404). **First job for the
+next agent: ask the human/teammates WHAT the 0.4688 was, and reconcile —
+whatever it is, it beats everything local by +0.05 and future work must
+build on IT, not on v19/v20.**
+
+**Local model state (all pushed after this handoff):**
+- Best local chain: v19 = z-blend 2:1:2 of {A=v13 count-HMM, B=cond-margin
+  +count, M2=joint-margin+count} → public 0.4183 (id 806).
+- v20 mega15 (5 transition/EM configs per architecture, z-avg within arch,
+  2:1:2 across): train 0.4181 / val 0.4684 / public 0.4167 — deeper
+  averaging did NOT transfer; the 5-config axis is exhausted. Members
+  cached in /tmp/mega15_cache/*.pkl (also parallelizable via
+  `run_mega15.py --only ARCH:CFG`, ~11 workers, ~5 min on 22 cores).
+- **KGW argmax-margin extraction DONE** (cluster jobs 15401622-28,
+  `cluster/kgwmargin_cluster.py`, top-16 candidates, candidate seeds
+  verified bit-exact; caches at `common/kgwmargin_cache/*.npz`, all three
+  splits, sharded). **Result: the kgw margin is WEAK** — per-p-bin AUC
+  0.63/0.60/0.56/0.52/0.48 (vs gumbel's 0.85-0.66): delta=1.5 on a
+  25%-greenlist barely moves the argmax. Adding it as a conditional
+  channel on B: train −0.0033 / val +0.0091 — split-inconsistent,
+  NOT submitted. Don't spend more on kgw margins.
+
+**Kill-list additions this leg:** deeper config-ensembling (v20 above);
+GBM stack v1/v2 (val 0.38-0.40, 180 docs << 60 features — if revived,
+needs way fewer features or way more regularization); kgw-margin channel
+(above); boundary trimming in all forms (see BIG-JUMP section).
+
+**Infra notes for the next agent:**
+- Server cooldown ~5 min after a SUCCESS (429 body tells you the wait);
+  `common.submit.submit(..., force=True)` skips only the LOCAL stamp.
+- `common/topk_cache/` + `common/kgwmargin_cache/` test files are large;
+  topk test.npz (189MB) is gitignored — regenerate via `cluster/
+  topk_cluster.py` (~5 min) if missing.
+- A leaderboard-watch loop runs in another session (`poll_leaderboard.py
+  --watch` + lb_briefing ticks) — the board is being monitored.
+- All extraction sbatch scripts live in `task1/solution/cluster/`; JURECA
+  team folder `watermark_localization/` has the data + .venv ready.

@@ -16,8 +16,12 @@ Layers on top of run.py (v4), in the order they were validated:
   v10: g0 axis of the 2D kgw emission also from the 7B generator
       (`common/greenmass_cache/Qwen2.5-7B-Instruct/`) — the q0/q1 tables
       become strongly diagonal; NB_G=2 re-verified (3/4 both-splits-down).
+  v11: own-token bonus computed from UNMASKED channel LLRs (novelty/dedup
+      masks stay for the HMM emissions, but a repeated watermarked token
+      still deserves its own ranking evidence), weight 0.15 (was masked
+      0.25; {0.15 unmasked} beat {0.25 masked} and {0.35 unmasked} on both).
 
-Honest protocol preserved: fit train-only -> report both splits vs the v9
+Honest protocol preserved: fit train-only -> report both splits vs the v10
 baseline; refit train+val -> scores_test_best.jsonl.
 """
 import importlib.util
@@ -29,10 +33,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 FA, FB = 1.5, 3.0
 EM_THR = 0.7
+OWN_W_UNMASKED = 0.15   # v11: replaces the masked OWN_W=0.25 bonus
 POBS_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 GMASS_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 N_PBINS = 7
-BASE_TRAIN, BASE_VAL = 0.3823, 0.4260   # v9 (id 536, public 0.3811)
+BASE_TRAIN, BASE_VAL = 0.3894, 0.4418   # v10 (id 575, public 0.3887)
 
 spec = importlib.util.spec_from_file_location(
     "ablate_kgw2d", os.path.join(HERE, "ablate_kgw2d.py"))
@@ -88,6 +93,28 @@ def _log_pi(P):
     return np.log(pi / pi.sum())
 
 
+def bonus_llr_all(obs, P):
+    """Channel LLRs WITHOUT the novelty/dedup masks, for the own-token bonus
+    (v11). The masks are right for the HMM emissions (repeated ngrams carry
+    no independent evidence for the POSTERIOR), but for the ranking bonus a
+    repeated watermarked token still deserves its own evidence."""
+    n = obs["n"]
+    hb = obs["hbin"]
+    L = np.zeros((n, hmm.NF))
+    b = np.clip(np.digitize(obs["u_g"], hmm.U_EDGES) - 1, 0, hmm.NB_U - 1)
+    L[:, 1] = np.log(P["dens_g"][hb, b])
+    b = np.clip(np.digitize(obs["u_t"], hmm.U_EDGES) - 1, 0, hmm.NB_U - 1)
+    L[:, 2] = np.log(P["dens_t"][hb, b])
+    q1 = P["q1_kgw2d"][hb, obs["gbin"]]
+    q0 = P["q0_kgw2d"][hb, obs["gbin"]]
+    g = obs["g"].astype(float)
+    L[:, 3] = g * np.log(q1 / q0) + (1 - g) * np.log((1 - q1) / (1 - q0))
+    q1u = P["q1_uni"]
+    u = obs["uni"].astype(float)
+    L[:, 4] = u * np.log(q1u / 0.5) + (1 - u) * np.log((1 - q1u) / 0.5)
+    return L
+
+
 def score(doc_obs, P):
     Q = dict(P)
     Q["a"] = {k: min(v * FA, 0.02) for k, v in P["a"].items()}
@@ -98,21 +125,23 @@ def score(doc_obs, P):
     for obs in doc_obs:
         L = hmm.emission_llr(obs, Q)
         lo = hmm.forward_backward(L, logA, lpi)
-        out.append(lo + hmm.OWN_W * L[:, 1:].max(axis=1))
+        Lb = bonus_llr_all(obs, Q)
+        out.append(lo + OWN_W_UNMASKED * Lb[:, 1:].max(axis=1))
     return out
 
 
 def main():
-    print(f"=== v10: 2D kgw (7B g0) + fa={FA} fb={FB} + EM thr={EM_THR} "
-          f"+ {POBS_MODEL} p_obs x{N_PBINS} bins ===")
+    print(f"=== v11: 2D kgw (7B g0) + fa={FA} fb={FB} + EM thr={EM_THR} "
+          f"+ {POBS_MODEL} p_obs x{N_PBINS} bins "
+          f"+ unmasked own bonus w={OWN_W_UNMASKED} ===")
     tr_rows, tr_obs = k2.load_split2("train")
     va_rows, va_obs = k2.load_split2("validation")
 
     P_tr = em_fit([(o, r["labels"]) for o, r in zip(tr_obs, tr_rows)])
     t = hmm.pooled_tpr(score(tr_obs, P_tr), tr_rows)
     v = hmm.pooled_tpr(score(va_obs, P_tr), va_rows)
-    print(f"  train {t:.4f} ({t-BASE_TRAIN:+.4f} vs v9)   "
-          f"val {v:.4f} ({v-BASE_VAL:+.4f} vs v9)")
+    print(f"  train {t:.4f} ({t-BASE_TRAIN:+.4f} vs v10)   "
+          f"val {v:.4f} ({v-BASE_VAL:+.4f} vs v10)")
 
     P_all = em_fit([(o, r["labels"]) for o, r in
                     zip(tr_obs + va_obs, list(tr_rows) + list(va_rows))])

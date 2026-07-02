@@ -544,6 +544,24 @@ candidates are zero-downside beyond the 5-min cooldown):**
   - `run_best.py` = v10 config (7B pobs ×7 bins + 7B g0 ×2 bins + fa1.5/fb3
     + EM 0.7).
 
+- **Post-v10 probes (REJECTED):** analytic kgw LLR q0=g0, q1=δ-shift(g0)
+  with 7B g0 (pure: train −0.16; 50/50 mix: both down) — even
+  generator-grade g0 can't beat the per-cell empirical q0/q1 (the
+  fp16-vs-generation logits mismatch is enough to break the closed form at
+  the 0.1% FPR tail); p-bins {6,8,10} re-checked under v10, 7 stays;
+  transitions re-checked under v10, fa=1.5/fb=3 stays (nothing else lifts
+  val).
+
+- **v11 = own-token bonus from UNMASKED channel LLRs, w=0.15.** The
+  novelty/dedup masks are right for the HMM posterior (repeated ngrams are
+  not independent evidence), but the RANKING bonus was zeroing repeated
+  watermarked tokens; unmasked at w=0.15 (0.35 too strong) beat the masked
+  0.25 bonus: train 0.3926 (+0.0032) / val 0.4426 (+0.0008).
+
+- **2026-07-02T19:56:04+02:00** submit `scores_test_best.jsonl` — hmm v11: own-token bonus from unmasked channel LLRs at w=0.15 (was masked 0.25); train 0.3894->0.3926, val 0.4418->0.4426, both splits up vs v10
+  - HTTP 200 · response: `{'submission_id': 586, 'status': 'success', 'score': 0.3892, 'previous_best': 0.3887, 'delta': 0.0005, 'improved': True, ...}`
+  - **PUBLIC 0.3892 (id 586).** Day trajectory: … → 0.3811 → 0.3887 → **0.3892**.
+
 - **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
   folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
   detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch
@@ -565,3 +583,6 @@ candidates are zero-downside beyond the 5-min cooldown):**
 
 - **2026-07-02T19:41:57+02:00** submit `scores_test_best.jsonl` — hmm v10: g0 axis of 2D kgw emission from 7B generator greenmass; train 0.3823->0.3894, val 0.4260->0.4418, both splits up vs v9
   - HTTP 200 · response: `{'submission_id': 575, 'status': 'success', 'score': 0.3887, 'previous_best': 0.3811, 'delta': 0.0076, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T19:48:08+02:00** submit `scores_test_best.jsonl` — hmm v11: own-token bonus from unmasked channel LLRs at w=0.15 (was masked 0.25); train 0.3894->0.3926, val 0.4418->0.4426, both splits up vs v10
+  - HTTP 200 · response: `{'submission_id': 586, 'status': 'success', 'score': 0.3892, 'previous_best': 0.3887, 'delta': 0.0005, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

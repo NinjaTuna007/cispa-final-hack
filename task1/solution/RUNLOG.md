@@ -1184,3 +1184,37 @@ The "unknown" ~25% of wm mass is at p≈1 where no signal was embedded —
 information-theoretically gone. Path to beyond 0.48: the off-box member
 (agenda #0) + one more real channel (#2). The 0.6 the human asked for is
 not reachable with measured signal; say so if asked, then push anyway.
+
+---
+
+# ═══ SESSION 2 — 2026-07-03 ~01:45 (Cursor takeover after box crash) ═══
+
+- **BOX CRASHED ~01:35 and rebooted** (user repaired the disk from Windows).
+  ALL /tmp caches were WIPED: hsmm_cache (incl. the finished m3.pkl),
+  hsmm_cache_k100, mega15_cache. The m3 run had finished pre-crash —
+  `scores_test_hsmm_blend11.jsonl` (mtime 00:41) was already built and
+  survived in the repo dir. Committed caches (fullargmax, topk_k100
+  train/val, greenmass, pobs) are intact.
+- **samplingid cluster job 15402191: COMPLETED, thread CLOSED.** Full-vocab
+  (tau, top_p) grid: separation is MONOTONE in tau (0.066 @ tau=1.0 →
+  0.069 @ tau=1.3, grid edge) and in top_p — no interior peak, ~4% relative
+  spread. Same verdict as the local K=100 grid: no evidence of a specific
+  (tau, top_p); higher tau just flattens the clean baseline. tau=1
+  fullargmax extraction STANDS; no re-extraction.
+- **2026-07-03T01:52 submit blend11 (id 1383): public 0.4673** — file
+  validated against full schema (1320 lines, keys, [0,1], lengths) before
+  send. Below blend8's 0.4678 by 0.0005: m3 adds nothing public; blend8
+  remains the pool optimum. Confirms the "new members must bring NEW
+  signal, not re-weighting" lesson.
+- **Cache regeneration storm launched** (user OK'd heavy CPU: keep 3-4
+  cores idle): 8 HSMM members (plain/cond/joint/fa10/fa20/em05/condfam/m3)
+  + 15 mega15 flat configs + condmar, throttled to <=16 concurrent via
+  `queue_rest.sh`. Logs /tmp/hsmm_logs/. OMP threads pinned to 1.
+- **Off-box search sub-agent running** (agenda #0) — filesystem +
+  transcripts + cluster + shell histories.
+
+- **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T01:52:53+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
+  - HTTP 200 · response: `{'submission_id': 1383, 'status': 'success', 'score': 0.4673, 'previous_best': 0.4711, 'delta': -0.0038, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`

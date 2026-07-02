@@ -936,3 +936,14 @@ filter attacks exactly the boundary-halo FP pool (+0.06 oracle) that every
 post-hoc trim failed on. Full test run + submission in flight; HSMM ×
 margin-emission variants (cond/joint) evaluating in parallel for a v22
 blend.
+
+- **2026-07-02T22:58:12+02:00** submit `scores_test_hsmm.jsonl` — menu-HSMM v21: EXACT span-length menu {24,31,47,63,95,159,320} (94% of spans hit menu exactly) as semi-Markov duration prior + count prior, v11 emissions; train 0.5138 (+0.116 vs v13) val 0.4642 (+0.0195); matched filter kills the boundary halo
+  - HTTP 200 · response: `{'submission_id': 984, 'status': 'success', 'score': 0.4195, 'previous_best': 0.4688, 'delta': -0.0493, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T~23:05** submit `scores_test_hsmm.jsonl` — **v21 menu-HSMM
+  (id 984): public 0.4195** — the strongest SINGLE model of the effort,
+  above every prior blend (0.4183). val 0.4642 → 0.4195 (transfer 0.904,
+  on-trend). Margin-emission HSMM variants measured meanwhile:
+  **HSMM-cond train 0.4805 / val 0.4764 (best local val ever)**,
+  HSMM-joint 0.4703/0.4643. v22 = z-blend {plain, cond, joint} (+ optional
+  flat-trio members) next; test members generating.

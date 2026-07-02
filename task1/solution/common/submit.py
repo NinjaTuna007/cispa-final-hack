@@ -66,7 +66,7 @@ def submit(file_path: str | Path, note: str = "", force: bool = False) -> dict:
             f"{BASE_URL}/submit/{TASK_ID}",
             headers={"X-API-Key": key},
             files={"file": (file_path.name, f, "jsonl")},
-            timeout=(10, 180),
+            timeout=(120, 300),
         )
     STAMP_FILE.write_text(str(time.time()))
     try:

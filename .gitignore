@@ -43,6 +43,10 @@ task*/**/.cache/
 # task1 slides (local presentation assets, not code)
 task1/slides/
 
+# task1 entropy detector: regenerable per-model entropy cache + run logs
+task1/solution/**/entropy_cache/
+task1/solution/_cache_entropy*.log
+
 # generated submission outputs (regeneratable via each task's build_submission.py;
 # task2's submission.npz alone is ~280MB, over GitHub's 100MB/file hard limit)
 task1/submission/

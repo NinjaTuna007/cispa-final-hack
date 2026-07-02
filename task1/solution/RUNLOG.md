@@ -41,6 +41,9 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 | kgw | 0.0364 | in fusion | — | CUDA greenlists OK; single family vs all-family labels |
 | unigram | 0.0125 | in fusion | — | weak — greenlist RNG mismatch; likely a drag on max |
 | textseal_gumbel (alone) | 0.2336 | YES (id 11) | 0.1474 | == max-fusion on public too → weak families add nothing; val→public = real generalization gap |
+| fusion_meta (histGB+entropy) | 0.2407 (CV) | no | — | best meta-fusion; used OLD detector → below entropy detector alone |
+| **textseal_gumbel_entropy (√H, H=22, 0.5B)** | **0.2722** | **YES (id 49)** | **0.1694** | **BEST ON BOARD** — entropy-weighted (Qwen2.5-0.5B proxy) |
+| textseal_gumbel_entropy_7b (√H, H=24) | 0.2856 | YES (id 70) | 0.1595 | 7B (cluster A100) entropy — HIGHER val, LOWER public → val-overfit; best stays 0.1694 |
 | fuse:mean (all 3) | 0.1142 | no | — | mean dilutes the strong signal |
 | **fuse:max (all 3)** | **0.2336** | **YES (id 8)** | **0.1474** | val==textseal_gumbel; public < val → max likely adds test FPs from weak families |
 
@@ -58,9 +61,20 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
 - **Next (improve, then resubmit after cooldown):** (a) try **textseal_gumbel ALONE** (drop the weak families that may be adding test FPs); (b) **drop unigram / down-weight** via a calibrated weighted fusion or a meta-model fit on validation with CV. Note: unigram resume FAILED (subagent state gone) — dropping it is likely better than fixing it anyway.
 - **SUBMITTED (id 11): textseal_gumbel ALONE = 0.1474 — TIED with id 8 (max-fusion).** Hypothesis (max adds FPs) **rejected**: max == textseal_gumbel on public too, so KGW/Unigram contribute nothing at 0.1% FPR. The 0.2336→0.1474 drop is a **real generalization gap** on the dominant detector. Best on board stays **0.1474**.
 - **Levers left:** (a) improve textseal_gumbel robustness/localization (dominant — real ML work, uncertain gain); (b) CV-fit meta-model to extract any KGW contribution (likely marginal); (c) **STRATEGIC: task2 & task3 have NO submission → we are "not ranked overall" until they do.** Overall rank = mean of normalized scores across all 3 tasks; a baseline on each is worth more than squeezing task1.
+- **ENTROPY LEVER WORKED.** Added entropy-weighting (the piece the base detector skipped). Per-token entropy from a **Qwen2.5-0.5B** proxy (shares the 7B generator's exact vocab; token_ids fed directly). Winner **`w=√H` (concave, H=22)** — val **0.2722** (+16.5% vs 0.2336), robust (both val+train lift; `none` reproduces 0.2336). **SUBMITTED id 49 → public 0.1694 = NEW BEST** (was 0.1474, +15%).
+- **Fusion is a dead end here:** meta-fusion capped at 0.2407 CV (histGB+entropy, on the OLD detector); `max(entropy,kgw)`=0.1953 and `+unigram`=0.0134 — weak families only add FPs at 0.1% FPR. **Entropy detector ALONE is best.**
+- val→public ratio ~0.62 (consistent gap, both submissions). **Next highest lever: truer entropy from the actual 7B generator** (Qwen2.5-7B-Instruct) → sharper √H weighting. 7B is impractical to download locally (slow link); the clean play is the **cluster** (fast download + dc-gpu; task1 venv already has transformers/tokenizers).
+- **7B ENTROPY = NEGATIVE TRANSFER (key finding).** Cluster pipeline worked flawlessly (7B dl 36s; A100 forward: val/train ~10s, test 124s; job 15399832). 7B √H re-tuned to H=24 → val **0.2856** (highest val yet). But **SUBMITTED id 70 → public 0.1595 < 0.1694** — the better-val model generalized *worse*. Root cause: **90-doc val set is too small** — TPR@0.1%FPR rides on ~40 clean tokens, so sub-0.02 val gains are noise and don't transfer. **Best on board stays 0.1694 (id 49, 0.5B, H=22).** We're at the val-noise ceiling for this detector; more val-tuned tweaks are gambling on noise. Submission infra note: 27MB uploads started timing out near deadline → round scores to 6dp (12MB) + bumped client timeout to (120,300).
+- **Task1 status: 0.1694 (best). Diminishing returns here.** Bigger EV likely elsewhere: **task2 & task3 still have NO submission → not ranked overall.**
 
 - **2026-07-02T13:16:16+02:00** submit `submission.jsonl` — fuse:max(textseal_gumbel+kgw+unigram) — val TPR@0.1%FPR=0.2336
   - HTTP 200 · response: `{'submission_id': 8, 'status': 'success', 'score': 0.1474, 'message': 'Submission accepted. Public-split score shown; the held out subset determines the final ranking.', '_status_code': 200}`
 
 - **2026-07-02T13:22:39+02:00** submit `submission_textseal_gumbel.jsonl` — textseal_gumbel ALONE (drop weak families) — val 0.2336; testing max-fusion FP hypothesis vs id8=0.1474
   - HTTP 200 · response: `{'submission_id': 11, 'status': 'success', 'score': 0.1474, 'previous_best': 0.1474, 'delta': 0.0, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T14:27:25+02:00** submit `submission_entropy.jsonl` — entropy-weighted TextSeal+Gumbel w=sqrt(H) H=22 (Qwen2.5-0.5B proxy) — val 0.2722 vs prior 0.2336
+  - HTTP 200 · response: `{'submission_id': 49, 'status': 'success', 'score': 0.1694, 'previous_best': 0.1474, 'delta': 0.022, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T14:49:47+02:00** submit `submission_entropy7b.jsonl` — 7B-entropy sqrt(H) H=24 (Qwen2.5-7B, cluster A100) — val 0.2856; 6dp-rounded 12MB
+  - HTTP 200 · response: `{'submission_id': 70, 'status': 'success', 'score': 0.1595, 'previous_best': 0.1694, 'delta': -0.0099, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`

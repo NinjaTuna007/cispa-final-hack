@@ -410,5 +410,28 @@ candidates are zero-downside beyond the 5-min cooldown):**
   - Note val moved +0.0090 but public only +0.0015 — the g0 lever is partly
     val-local, same pattern as the EM/p-bin levers (v4 transfer 0.86).
 
-- Next up from the handoff list: HMM × window blend (item 3), transition
-  sweep (item 4), teammate-0.216 reconciliation (item 5).
+- **HMM × window blend (`ablate_blend.py`, handoff item 3): KILLED.** Additive
+  logodds + c·multiscale-window-z on v5, c ∈ {0.05,0.1,0.2,0.3,0.5}: every c
+  is split-inconsistent (train up from c≥0.1, val DOWN at all c; e.g. c=0.2
+  train +0.0036 / val −0.0032). Same failure as the old v1 rank-blend — the
+  window z adds nothing the own-token bonus doesn't already carry. Do not
+  retry HMM×window blending in any form.
+
+- **Transition sweep (`ablate_trans.py`, handoff item 4) = v6, NEW PUBLIC
+  BEST.** 3×3 grid of multiplicative factors on ML-fit rates: entry a×fa,
+  exit b×fb (scoring only; EM keeps ML fits internally).
+  - **fa=1, fb=2 is the only gate-pass:** train 0.3118 (+0.0095) / val
+    0.3811 (+0.0003). Halving either rate hurts both splits.
+  - Fine fb sweep at fa=1: fb=1.5 → val −0.0046; fb=3 → +0.0072/+0.0017
+    (also passes but weaker train); fb=4 → val −0.0006. fb=2 is the pick.
+  - **CAUTION for future sweeps: fa=2 collapses to ~0.001-0.01 on both
+    splits — an ARTIFACT, not signal.** The prior is built as
+    pi_clean = 1 − a_tot·100; with a_tot doubled that goes negative, the
+    1e-6 clamp inverts the prior. Any future fa>1 test must rebuild pi.
+
+- **2026-07-02T18:55:15+02:00** submit `scores_test_trans.jsonl` — hmm v6: v5 + exit-rate x2 (fb=2, shorter duration prior sharpens span edges); train 0.3023->0.3118, val 0.3808->0.3811, both splits up
+  - HTTP 200 · response: `{'submission_id': 462, 'status': 'success', 'score': 0.3297, 'previous_best': 0.3219, 'delta': 0.0078, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+  - **PUBLIC 0.3297 (id 462), +0.0078 over v5. Leader 0.336 — gap 0.0065.**
+    Shipped best = `ablate_trans.py` (fa=1, fb=2) over v5 (2D kgw, NB_G=2).
+  - Day trajectory: 0.1694 → 0.1771 → 0.2585 → 0.2605 → 0.3204 → 0.3219
+    → **0.3297**.

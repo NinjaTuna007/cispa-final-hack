@@ -349,9 +349,8 @@ p-binned MARGINAL model is stronger); logistic-blend; per-channel window
 scales; ungated Gaussian kernel; 2nd EM iteration (converged, ±0.001).
 
 **In flight when session ended:**
-- `common/greenmass.py --split test` GPU extraction was at ~350/1320 docs.
-  If `common/greenmass_cache/Qwen2.5-0.5B-Instruct/test.npz` is missing,
-  re-run it (~6 min on the local RTX 4000). train/val .npz are committed.
+- ~~greenmass test extraction~~ **DONE — all three greenmass .npz (train/
+  val/test) are committed and pushed.** No re-run needed.
   NOTE: with exact-g0 emissions rejected, this cache is currently only
   needed if someone revisits g0-based ideas (e.g. the 2D hybrid below).
 - An **8 p-bin** ablation was queued but never ran (user interrupted).

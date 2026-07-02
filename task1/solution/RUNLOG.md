@@ -512,6 +512,21 @@ candidates are zero-downside beyond the 5-min cooldown):**
   - `run_best.py` updated to the v9 config (7B pobs, N_PBINS=7).
   - Day trajectory: … → 0.3297 → 0.3381 → 0.3393 → **0.3811**.
 
+- **Post-v9 probes (all REJECTED, v9 knobs confirmed at their optima):**
+  - OWN_W {0.15, 0.4}: both down vs 0.25 on both splits.
+  - EM thr {0.5, 0.8}: split-inconsistent both ways; 0.7 stays.
+  - NB_G=3: train −0.0100 / val +0.0025 — split-inconsistent, 2 stays.
+  - analytic gumbel f(r|p) with 7B p (w=1.0): train −0.1100 — STILL craters
+    even with generator-quality p (the exponent form is fragile, period,
+    not just proxy error); 50/50 density mix also below baseline.
+  - gum/ts on finer 10/14 p-bins (kgw stays 7×2): split-inconsistent.
+
+- **In flight: 7B greenmass extraction** (job 15401088,
+  `cluster/greenmass_cluster.py` + `greenmass_7b.sbatch`; seeds + unigram
+  mask verified bit-exact vs local kgw_detector/unigram before launch).
+  When done: pull to `common/greenmass_cache/Qwen2.5-7B-Instruct/`, point
+  the 2D kgw g0-axis at the generator's green mass, re-gate both splits.
+
 - **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
   folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
   detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch

@@ -29,6 +29,16 @@ Mechanism (from summary.md):
 Run:  python3 greenlist_watermark.py
 Deps: numpy  (scipy optional; only used as a cross-check, pure-numpy fallback
       is the closed-form finite sum above)
+
+PERFORMANCE NOTE (agents/humans, read before editing main()): the false-positive
+calibration block in main() is DELIBERATELY kept small (n_trials=800, T_calib=50)
+so the whole script runs in a few seconds. detect() re-seeds a fresh RNG and
+draws a V=8000 uniform array per token, so that loop costs O(n_trials * T_calib)
+PRF evaluations. The original 3000 x 400 scale was ~1.2M PRF calls and >150s on a
+typical CPU -- it blew past command timeouts and broke this repo's own
+"brain_dead tiers run in seconds" rule. Do NOT crank these numbers back up for a
+routine run; scale up only if you specifically need a tighter FPR estimate, and
+expect minutes if you do.
 """
 import numpy as np
 

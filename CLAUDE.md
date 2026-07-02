@@ -1,10 +1,30 @@
 # Orchestration policy for this repo
 
+## Before touching the cluster or a submission
+
+Read **[`CLUSTER.md`](CLUSTER.md)** first. Key rules, not repeated here:
+
+- Run `ssh -O check cispa` before any `ssh cispa ...` command. If no master
+  connection is running, stop and ask the human to log in manually first —
+  JURECA requires an interactive TOTP code on every fresh connection, which
+  no agent can supply.
+- Wrap remote commands that need `jutil`/cluster tooling in a login shell:
+  `ssh cispa "bash -lc '...'"` — plain non-interactive SSH won't have it on `$PATH`.
+- Never invent the team's API key, dataset URLs, or task IDs. They're in
+  `CLUSTER.md` / `cluster/team_config.sh`; ask the human if something's missing.
+
 This repo gets worked on by multiple people and their own Claude Code agents
 in parallel during the hackathon. Whoever (or whatever agent) is driving
 should act as a **manager and reviewer**, not a workhorse: delegate what's
 beneath you, do what's yours to do, and know when a task is too big for one
 agent to grind through alone.
+
+**Look before you leap — re-read before you edit.** Because agents run here in
+parallel, files change under you mid-session. Never edit off a stale read:
+re-read the file (or at least the exact region you're touching) *immediately*
+before changing it, and if an edit fails to apply cleanly, re-read instead of
+forcing it — a mismatch usually means someone else already touched that file.
+Same before you update a status table/README: confirm the current text first.
 
 There are four tiers. Classify the task, then act accordingly.
 

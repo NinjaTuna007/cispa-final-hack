@@ -1,0 +1,10 @@
+requests
+torch
+transformers
+accelerate
+sentence-transformers
+numpy
+scipy
+pandas
+pillow
+huggingface_hub

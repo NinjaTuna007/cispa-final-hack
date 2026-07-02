@@ -27,6 +27,15 @@ input/output JSON or tensor schema, submission file format, and evaluation
 metric the competition actually scores you on, which is not always the same
 shape as the research paper's own experiments.
 
+## Compute cluster & submission
+
+Solutions run on JURECA (Jülich Supercomputing Centre), project
+`training2625`, and get scored via a shared leaderboard API. See
+**[`CLUSTER.md`](CLUSTER.md)** for SSH access, one-time JuDoor/MFA setup, team
+roles, SLURM job templates, and per-task submission format — including the
+important note that first SSH login each session needs a human present for
+MFA. The team's API key and shared config live in `cluster/team_config.sh`.
+
 ## Fidelity tiers (what each folder means)
 
 - **brain_dead** — the minimal, toy-scale demo that makes the paper's core

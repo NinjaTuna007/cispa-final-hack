@@ -1,0 +1,23 @@
+#!/bin/bash
+#SBATCH --account=training2625
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --gres=gpu:1
+#SBATCH --reservation=cispahack
+#SBATCH --cpus-per-task=8
+#SBATCH --partition=dc-gpu
+#SBATCH --output=output/%j.out
+#SBATCH --error=output/%j.err
+
+# Copy this into the task folder you're running from and edit the path below.
+cd /p/scratch/training2625/<owner>/<team-folder>/<task-dataset-folder>
+
+# Activate the per-task environment (created by hackathon_setup.sh/teammate.sh)
+source .venv/bin/activate
+
+# Load the shared team config (API key, leaderboard URL, project id)
+source /p/scratch/training2625/<owner>/<team-folder>/cispa-final-hack/cluster/team_config.sh
+
+# Run your script (inference + submission)
+srun python code.py
+echo "done!"

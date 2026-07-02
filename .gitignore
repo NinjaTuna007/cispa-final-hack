@@ -37,3 +37,8 @@ task1/submission/
 task2/submission/
 task3/submission/
 task3/submission.pt
+
+# task2 MGI attack: snapshot PNG dumps of submitted images (~1GB, regeneratable
+# from the attack pipeline / submission npz) and any local .npy class caches
+task2/attack/snapshots/
+task2/attack/**/*.npy

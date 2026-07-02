@@ -472,6 +472,46 @@ candidates are zero-downside beyond the 5-min cooldown):**
     regenerates train/val numbers and `scores_test_best.jsonl`.
   - Day trajectory: … → 0.3297 → 0.3381 → **0.3393**.
 
+- **Post-v8 probes (all REJECTED):**
+  - unigram 2D (u0-bin × bit, empirical q0 per bin): train ±0, val +0.0006 —
+    noise, channel too rare to matter.
+  - Erlang-2 duration states (11-state HSMM-lite, same mean duration):
+    train −0.0364 / val −0.0407 — CRATERS. The geometric duration + fb
+    scaling is already the right shape; more duration structure hurts.
+  - gumbel/textseal on their own 8 p-bins (kgw stays 4×2): train −0.0051 /
+    val +0.0054 — split-inconsistent, dead.
+
+- **In flight: 7B p_obs extraction on JURECA** (job 15401033,
+  `watermark_localization/pobs_cluster.py` + `pobs_7b.sbatch`, ~45 min for
+  all three splits). Motivation: the 0.5B proxy's p_obs is the single
+  strongest lever we found (v3); the 7B model IS the generator, so its
+  p_obs should be sharper still. When done: pull `pobs_7b/*.npz` into
+  `common/pobs_cache/Qwen2.5-7B-Instruct/`, set `ENT_MODEL` to the 7B tag
+  in the v8 stack, re-gate on both splits.
+
+- **7B p_obs = v9 — THE BIG ONE.** Cluster job 15401033
+  (`cluster/pobs_cluster.py` + `pobs_7b.sbatch`, ~3 min on a JURECA A100)
+  extracted p_obs from **Qwen2.5-7B-Instruct — the actual generator** —
+  for all three splits; caches pulled to
+  `common/pobs_cache/Qwen2.5-7B-Instruct/`.
+  - Drop-in swap on the v8 stack (4 bins): train 0.3482 (+0.0318) / val
+    0.4160 (+0.0309) — both splits up by ~0.03 immediately.
+  - The sharper conditioner supports finer bins where the 0.5B couldn't:
+    N_PBINS {4,5,6,7,8} → 7 wins on both splits (train 0.3823, val 0.4260);
+    5 split-inconsistent, 8 val-down. (0.5B was capped at 4 — the earlier
+    "4 is optimal" verdict was a PROXY-QUALITY ceiling, not a data ceiling.)
+  - fa/fb re-verified under 7B: 1.5/3.0 still the both-splits point
+    (2.0/4.0 trades train for val).
+  - The kgw q1 2D table is now strongly physical: low-g0 cells ~0 in
+    high-p bins, high-g0 cell 0.897 in the top bin.
+
+- **2026-07-02T19:26:11+02:00** submit `scores_test_best.jsonl` — hmm v9: p_obs conditioner from the 7B generator (cluster extraction) at 7 quantile bins, on the v8 stack; train 0.3164->0.3823, val 0.3851->0.4260, both splits up big
+  - first attempt HTTP 429 (2s cooldown remnant); retry with force=True
+  - HTTP 200 · response: `{'submission_id': 536, 'status': 'success', 'score': 0.3811, 'previous_best': 0.3393, 'delta': 0.0418, 'improved': True, ...}`
+  - **PUBLIC 0.3811 (id 536) — rank 1 margin over !!1337 now +0.045.**
+  - `run_best.py` updated to the v9 config (7B pobs, N_PBINS=7).
+  - Day trajectory: … → 0.3297 → 0.3381 → 0.3393 → **0.3811**.
+
 - **Teammate-0.216 reconciliation (handoff item 5): CLOSED.** Cluster team
   folder shows `watermark_localization/` + `wm_sweep/` — it's OUR window
   detector code (`wm_detect_entropy.py`) with a hyperparameter sweep sbatch
@@ -484,3 +524,9 @@ candidates are zero-downside beyond the 5-min cooldown):**
 
 - **2026-07-02T19:12:48+02:00** submit `scores_test_best.jsonl` — hmm v8: EM absorption threshold 0.5->0.7 on v7; train 0.3127->0.3164, val 0.3838->0.3851, both splits up; consolidated in run_best.py
   - HTTP 200 · response: `{'submission_id': 506, 'status': 'success', 'score': 0.3393, 'previous_best': 0.3381, 'delta': 0.0012, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T19:22:55+02:00** submit `scores_test_best.jsonl` — hmm v9: p_obs conditioner from the 7B generator (cluster extraction) at 7 quantile bins, on the v8 stack; train 0.3164->0.3823, val 0.3851->0.4260, both splits up big
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 2 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T19:23:12+02:00** submit `scores_test_best.jsonl` — hmm v9: p_obs conditioner from the 7B generator (cluster extraction) at 7 quantile bins, on the v8 stack; train 0.3164->0.3823, val 0.3851->0.4260, both splits up big
+  - HTTP 200 · response: `{'submission_id': 536, 'status': 'success', 'score': 0.3811, 'previous_best': 0.3393, 'delta': 0.0418, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

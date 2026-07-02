@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""SHIPPED BEST config, consolidated (v8). One command: python3 run_best.py
+"""SHIPPED BEST config, consolidated (v9). One command: python3 run_best.py
 
 Layers on top of run.py (v4), in the order they were validated:
-  v5: 2D kgw emission — 4 p-bins x 2 g0-bins (`common/greenmass_cache/`),
+  v5: 2D kgw emission — p-bins x 2 g0-bins (`common/greenmass_cache/`),
       per-cell EMPIRICAL q0 from clean tokens and q1 from kgw spans.
   v7: transition scaling fa=1.5 (entry), fb=3.0 (exit) applied to the ML
       point fits AT SCORING TIME only; the prior pi is built from the
       UNSCALED entry rates (scaling pi's a_tot is the fa>1 collapse artifact).
   v8: EM span-absorption threshold 0.7 (was 0.5) — fewer, cleaner 'unknown'
       re-assignments into the emission fits.
+  v9: p_obs conditioner from the 7B GENERATOR model (cluster extraction,
+      `common/pobs_cache/Qwen2.5-7B-Instruct/`) instead of the 0.5B proxy —
+      train +0.032/val +0.031 at 4 bins; the sharper conditioner supports
+      7 quantile bins (0.5B capped at 4). fa/fb re-verified optimal under 7B.
 
-Honest protocol preserved: fit train-only -> report both splits vs the v7
+Honest protocol preserved: fit train-only -> report both splits vs the v8
 baseline; refit train+val -> scores_test_best.jsonl.
 """
 import importlib.util
@@ -22,7 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 FA, FB = 1.5, 3.0
 EM_THR = 0.7
-BASE_TRAIN, BASE_VAL = 0.3127, 0.3838   # v7 (id 486, public 0.3381)
+POBS_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+N_PBINS = 7
+BASE_TRAIN, BASE_VAL = 0.3164, 0.3851   # v8 (id 506, public 0.3393)
 
 spec = importlib.util.spec_from_file_location(
     "ablate_kgw2d", os.path.join(HERE, "ablate_kgw2d.py"))
@@ -30,6 +36,10 @@ k2 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(k2)
 hmm = k2.hmm
 assert k2.NB_G == 2
+hmm.ENT_MODEL = POBS_MODEL
+hmm.N_PBINS = N_PBINS
+hmm.NB_H = N_PBINS
+hmm._P_EDGES = None
 
 
 def em_fit(doc_list, thr=EM_THR):
@@ -77,7 +87,8 @@ def score(doc_obs, P):
 
 
 def main():
-    print(f"=== v8: 2D kgw + fa={FA} fb={FB} + EM thr={EM_THR} ===")
+    print(f"=== v9: 2D kgw + fa={FA} fb={FB} + EM thr={EM_THR} "
+          f"+ {POBS_MODEL} p_obs x{N_PBINS} bins ===")
     tr_rows, tr_obs = k2.load_split2("train")
     va_rows, va_obs = k2.load_split2("validation")
 

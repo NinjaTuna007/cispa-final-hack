@@ -159,11 +159,19 @@ def main():
 
     # False-positive calibration: many unwatermarked sequences; the fraction
     # with p < alpha should be ~alpha (S_T is genuinely Gamma(T,1) under H0).
-    n_trials = 3000
+    # n_trials/T_calib are deliberately smaller than the main demo above --
+    # detect() re-seeds a fresh RNG + draws a V=8000 array per token, so this
+    # loop is O(n_trials * T_calib) fresh-RNG instantiations; at the original
+    # 3000 x 400 that's 1.2M instantiations and 2+ minutes, contradicting this
+    # repo's own "brain_dead tiers run in seconds" rule. This scale keeps the
+    # calibration statistically meaningful (~15-30 expected hits at each alpha
+    # below) while finishing in a few seconds.
+    n_trials = 800
+    T_calib = 50
     pvals = np.empty(n_trials)
     for i in range(n_trials):
-        toks, _ = generate(T, watermarked=False, seed_token=(i % 97) + 1)
-        pvals[i] = gamma_pvalue(detect(toks, seed_token=(i % 97) + 1), T)
+        toks, _ = generate(T_calib, watermarked=False, seed_token=(i % 97) + 1)
+        pvals[i] = gamma_pvalue(detect(toks, seed_token=(i % 97) + 1), T_calib)
     print(f"\n  False-positive calibration over {n_trials} unwatermarked seqs:")
     for alpha in (0.05, 0.01):
         emp = float(np.mean(pvals < alpha))

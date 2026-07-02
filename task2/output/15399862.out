@@ -1,0 +1,18 @@
+device: cuda
+loading tokenizer: maskgit-vqgan-imagenet-f16-256.bin
+reconstructing M (300) and N (300) through A(x)=decode(encode(x)) ...
+signal sanity check (want L_Rec and L_Q to drop for reconstructions):
+  [M] n=64
+    L_Rec: original 0.015742 -> reconstruction 0.006737 (x2.3 lower)
+    L_Q  : original 2.042484 -> reconstruction 1.326655 (x1.5 lower)
+    quality cost MSE(recon, original): 0.015742 (normalized), 1-MSE ~ 0.9843, uint8^2 1023.6
+  [N] n=64
+    L_Rec: original 0.015696 -> reconstruction 0.006707 (x2.3 lower)
+    L_Q  : original 1.914930 -> reconstruction 1.305488 (x1.5 lower)
+    quality cost MSE(recon, original): 0.015696 (normalized), 1-MSE ~ 0.9843, uint8^2 1020.6
+  saved 3 before/after previews -> /p/project1/training2625/nordqvist1/cispa-final-hack/task2/submission/previews (M)
+  saved 3 before/after previews -> /p/project1/training2625/nordqvist1/cispa-final-hack/task2/submission/previews (N)
+
+saved -> submission/submission.npz
+validation OK: images (1800, 256, 256, 3) uint8, names 1800 unique=1800
+done!

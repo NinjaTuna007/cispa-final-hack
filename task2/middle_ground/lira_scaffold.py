@@ -1,5 +1,5 @@
 """
-Task 1 - middle_ground level
+Task 2 - middle_ground level
 ============================
 A calibrated, likelihood-ratio membership-inference scaffold (LiRA-style):
 instead of a single global loss threshold, calibrate PER-EXAMPLE using shadow

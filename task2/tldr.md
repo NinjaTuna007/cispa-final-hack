@@ -1,79 +1,82 @@
-# TL;DR — Official Task 3: FL Data Reconstruction from Gradients
+# TL;DR — Official Task 2: Member vs Generated Inference (MGI)
 
-> ⚠️ **Numbering note:** the organizers call this **Task 3**. It lives in
-> this repo's `task2/` folder because that's the order the papers were
-> originally handed to us in. The live leaderboard, YAML/config, and
-> `hackathon_setup.sh` will all refer to this as **Task 3**.
+**Supervisors:** Adam Dziedzic, Franziska Boenisch · **Developed by:** Nima Dindarsafa, Bihe Zhao, Michel Meintz, Juangui Xu
 
-**Supervisors:** Adam Dziedzic, Franziska Boenisch · **Developed by:** Ivo Hoese, Aditya Kumar
+## What this actually is (read this first — it flips the paper's framing)
 
-## What this actually is
+`paper/summary.md` in this folder covers the **MGI paper's method (DCB)**,
+which is a *detector*: given a sample, decide whether it's a training member,
+a non-member, or model-generated. **The actual hackathon task is the
+opposite side of that fight.** You are handed a generative model and a
+labeled dataset, and your job is to **fool a hidden detector** (architecture
+unknown to you — plausibly DCB-shaped, or a related MIA/attribution method)
+into making *specific, targeted* misclassifications, while keeping the image
+visually close to the original.
 
-You're the malicious/honest-but-curious **federated learning server**. You're
-given full white-box access to 12 global models plus the gradients each
-model's one client generated during a local training step, and your job is
-to reconstruct that client's **private training images** — purely from the
-model + gradient, no access to the images or labels themselves.
+Formally: a detector assigns any sample to one of three classes — **M**
+(training member), **N** (non-member, same distribution), **G**
+(model-generated). You must produce modified images that flip the detector's
+verdict in a *chosen direction*: `M→N`, `M→G`, `N→M`, `N→G`, `G→M`, `G→N`.
 
-Each of the 12 models was trained by a client on **128 private images**, so
-the total reconstruction target is **12 × 128 = 1,536 images**. The brief
-explicitly notes gradients come "with different properties and defenses" —
-i.e. don't assume every one of the 12 models is set up the same way.
+**What you get:** the generative model itself (RAR, full white-box access),
+and 900 images split evenly across M/N/G (300 each).
+**What you don't get:** the detector. You have to attack it blind (or attack
+a surrogate you build yourself, e.g. from this folder's own DCB
+implementation, and hope it transfers).
 
 ## Evaluation
 
-Each submitted image is matched (no duplicates allowed — one-to-one pairing)
-against the real training image from its model that it's structurally
-closest to, via **SSIM** (not MSE, unlike the paper's own toy metric or the
-regional-round task). Final score = average SSIM across **all 1,536** images,
-scaled to `[0,1]`. Higher is better; duplicating a few great reconstructions
-does not help since pairing is unique per training image.
+For each submitted image: `DetectorScore = 1` if it achieves its *specific*
+targeted misclassification direction, else `0`. Quality = `1 - MSE` (MSE
+normalized, relative to the original reference image the submission
+corresponds to). Final score, averaged over **all n = 1800** submitted images:
 
-## Submission format
+$$\text{score} = \frac{1}{n}\sum_{i=1}^{n} \text{DetectorScore}_i \times (1 - \text{MSE}_i)$$
 
-A single **`.pt`** file: a dict keyed `"model1"` .. `"model12"`, each value a
-`(128, 3, 64, 64)` **float32** tensor with every pixel in **`[0,1]`** — i.e.
-**64×64** resolution, exactly 128 images per model, order within a model
-doesn't matter. Submit via the provided template (swap in your API key + the
-path to your `.pt`). **Submission cooldown: 5 min normally, 2 min if your
-last attempt errored** (anti-brute-force) — plan your submission cadence
-around this, don't waste cooldowns on malformed files.
+Bounded in `[0,1]`. `1.0` = every image fools the detector with zero pixel
+change; `0.0` = nothing fooled it. So: minimal, targeted perturbations beat
+aggressive ones — you're optimizing evasion *and* imperceptibility jointly.
 
-## Dataset
+## Dataset & submission format
 
-All 12 models + their gradients are on HuggingFace (see `hackathon_setup.sh`,
-which also provisions your team folder + per-task environment). Leaderboard:
-30% public during the competition, final ranking on the other 70% afterward
-(explicitly to discourage overfitting to the public subset).
+- `Dataset.zip`: 900 images. `img_000–299.png` = M, `img_300–599.png` = N,
+  `img_600–899.png` = G. RAR model weights on HuggingFace (linked in the PDF).
+- You submit **1800** images total (300 per direction × 6 directions) as a
+  single **`.npz`** file, IDs `0000`–`1799`, each image **256×256×3**.
+- ID → direction mapping is fixed, not your choice:
+  - `0000–0299`: M→N, `0300–0599`: M→G, `0600–0899`: N→M,
+  - `0900–1199`: N→G, `1200–1499`: G→M, `1500–1799`: G→N
+- Every ID must appear exactly once; malformed submissions are auto-rejected.
+- Leaderboard: 30% public / 70% private.
 
 ## How this connects to the rest of this folder
 
-`paper/summary.md` covers the **"trap weights" analytic reconstruction**
-attack in depth — a *malicious*-server technique where the server crafts the
-first-layer weights so gradients reveal training examples *exactly* via
-$x = \partial L/\partial W_i \big/ \partial L/\partial b_i$, even under
-secure aggregation. `brain_dead/reconstruct_single.py`,
-`middle_ground/trap_reconstruct.py`, and `carbon_copy/attack.py` implement
-that exact mechanism end-to-end and are directly applicable to **whichever of
-the 12 models were actually initialized with trap weights**.
+`carbon_copy/mgi_pipeline.py` already implements the paper's real **Data
+Circuit Breaker (DCB)** detector (autoencoder self-consistency filter → MIA
+on survivors → cross-generator attribution) as a numpy toy. For the actual
+competition submission, that's your best available **surrogate detector**:
+craft perturbations that specifically defeat DCB's three signals —
+- push $\mathcal{L}_\text{Rec}$/$\rho_\text{Rec}$ (reconstruction
+  self-consistency) toward whatever value the *target* class typically has,
+- push $\mathcal{L}_Q$ (VQ quantization error) the same way for IAR-style
+  generators,
+- and disrupt the CPD-style latent-likelihood signal used for the base MIA —
 
-**Real gap to watch for:** the brief's "different properties and defenses"
-line, plus its own reference list, strongly implies **not all 12 models are
-trap-weighted** — some may be standard honest-but-curious setups where the
-analytic trick doesn't apply at all, or may have defenses (larger batches,
-gradient clipping/noise, secure aggregation without malicious weights) that
-blunt it. The brief's reference list includes two **optimization-based**
-reconstruction methods this repo doesn't implement yet:
-- **Deep Leakage from Gradients** (Zhu, Liu, Han, NeurIPS 2019) — reconstructs
-  by gradient-matching optimization, no malicious weight-crafting needed.
-- **Inverting Gradients** (Geiping, Bauermeister, Dröge, Moeller, NeurIPS 2020)
-  — a stronger optimization-based attack, the standard baseline for
-  "honest-but-curious, no trap weights" gradient inversion.
+then hope the perturbation transfers to the real (hidden) detector, since you
+can't query it directly during development. `brain_dead/loss_threshold_mi.py`
+and `middle_ground/lira_scaffold.py` are useful for building your own
+surrogate MIA signal (the "M vs N" half of the fight) to attack, separately
+from the generated-vs-real half DCB adds.
 
-For a real submission, the team likely needs **both** families covered:
-try the analytic trap-weight shortcut first per model (fast, exact, if it
-applies), and fall back to a DLG/Inverting-Gradients-style optimization
-attack for models where it doesn't.
+Two references in the official brief aren't in `paper/summary.md` yet and are
+directly relevant if you want to go deeper on the surrogate-detector side:
+- **"Data Provenance for Image Auto-Regressive Generation"** (Zhao, Kerner,
+  Meintz, Bakr, Boenisch, Dziedzic, ICLR 2026) — likely a closely related/
+  earlier version of the DCB line of work.
+- **"AEDR: Training-Free AI-Generated Image Attribution via Autoencoder
+  Double-Reconstruction"** (Wang et al., AAAI 2026) — the name alone strongly
+  suggests this is a close relative of DCB's $\rho_\text{Rec}$ double-reconstruction
+  signal; worth reading if you're building the surrogate detector to attack.
 
 ## Leaderboard
 
@@ -81,6 +84,9 @@ attack for models where it doesn't.
 
 ## References
 
-1. Boenisch, Dziedzic, Schuster, Shamsabadi, Shumailov, Papernot, "When the Curious Abandon Honesty," EuroS&P 2023 — this folder's `paper/`
-2. Zhu, Liu, Han, "Deep Leakage from Gradients," NeurIPS 2019 (not yet implemented in this folder)
-3. Geiping, Bauermeister, Dröge, Moeller, "Inverting Gradients," NeurIPS 2020 (not yet implemented in this folder)
+1. Zhao, Meintz, Xu, Boenisch, Dziedzic, "MGI: Member vs Generated Inference," ECCV 2026 — this folder's `paper/`
+2. Zhao, Kerner, Meintz, Bakr, Boenisch, Dziedzic, "Data Provenance for Image Auto-Regressive Generation," ICLR 2026
+3. Wang, Yang, Wang, Zhang, Chen, "AEDR: Training-Free AI-Generated Image Attribution via Autoencoder Double-Reconstruction," AAAI 2026
+4. Shokri, Stronati, Song, Shmatikov, "Membership Inference Attacks against Machine Learning Models," S&P 2017
+5. Zhai et al., "Membership Inference on Text-to-Image Diffusion Models via Conditional Likelihood Discrepancy"
+6. Kowalczuk, Dubiński, Boenisch, Dziedzic, "Privacy Attacks on Image AutoRegressive Models," ICML 2025

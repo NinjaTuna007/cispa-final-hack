@@ -1,4 +1,4 @@
-# Task 3 — `pr0gamer` tier: original research extensions of TextSeal
+# Task 1 — `pr0gamer` tier: original research extensions of TextSeal
 
 This folder is **NOT a reproduction**. It contains original research work that
 *extends* the ideas in `../paper/summary.md` and `../paper/textseal_for_dummies.md`

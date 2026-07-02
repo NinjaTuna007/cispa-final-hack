@@ -1,5 +1,5 @@
 """
-Task 3 - pr0gamer level   (ORIGINAL RESEARCH EXTENSION -- not a reproduction)
+Task 1 - pr0gamer level   (ORIGINAL RESEARCH EXTENSION -- not a reproduction)
 =============================================================================
 Rich-key routing: N-ary categorical key routing for TextSeal watermarks.
 

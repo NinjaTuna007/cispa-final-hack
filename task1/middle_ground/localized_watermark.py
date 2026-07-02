@@ -1,5 +1,5 @@
 """
-Task 3 - middle_ground level
+Task 1 - middle_ground level
 ============================
 LOCALIZED watermarking (TextSeal, section 3.3): only SOME contiguous spans of a
 document are Gumbel-max watermarked and the rest is plain sampling. A single

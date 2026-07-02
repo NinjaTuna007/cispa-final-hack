@@ -1,161 +1,168 @@
-# Task 1 — MGI: Member vs Generated Inference
+# Task 1 — TextSeal: A Localized LLM Watermark for Provenance & Distillation Protection
 
-> **Authors** Bihe Zhao, Michel Meintz, Juangui Xu, Franziska Boenisch, Adam
-> Dziedzic · CISPA Helmholtz Center for Information Security · **Venue** ECCV
-> 2026 · **PDF** `paper/MGI_member_vs_generated_inference.pdf`
+> **Authors** Tom Sander, Hongyan Chang, Sylvestre-Alvise Rebuffi, Tomáš
+> Souček, Tuan Tran, Valeriu Lacatusu, Alexandre Mourachko, Surya Parimi,
+> Christophe Ropers, Rashel Moritz, Vanessa Stark, Hady Elsahar, Pierre
+> Fernandez · FAIR, Meta Superintelligence Labs · **arXiv** 2605.12456 (21 May
+> 2026, cs.CR) · **PDF** `paper/textseal.pdf`
 >
-> **Confidence: HIGH.** Rewritten from the actual paper (pages 1–19, including
-> tables/figures/appendix start). Read directly, not inferred from the title.
+> **Confidence: HIGH.** Rewritten from the actual paper (pages 1–20: intro,
+> method, all main experiments, ablations, and radioactivity/distillation
+> section; appendices A–E, pp. 21–41, not yet read in full — the equations and
+> results below are all from the verified main text).
 
 ---
 
 ## One-sentence essence
 
-Standard membership inference and image-attribution methods both score a
-sample by how strongly the model "remembers" it — but a generative model's
-*own outputs* score just as high on that same signal, so once you ask "is this
-a training member **or** something the model generated?" (instead of the easy
-"member or held-out data?"), every prior method collapses; the fix is to stop
-trusting only the latent generator's likelihood and additionally exploit the
-**autoencoder's** reconstruction/quantization artifacts, which generated
-images reliably carry and natural images don't.
+TextSeal is a **distortion-free, non-deterministic** LLM watermark built on
+top of Gumbel-max sampling that fixes its three practical weaknesses at
+once — no output diversity, poor detection on low-entropy text, and no way to
+tell *which part* of a long/mixed document is watermarked — via **dual-key
+routing**, **entropy-weighted detection**, and a **multi-region localization
+search**, and shows the resulting signal both survives heavy dilution/editing
+and (like prior "radioactive" watermarks) **transfers through model
+distillation**, giving model owners a way to detect unauthorized training on
+their outputs.
 
-## The new task: MGI
+## Background: Gumbel-max watermarking (what TextSeal builds on)
 
-Given a sample **x** and a target generative model $\mathcal{M} = \langle
-\mathcal{E}, \mathcal{D}, \mathcal{G}\rangle$ (encoder, decoder, latent
-generator), decide whether **x** is:
-- a true **training member** $N_M$,
-- a natural **non-member** $N_N$ (held-out, same distribution), or
-- a **generated** sample $G$ produced by $\mathcal{M}$ itself.
+At each generation step, a secret key $K$ and the last $k$ tokens (context
+window $\mathbf{w}$) seed a pseudo-random function giving every vocabulary
+token $v$ a value $R_v = \text{PRF}(v, \mathbf{w}, K) \in [0,1]$. The next
+token is
+$$x_t = \arg\max_v R_v^{1/p_v^{(t)}},$$
+which is provably **single-token non-distortive**: in expectation over the
+random key, the selected token still follows the model's original
+distribution $p^{(t)}$ (Proposition 1). Detection re-derives $R_t$ for the
+tokens actually emitted and computes
+$$S_T = -\sum_{t=1}^T \ln(1-R_t),$$
+which is $\Gamma(T,1)$-distributed under $H_0$ (no watermark), giving an
+**exact** p-value $\text{p-value}(s) = \Gamma(T,s)/\Gamma(T)$ (upper
+incomplete gamma ratio). Detectability under $H_1$ grows with the completion's
+entropy $H_T$ (Prop. 3): $\mathbb{E}[S_T] \ge T + (\pi^2/6 - 1)H_T$ — confident
+(low-entropy) generations carry almost no watermark signal, which motivates
+entropy weighting below. The key drawback: Gumbel-max is **fully
+deterministic** given a fixed prompt+key, so repeated generation gives
+identical output (no diversity).
 
-This is strictly harder than classic MIA (member vs. non-member) because $G$
-is optimized under the *same* latent distribution as $N_M$, so likelihood-based
-scores for members and generations overlap heavily (Fig. 2 in the paper).
+## TextSeal's three additions
 
-**Model-derivative setting.** Because generated images are widely scraped and
-reused, MGI is extended to *chains* of models: $\mathcal{M}_1$'s generated
-images $G$ may be used to train $\mathcal{M}_2$ as new "members" $G_M \subset
-G$ (the rest, $G_N$, stay non-members), and $\mathcal{M}_2$'s own generations
-$G'$ create a further generation. The task becomes distinguishing $N_M, N_N,
-G_M, G_N, G'$ from each other — i.e., tracing **data circuits** across model
-versions, which relates directly to model-collapse risk.
+### 1. Dual-key routing (restores diversity, stays distortion-free)
 
-## Why existing methods fail
+Maintain two secret keys $k^{(1)}, k^{(2)}$; at each step pick $k^{(1)}$ w.p.
+$1-\alpha$ or $k^{(2)}$ w.p. $\alpha$ and Gumbel-max-sample with the chosen
+key's PRF. $\alpha \in [0, 0.5]$ trades off diversity vs. detectability
+($\alpha=0$: original deterministic scheme; $\alpha=0.5$: maximum diversity).
+The detector doesn't know which key produced each token, so it computes both
+scores and **fuses them before thresholding** ("early fusion"):
+$$s_i = (1-\alpha)\, s_i^{(1)} + \alpha\, s_i^{(2)}, \qquad s_i^{(j)} = -\ln(1-R_i^{(j)}).$$
+This early fusion is shown (ablation, §5.1) to strictly beat aggregating two
+separate p-values (Fisher/Bonferroni-style late fusion) at matched diversity.
+Dual-key routing also composes for free with **speculative decoding / MTP**:
+draft-accepted tokens use $k^{(1)}$, resampled/corrected tokens use $k^{(2)}$,
+with essentially zero throughput overhead (≤0.3% sampling latency, Table 4)
+and unchanged draft-acceptance rates (Fig. 7).
 
-- **MIA methods** (PIAR for IARs, CLiD for diffusion models, ICAS) score a
-  sample via the **conditional probability discrepancy (CPD)**
-  $$\Delta(\mathcal{M}, \mathbf{x}, \mathbf{c}) = \log P_\mathcal{M}(\mathbf{x}\mid\mathbf{c}) - \log P_\mathcal{M}(\mathbf{x}) \approx \log P_\mathcal{G}(\mathcal{E}(\mathbf{x})\mid\mathbf{c}) - \log P_\mathcal{G}(\mathcal{E}(\mathbf{x})).$$
-  Generated images are, by construction, *also* optimized to score highly
-  under this same $\mathcal{G}$, so $\Delta(\cdot)$ is elevated for both real
-  members and the model's own outputs — MIAs end up **misclassifying
-  generated samples as members**.
-- **Attribution methods** (PRADA) assume generated samples get the *highest*
-  score, followed by members, then non-members — but this breaks down
-  symmetrically, causing true members to be **misclassified as generated**.
-- Both failures share one root cause: they only look at the **latent
-  generator** $\mathcal{G}$ and treat the **autoencoder** $\mathcal{A} =
-  \mathcal{D}\circ\mathcal{E}$ as a transparent pass-through, discarding
-  signal it actually encodes.
+### 2. Entropy-weighted detection
 
-## The method: Data Circuit Breaker (DCB)
+Weight each token's score by its local entropy $H_i$ (estimated from a single
+forward pass of a smaller/quantized proxy model), since low-entropy positions
+carry near-zero signal:
+$$S_{\text{combined}} = \sum_i w_i^{\text{ent}} s_i, \qquad w_i^{\text{ent}} = 0.1 + 0.9\cdot\frac{H_i - H_{\min}}{H_{\max}-H_{\min}}.$$
+Because $S_{\text{combined}}$ is now a weighted sum of *non-identical*
+exponentials (a hypoexponential, numerically unstable in closed form for
+large $n$), they calibrate it by **moment-matching to a Gamma**
+$(k_{\text{new}}, \theta_{\text{new}})$ (Eqs. 5–6), giving a well-calibrated
+p-value cheaply. Ablation (Fig. 9) shows a **concave** weighting ($\sqrt{H}$)
+beats linear/superlinear alternatives by >25 orders of magnitude in p-value on
+a radioactivity task — it upweights uncertain tokens without over-amplifying
+noisy extreme-entropy ones.
 
-DCB is a **three-stage cascade** that adds autoencoder-based signals on top of
-the standard latent-generator MIA:
+### 3. Multi-region localization (find *which spans* are watermarked)
 
-**Signal 1 — reconstruction self-consistency.**
-$$\mathcal{L}_{\text{Rec}}(\mathbf{x}) = \text{MSE}(\mathbf{x}, \mathcal{A}(\mathbf{x})), \qquad \rho_{\text{Rec}}(\mathbf{x}) = \frac{\mathcal{L}_{\text{Rec}}(\mathbf{x})}{\text{MSE}(\mathcal{A}(\mathbf{x}), \mathcal{A}(\mathcal{A}(\mathbf{x})))}$$
-(the denominator is a per-image "double reconstruction" baseline that
-normalizes how well-aligned an image already is with the autoencoder's
-manifold).
+For documents where the watermark only covers part of the text (e.g., an
+AI-written paragraph pasted into a human report), a single global score
+suffers from **dilution** (background tokens drown the signal) and
+**fragmentation** (scattered watermarked spans, to which a global test is
+blind). TextSeal runs a **geometric cover search**: candidate windows at
+dyadic lengths $L \in \{L_0, 2L_0, 4L_0, \dots\}$ slid at half-length offsets
+(bounding candidates to $M \approx 4n/L_{\min}$, avoiding the $O(n^2)$
+naive search), greedily extracts the most significant window, masks it, and
+repeats on the residual text (up to $Y_{\max}$ zones, default 5, min zone
+length $L_{\min}$ default 50). An **adaptive ensemble** then takes the best of
+three strategies — global full-text test, single-best-window, multi-region —
+each penalized appropriately (Bonferroni factor $\log_{10}\binom{M}{y} +
+\log_{10} Y_{\max}$ for the multi-region case; flat $k=3$ correction overall,
+Eq. 7), so an unedited document only pays a negligible $\log_{10}(3)$ tax
+while a genuinely localized watermark is still found.
 
-**Signal 2 — VQ quantization error** (IARs only, whose autoencoder is a
-VQ-VAE):
-$$\mathcal{L}_Q(\mathbf{x}) = \text{MSE}\big(\mathcal{E}(\mathbf{x}),\ \mathcal{Q}^{-1}\circ\mathcal{Q}\circ\mathcal{E}(\mathbf{x})\big).$$
-Images synthesized by a given IAR incur systematically **smaller** $\mathcal{L}_Q$
-under that model's own VQ-VAE than natural images or images from other models,
-because they were produced *through* that exact discrete codebook.
+## Radioactivity: detecting distillation
 
-**Combined autoencoder attribution score:**
-$$\mathcal{L}_\mathcal{A}(\mathbf{x}) = \begin{cases}\rho_{\text{Rec}}(\mathbf{x})\cdot\mathcal{L}_Q(\mathbf{x}) & \text{IAR / VQ-VAE}\\ \rho_{\text{Rec}}(\mathbf{x}) & \text{DM / VAE}\end{cases}$$
-
-**Cascade:**
-1. **Stage 1 — Autoencoder filtering (generated vs. non-generated).** Threshold
-   $\mathcal{L}_\mathcal{A}(\mathbf{x})$ to split off likely-generated samples,
-   *before* touching membership at all.
-2. **Stage 2 — Membership inference on the remainder.** On what Stage 1 judged
-   non-generated, run a standard MIA-style score ($\Delta(\cdot)$ / ICAS) —
-   this now safely operates only on member-vs-non-member data, its actual
-   design assumption.
-3. **Stage 3 — Cross-generator attribution (data circuits).** For the
-   model-derivative setting, form a 2-D feature per sample from **two**
-   candidate generators $\mathcal{G}_1, \mathcal{G}_2$:
-   $$\phi(\mathbf{x}, \mathbf{c}) = \big(\log P_{\mathcal{G}_1}(\mathcal{E}(\mathbf{x})\mid\mathbf{c}),\ \log P_{\mathcal{G}_2}(\mathcal{E}(\mathbf{x})\mid\mathbf{c})\big),$$
-   fit class-conditional KDE densities over $\phi$ from reference sets drawn
-   from each generator ($\hat p_G(\phi)$, $\hat p_{G'}(\phi)$, Eqs. 8–9 in the
-   paper), and attribute by likelihood comparison. This resolves *which*
-   model in a chain actually produced a sample, even when raw CPD values
-   overlap.
-
-Optionally, for IARs, the encoder can be fine-tuned post hoc to better invert
-the decoder ($\mathcal{L}_{\text{Inv}} = \text{MSE}(\hat{\mathcal{E}}\circ\mathcal{D}(\mathbf{z}), \mathbf{z})$),
-improving $\mathcal{L}_\mathcal{A}$'s stability without touching the decoder.
+Following prior "radioactive data" work, if a student model is fine-tuned on
+a teacher's watermarked generations, the student's own token predictions
+become detectably biased toward the watermark's PRF-preferred tokens — even
+though the student never sees the key. Detection uses **teacher forcing**:
+feed each training trace into the student, record its top-1 prediction at
+every position, score each prediction against the watermark's PRF, and
+aggregate into a p-value, with careful deduplication (within a trace: score
+each context-window only once; across traces: dedupe repeated
+(context, predicted-token) tuples) to keep the statistical test valid. In
+their DeepSeek-R1-Distill-Qwen-14B → Qwen2.5-3B LoRA-distillation experiment,
+**all** of Gumbel-Max, TextSeal, and SynthID transfer through distillation
+with detection power far exceeding significance; under matched
+trace/token-count controls, Gumbel-Max's deterministic per-token signal
+dominates, while TextSeal is competitive and wins when data volume isn't
+equalized (because its diversity lets more traces pass quality filtering).
 
 ## Key results
 
-- **Direct training setting** (Tables 2–3): DCB reaches **87–99% TPR@1%FPR**
-  overall on IARs (VAR, RAR, LlamaGen) and DMs (SD1.4/2.1), vs. 36–78% for the
-  best baseline (PRADA/ICAS) — the biggest gap is on $N_M$ vs. $G$, where
-  baselines are essentially at chance (e.g., 0.0–9.3% for PIAR/PRADA on
-  LlamaGen) while DCB hits **100.0%**.
-- **Model-derivative setting** (Table 4): DCB stays ≥94% TPR@1%FPR across all
-  five-way comparisons ($N_M/G_M, N_M/G_N, N_M/G', N_N/G_M, N_N/G_N, N_N/G',$
-  and attribution *among* generated sets $G_M/G_N, G_M/G', G_N/G'$), where
-  baselines collapse on the "among generated" columns (e.g., PRADA 0.1% on
-  $G_M/G'$ for VAR vs. DCB's 100.0%).
-- **Memorization robustness**: on 169 verbatim-memorized RAR-XXL training
-  images vs. their near-duplicate regenerations (SSCD similarity > 0.7), DCB
-  gets **97.5 AUC / 93.5% TPR@5%FPR** vs. ≤61.8 AUC / 3.0% for the best
-  baseline — it separates images that are visually almost identical because
-  the *encode-decode pipeline itself* leaves imperceptible generation
-  artifacts.
-- **Robust even to strong MIAs** with shadow models (LiRA, RMIA, Table 5) and
-  to a strong adaptive attack directly optimizing to fool $\mathcal{L}_Q$
-  (Table 6: 68.7% w/o augmentation → 97.4% TPR@1%FPR with augmented encoder
-  fine-tuning).
-- Generalizes cross-architecture (DM→IAR, different IAR families, Table 7),
-  works with BLIP2/LLaVA-estimated prompts instead of ground truth, and works
-  in a **gray-box** setting (loss + generator outputs only, no fine-tuning).
-- Cost: only **1.16–1.71×** the runtime of a single MIA (Table A12) — DCB is
-  an offline-audit tool, not real-time.
+- **Detectability–diversity Pareto frontier** (Fig. 1a): TextSeal strictly
+  dominates SynthID.
+- **Downstream performance** (Table 1, 12 benchmarks incl. AIME, MATH, GSM8K,
+  HumanEval, MMLU, GPQA): average accuracy **70.6 with vs. 70.6 without**
+  watermarking at T=0.6 — no measurable capability loss (small 1–2pt dip on
+  code benchmarks traced to formatting omissions, not reasoning failures).
+- **Human imperceptibility** (Table 2, 6,000 A/B pairs, 5 languages): overall
+  net win rate **+0.4%**, no language reaches significance vs. 50%; TOST
+  equivalence testing confirms $|\Delta| < 5\%$ overall and for 4/5 languages.
+- **Localization under dilution** (Fig. 3 left): a 400-token watermark stays
+  detectable ($-\log_{10}p > 4$) even diluted 30× to 12,000 tokens (3.3%
+  watermarked fraction), while global detection falls below significance
+  past ~4,000 tokens.
+- **Localization under fragmentation** (Fig. 3 right): detects up to $K=3$
+  scattered 400-token fragments in an 8,000-token document; global detectors
+  are flat/blind to fragmentation entirely.
+- **Overhead**: ≤0.3% sampling latency (vs. 0.2–1.1% for SynthID, Table 4);
+  detection with a 4-bit-quantized 0.8B entropy proxy recovers near-parity
+  detectability at 35× less GPU memory than the full 27B proxy.
+- **False-positive calibration** (Fig. 5): empirical FPR tracks the
+  theoretical threshold down to $\tau \approx 10^{-4}$ for both classical and
+  entropy-weighted detection.
 
 ## Why it matters
 
-- Modern generative-model audits/attacks implicitly assume "member vs.
-  non-member" is the only question; MGI shows the model's *own outputs* are a
-  third, adversarially confusable class that both MIA and attribution
-  literatures ignore.
-- The autoencoder — normally treated as a fixed, uninteresting front-end — is
-  actually where the exploitable signal lives for this task.
-- This has direct implications for **model-collapse** and **provenance**: as
-  more of the internet is AI-generated and reused for training later models,
-  being able to reliably trace "was this a real training example, or did some
-  ancestor model just generate it" is a prerequisite for auditing recursive
-  training pipelines.
+- Regulatory pressure (EU AI Act, the EU Commission's 2026 code of practice)
+  is pushing toward mandatory machine-detectable marking of AI outputs —
+  TextSeal is explicitly positioned as a production-viable answer (near-zero
+  overhead, MTP/speculative-decoding compatible, no quality loss).
+- **Localization** turns watermarking from a document-level yes/no into a
+  practical **provenance** tool for mixed human/AI text (moderation,
+  journalism, IP).
+- **Radioactivity** repurposes the same watermark as a lightweight audit
+  signal for **unauthorized distillation** — a model owner can check whether
+  a suspect third-party model was trained on their API outputs.
 
 ## Reproduction map (this task's folders)
 
 | Level | File | What it shows | Status |
 |---|---|---|---|
-| `brain_dead` | `loss_threshold_mi.py` | classic loss-threshold MI baseline | ✅ runs (AUC ~0.75) — this is exactly the kind of likelihood-only baseline (§4) that the paper shows **breaks** once generated samples are introduced; docstring explains why loss-only MI fails on MGI |
-| `middle_ground` | `lira_scaffold.py` | calibrated LiRA-style shadow-model MI | ✅ runs (AUC ~0.64) — matches the paper's §6.4 "strong MIA" baseline (LiRA/RMIA), which they show *also* fails on MGI even with shadow models |
-| `carbon_copy` | `mgi_pipeline.py` | real 3-stage DCB cascade (numpy toy) | ✅ **faithful DCB reproduction.** Implements $\mathcal{L}_{\text{Rec}}$, the double-recon ratio $\rho_{\text{Rec}}$, VQ round-trip $\mathcal{L}_Q$, and combined $\mathcal{L}_\mathcal{A}=\rho_{\text{Rec}}\cdot\mathcal{L}_Q$ (all matching the equations above), plus the genuine cascade: (1) Stage 1 $\mathcal{L}_\mathcal{A}$ autoencoder filter (gen-vs-natural), (2) Stage 2 MIA run only on Stage-1 survivors (member-vs-non-member), (3) Stage 3 cross-generator density attribution (G1-vs-G2). Runs clean with non-degenerate per-stage metrics |
+| `brain_dead` | `greenlist_watermark.py` | single-key Gumbel-max embed + exact-Gamma detect | ✅ **real Gumbel-max base scheme.** Embeds via `x_t = argmax_v R_v^(1/p_v)` (implemented as the monotone-equivalent `argmax(log R / p)`), detects `S_T = -Σ ln(1-R_t)` recomputed from the same seeded PRF, and reports an **exact** integer-shape-Gamma tail p-value (Poisson-form finite sum, not a z-test). Watermarked p≈0 vs. unwatermarked near E[S_T]=T; FPR calibration tracks alpha. Green/red-list scheme fully removed (only referenced in the docstring explaining the swap + the retained filename) |
+| `middle_ground` | `localized_watermark.py` | localization on the Gumbel-max base | ✅ **real geometric cover search.** Per-token `s_i=-ln(1-R_i)` (Gamma(T,1) under $H_0$), exact log-space incomplete-gamma p-value, geometric cover over **dyadic** window lengths {32,64,128,256,512} at half-length offsets with O(1) prefix-sum window scoring, greedy masking + residual repeat up to $Y_{\max}=5$ zones, and the adaptive 3-strategy ensemble `min(p_global·3, p_single·M·3, p_multi·C(M,y)·Y_max·3)` matching the Eq. 7 penalty. Multi-region strategy fires and wins under fragmentation |
+| `carbon_copy` | `distillation_radioactivity.py` | dual-key Gumbel-max + entropy-weighted radioactivity | ✅ **faithful TextSeal carbon_copy tier.** (A) Gumbel-max pick + dual-key early fusion `s_i=(1-α)s_i^(1)+α s_i^(2)`, `s_i^(j)=-ln(1-R_i^(j))`; (B) entropy weighting `w_i=0.1+0.9·(H_i−Hmin)/(Hmax−Hmin)`, `θ_R=α²+(1−α)²`, moment-matched Gamma `(k_new, θ_new)` p-value; (C) teacher-forcing with within-trace (context scored once) and across-trace ((context, predicted-token)) dedup. Direct detection well-calibrated; radioactivity p rises monotonically with distillation strength |
 
-**`carbon_copy` implementation notes:** it simulates a small autoencoder
-(linear encoder/decoder + a discretization step for the VQ analogue) to show
-the DCB *mechanism* without real diffusion/IAR weights. Disclosed proxies
-appropriate to a weight-free toy: Gaussian density instead of KDE in Stage 3,
-a reconstruction-error proxy instead of latent-generator log-likelihood, and
-idealized separable toy data (metrics can hit 1.000). The score direction
-matches the paper — generated samples score **low** on $\mathcal{L}_\mathcal{A}$/$\mathcal{L}_Q$
-because they sit on the decoder manifold and codebook.
+**Implementation notes.** All three tiers are numpy-only and offline (synthetic
+vocab + synthetic entropy model), no Qwen weights required. Minor disclosed
+fidelity caveats only (e.g. Wilson–Hilferty tail approximation for very large
+shape $k$, linear rather than the paper's best concave $\sqrt{H}$ weighting
+ablation, mild zone over-extraction) — none change the reproduced mechanism.

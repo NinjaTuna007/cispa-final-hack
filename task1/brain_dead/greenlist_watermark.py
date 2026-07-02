@@ -1,5 +1,5 @@
 """
-Task 3 - brain_dead level
+Task 1 - brain_dead level
 =========================
 Single-key Gumbel-max watermarking (Aaronson & Kirchner) -- the *actual* base
 scheme TextSeal is built on top of, simulated offline over a synthetic

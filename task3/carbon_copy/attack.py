@@ -1,5 +1,5 @@
 """
-Task 2 - carbon_copy level  (aim: faithful reproduction)
+Task 3 - carbon_copy level  (aim: faithful reproduction)
 ========================================================
 Full attack pipeline for "When the curious abandon honesty: Federated
 learning is not private" (Boenisch et al., EuroS&P 2023).

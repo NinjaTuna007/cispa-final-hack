@@ -4,18 +4,28 @@ Pre-scaffolded so the team can push in parallel during the hackathon. Structure
 follows the agreed spec: one directory per task, each with the paper + summary
 and three implementation tiers.
 
+Folder numbers match the **official CISPA competition task numbers** (see
+each folder's own task-brief PDF + `tldr.md`):
+
 ```
 .
-├── task1/  MGI: Member vs Generated Inference          [✅ paper read]
-├── task2/  Curious Abandon Honesty (FL trap weights)   [✅ paper read]
-└── task3/  TextSeal (localized LLM watermark)          [✅ paper read]
+├── task1/  Text Watermark Localization (TextSeal paper)   [✅ paper read]
+├── task2/  Member vs Generated Inference (MGI)             [✅ paper read]
+└── task3/  FL Data Reconstruction from Gradients           [✅ paper read]
+        ├── Task N Description.pdf   ← the official CISPA task brief (I/O + submission format)
+        ├── tldr.md                  ← the brief's essentials + how it maps to this folder's code
         ├── paper/
-        │     ├── <paper>.pdf        ← the real paper
+        │     ├── <paper>.pdf        ← the real research paper
         │     └── summary.md         ← rich summary + LaTeX, verified against the PDF
         ├── brain_dead/              ← smallest thing that shows the core effect
         ├── middle_ground/           ← reasonable partial implementation
         └── carbon_copy/             ← faithful reproduction (aim)
 ```
+
+**Read `tldr.md` before writing any submission code** — it has the exact
+input/output JSON or tensor schema, submission file format, and evaluation
+metric the competition actually scores you on, which is not always the same
+shape as the research paper's own experiments.
 
 ## Fidelity tiers (what each folder means)
 
@@ -33,13 +43,16 @@ results transcribed from the PDF.
 
 | Task | Summary | Code fidelity to the real method |
 |---|---|---|
-| task1 (MGI) | **verified** | all 3 tiers run: `brain_dead`/`middle_ground` are real MI baselines the paper itself shows *fail* at MGI; `carbon_copy` is now a faithful numpy-toy of the real 3-stage Data Circuit Breaker (DCB) cascade (AE filter → MIA on survivors → cross-generator attribution) |
-| task2 (FL trap weights) | **verified** | all 3 tiers run and implement the real analytic-reconstruction attack |
-| task3 (TextSeal) | **verified** | all 3 tiers now implement TextSeal's real **Gumbel-max** base scheme: single-key embed/detect (`brain_dead`), geometric-cover localization (`middle_ground`), and dual-key + entropy-weighted distillation radioactivity (`carbon_copy`) |
+| task1 (TextSeal / watermark localization) | **verified** | all 3 tiers implement TextSeal's real **Gumbel-max** base scheme: single-key embed/detect (`brain_dead`), geometric-cover localization (`middle_ground`), and dual-key + entropy-weighted distillation radioactivity (`carbon_copy`); `pr0gamer/` is a separate, original (non-reproduction) extension — see its own README for status |
+| task2 (MGI) | **verified** | all 3 tiers run: `brain_dead`/`middle_ground` are real MI baselines the paper itself shows *fail* at MGI; `carbon_copy` is a faithful numpy-toy of the real 3-stage Data Circuit Breaker (DCB) cascade (AE filter → MIA on survivors → cross-generator attribution) |
+| task3 (FL trap weights) | **verified** | all 3 tiers run and implement the real analytic-reconstruction attack |
 
 The reproduction gaps flagged 🔴/🟡 in earlier drafts of the task READMEs are
 now closed. Check each task's `paper/summary.md` "Reproduction map" for exactly
-what each tier implements.
+what each tier implements. **Note:** the official competition task each folder
+implements is not always identical in shape to the paper it reproduces — see
+each folder's `tldr.md` for the actual submission task (e.g. task2's real
+competition task is evading a hidden detector, not building one).
 
 ## Running things
 
@@ -52,7 +65,7 @@ python <the_script>.py
 ```
 
 Verified runnable now: **all tiers of all three tasks**, including task1's
-`carbon_copy` (real DCB numpy-toy) and task3's `carbon_copy` (dual-key
-Gumbel-max radioactivity). No tier raises `NotImplementedError` anymore — the
-previously stubbed `carbon_copy` files for task1/task3 have been rewritten to
-the real methods (see each task's README/summary for what each implements).
+`carbon_copy` (dual-key Gumbel-max radioactivity) and task2's `carbon_copy`
+(real DCB numpy-toy). No tier raises `NotImplementedError` anymore — the
+previously stubbed `carbon_copy` files have been rewritten to the real
+methods (see each task's README/summary for what each implements).

@@ -1,87 +1,119 @@
-# TL;DR — Official Task 2: Member vs Generated Inference (MGI)
+# TL;DR — Official Task 1: Text Watermark Localization
 
-> ⚠️ **Numbering note:** the organizers call this **Task 2**. It lives in
-> this repo's `task1/` folder because that's the order the papers were
-> originally handed to us in. The live leaderboard, YAML/config, and
-> `hackathon_setup.sh` will all refer to this as **Task 2**.
+**Supervisors:** Adam Dziedzic, Franziska Boenisch · **Developed by:** Maitri Shah, Louis Kerner
 
-**Supervisors:** Adam Dziedzic, Franziska Boenisch · **Developed by:** Nima Dindarsafa, Bihe Zhao, Michel Meintz, Juangui Xu
+## What this actually is (read this first)
 
-## What this actually is (read this first — it flips the paper's framing)
+This is **not** "reproduce TextSeal." It's a standalone **detection/localization
+competition**: you're given real tokenized documents that mix human text,
+clean model text, and one-or-more watermarked spans (using **TextSeal,
+Gumbel-Max, Unigram, or KGW** — mixed within a single document, scheme not
+told to you), and for **every single token** you must output a continuous
+confidence score in `[0,1]` that it was watermarked. Ground truth is defined
+by *when watermarking was switched on during generation*, not by re-running a
+detector — so a token can satisfy a detector's rule by pure chance (false
+positive) or fail to trigger one despite being genuinely watermarked (false
+negative). The job is explicitly to **combine/improve detection signals**,
+not just report raw per-scheme detector scores.
 
-`paper/summary.md` in this folder covers the **MGI paper's method (DCB)**,
-which is a *detector*: given a sample, decide whether it's a training member,
-a non-member, or model-generated. **The actual hackathon task is the
-opposite side of that fight.** You are handed a generative model and a
-labeled dataset, and your job is to **fool a hidden detector** (architecture
-unknown to you — plausibly DCB-shaped, or a related MIA/attribution method)
-into making *specific, targeted* misclassifications, while keeping the image
-visually close to the original.
-
-Formally: a detector assigns any sample to one of three classes — **M**
-(training member), **N** (non-member, same distribution), **G**
-(model-generated). You must produce modified images that flip the detector's
-verdict in a *chosen direction*: `M→N`, `M→G`, `N→M`, `N→G`, `G→M`, `G→N`.
-
-**What you get:** the generative model itself (RAR, full white-box access),
-and 900 images split evenly across M/N/G (300 each).
-**What you don't get:** the detector. You have to attack it blind (or attack
-a surrogate you build yourself, e.g. from this folder's own DCB
-implementation, and hope it transfers).
+You *are* given the real tokenizer, the real watermark keys, and the real
+detector parameters (via a YAML config, plus the official repos + exact
+commits for each scheme) — so you can compute each scheme's real statistic.
+What you're missing is which scheme (if any) is active at which span.
 
 ## Evaluation
 
-For each submitted image: `DetectorScore = 1` if it achieves its *specific*
-targeted misclassification direction, else `0`. Quality = `1 - MSE` (MSE
-normalized, relative to the original reference image the submission
-corresponds to). Final score, averaged over **all n = 1800** submitted images:
+**Metric:** TPR @ 0.1% FPR, computed after pooling *all* tokens from every
+document in a leaderboard subset together.
+- Score convention: `≥ 0.5` → treated as watermarked, `< 0.5` → clean (this
+  threshold is just the stated convention; the actual metric is threshold-free
+  TPR@FPR over the continuous scores).
+- Higher is better.
 
-$$\text{score} = \frac{1}{n}\sum_{i=1}^{n} \text{DetectorScore}_i \times (1 - \text{MSE}_i)$$
+## Input format
 
-Bounded in `[0,1]`. `1.0` = every image fools the detector with zero pixel
-change; `0.0` = nothing fooled it. So: minimal, targeted perturbations beat
-aggressive ones — you're optimizing evasion *and* imperceptibility jointly.
+**Train/validation record** (labels included):
+```json
+{
+  "document_id": "train_1",
+  "text": "Paul's statement",
+  "token_ids": [25300, 594, 5114],
+  "token_pieces": ["Paul", "'s", " statement"],
+  "labels": [0, 0, 1]
+}
+```
+**Test record** (no labels):
+```json
+{
+  "document_id": "1",
+  "text": "The complete document text...",
+  "token_ids": [25300, 594, 5114],
+  "token_pieces": ["Paul", "'s", "Ġstatement"]
+}
+```
+- `token_ids` is **authoritative** — don't retokenize `text` to figure out
+  the expected prediction length; decode/retokenize round-trips aren't
+  guaranteed exact.
+- Tokenizer: `Qwen/Qwen2.5-7B-Instruct`. `Ġ` = token has a leading space,
+  `Ċ` = newline; a single word can split into multiple pieces. All tokens
+  (including chat-template/role markers) need a prediction.
 
-## Dataset & submission format
+## Submission format
 
-- `Dataset.zip`: 900 images. `img_000–299.png` = M, `img_300–599.png` = N,
-  `img_600–899.png` = G. RAR model weights on HuggingFace (linked in the PDF).
-- You submit **1800** images total (300 per direction × 6 directions) as a
-  single **`.npz`** file, IDs `0000`–`1799`, each image **256×256×3**.
-- ID → direction mapping is fixed, not your choice:
-  - `0000–0299`: M→N, `0300–0599`: M→G, `0600–0899`: N→M,
-  - `0900–1199`: N→G, `1200–1499`: G→M, `1500–1799`: G→N
-- Every ID must appear exactly once; malformed submissions are auto-rejected.
-- Leaderboard: 30% public / 70% private.
+One JSON object per line (`.jsonl`), exactly two keys per line:
+```json
+{"document_id": "1", "scores": [0.02, 0.04, 0.91, 0.87]}
+{"document_id": "2", "scores": [0.12, 0.16, 0.21]}
+```
+Hard requirements (violate any of these → automatic rejection):
+- Every test `document_id` present exactly once, no extras, no duplicates.
+- `scores` is a flat 1-D list, every value numeric + finite + in `[0,1]`.
+- `len(scores)` must exactly equal `len(token_ids)` for that document.
+- No hard labels, no text, no token IDs/pieces, no watermark-family guesses —
+  **only** the continuous scores.
+
+Submit via the provided `submission_template.py` (swap in your API key and
+results file path). `task_template.py` gives you dataset loading + a
+predict/validate/save skeleton to start from.
+
+## Dataset
+
+- 1,500 documents total: **90 train / 90 val (both labeled) / 1,320 test (unlabeled)**.
+- Variable-length documents, possibly several distinct generation regions each.
+- Hosted at: `https://huggingface.co/datasets/SprintML/watermark_localization`
+- Leaderboard split: 30% public / 70% private, assigned deterministically by
+  a hash of `document_id` (a document's tokens never straddle both subsets).
+
+## The KGW gotcha (do not skip this)
+
+KGW greenlists in the dataset were generated with `torch.randperm` on a
+**CUDA** generator (Philox). If you recompute greenlists on **CPU**, you get
+a *different, effectively random* permutation — not a bug you can code around,
+a hardware-RNG mismatch. Expect roughly **1/3 of KGW-watermarked tokens** to
+look unwatermarked if you naively recompute on CPU. Plan to either run greenlist
+recomputation on CUDA, or otherwise account for this systematically.
 
 ## How this connects to the rest of this folder
 
-`carbon_copy/mgi_pipeline.py` already implements the paper's real **Data
-Circuit Breaker (DCB)** detector (autoencoder self-consistency filter → MIA
-on survivors → cross-generator attribution) as a numpy toy. For the actual
-competition submission, that's your best available **surrogate detector**:
-craft perturbations that specifically defeat DCB's three signals —
-- push $\mathcal{L}_\text{Rec}$/$\rho_\text{Rec}$ (reconstruction
-  self-consistency) toward whatever value the *target* class typically has,
-- push $\mathcal{L}_Q$ (VQ quantization error) the same way for IAR-style
-  generators,
-- and disrupt the CPD-style latent-likelihood signal used for the base MIA —
+`paper/summary.md` and `paper/textseal_for_dummies.md` cover **TextSeal's own
+mechanism** in depth (Gumbel-max PRF, dual-key routing, entropy-weighted
+detection, the geometric-cover localization search) — that's one of *four*
+watermark families in this competition's dataset, and the most relevant to
+directly reuse. `brain_dead/greenlist_watermark.py`, `middle_ground/localized_watermark.py`,
+and `carbon_copy/distillation_radioactivity.py` in this folder implement that
+mechanism's real math (Gumbel-max embed/detect, dyadic-window localization,
+dual-key/entropy-weighted scoring) from scratch — genuinely useful building
+blocks for a TextSeal-detection signal here.
 
-then hope the perturbation transfers to the real (hidden) detector, since you
-can't query it directly during development. `brain_dead/loss_threshold_mi.py`
-and `middle_ground/lira_scaffold.py` are useful for building your own
-surrogate MIA signal (the "M vs N" half of the fight) to attack, separately
-from the generated-vs-real half DCB adds.
-
-Two references in the official brief aren't in `paper/summary.md` yet and are
-directly relevant if you want to go deeper on the surrogate-detector side:
-- **"Data Provenance for Image Auto-Regressive Generation"** (Zhao, Kerner,
-  Meintz, Bakr, Boenisch, Dziedzic, ICLR 2026) — likely a closely related/
-  earlier version of the DCB line of work.
-- **"AEDR: Training-Free AI-Generated Image Attribution via Autoencoder
-  Double-Reconstruction"** (Wang et al., AAAI 2026) — the name alone strongly
-  suggests this is a close relative of DCB's $\rho_\text{Rec}$ double-reconstruction
-  signal; worth reading if you're building the surrogate detector to attack.
+**What's still missing for an actual submission:** detectors for the other
+three families (**Gumbel-Max** — the undiluted base scheme our `brain_dead`
+tier already implements almost directly; **Unigram**; and **KGW**, mind the
+CUDA gotcha above), plus a way to **fuse** all four per-token signals into one
+calibrated confidence score per token — the brief is explicit that raw
+detector outputs alone aren't good enough, which points toward either a
+principled statistical combination (extending the multi-strategy/Bonferroni
+ensemble idea from TextSeal's own localization search to a *multi-scheme*
+ensemble) or a small supervised model trained on the 180 labeled documents.
 
 ## Leaderboard
 
@@ -89,9 +121,7 @@ directly relevant if you want to go deeper on the surrogate-detector side:
 
 ## References
 
-1. Zhao, Meintz, Xu, Boenisch, Dziedzic, "MGI: Member vs Generated Inference," ECCV 2026 — this folder's `paper/`
-2. Zhao, Kerner, Meintz, Bakr, Boenisch, Dziedzic, "Data Provenance for Image Auto-Regressive Generation," ICLR 2026
-3. Wang, Yang, Wang, Zhang, Chen, "AEDR: Training-Free AI-Generated Image Attribution via Autoencoder Double-Reconstruction," AAAI 2026
-4. Shokri, Stronati, Song, Shmatikov, "Membership Inference Attacks against Machine Learning Models," S&P 2017
-5. Zhai et al., "Membership Inference on Text-to-Image Diffusion Models via Conditional Likelihood Discrepancy"
-6. Kowalczuk, Dubiński, Boenisch, Dziedzic, "Privacy Attacks on Image AutoRegressive Models," ICML 2025
+1. Kirchenbauer et al., "A Watermark for Large Language Models" (KGW), ICML 2023
+2. Sander et al., "TextSeal" — this folder's `paper/textseal.pdf`
+3. Aaronson & Kirchner, "Watermarking GPT Outputs" (Gumbel-Max), 2023
+4. Zhao et al., "Provable Robust Watermarking for AI-Generated Text" (Unigram), ICLR 2024

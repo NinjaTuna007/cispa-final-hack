@@ -1,5 +1,5 @@
 """
-Task 3 - pr0gamer tier   (ORIGINAL RESEARCH EXTENSION, not a reproduction)
+Task 1 - pr0gamer tier   (ORIGINAL RESEARCH EXTENSION, not a reproduction)
 ==========================================================================
 Entropy-ADAPTIVE N-ary key routing for Gumbel-max watermarks.
 

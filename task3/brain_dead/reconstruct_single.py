@@ -1,5 +1,5 @@
 """
-Task 2 - brain_dead level
+Task 3 - brain_dead level
 =========================
 The *smallest possible* demonstration of the core privacy failure behind
 "When the curious abandon honesty: Federated learning is not private"

@@ -1,5 +1,5 @@
 """
-Task 1 - carbon_copy level   (faithful reproduction of MGI / DCB)
+Task 2 - carbon_copy level   (faithful reproduction of MGI / DCB)
 =================================================================
 Numpy-toy reproduction of the paper's real method, "Data Circuit Breaker"
 (DCB), for the MGI task (Member-vs-Generated Inference). See

@@ -1,5 +1,5 @@
 """
-Task 1 - brain_dead level: Loss-Threshold Membership Inference
+Task 2 - brain_dead level: Loss-Threshold Membership Inference
 ==============================================================
 A classic, working membership-inference baseline (the "LOSS attack"):
 train a logistic regression model, then exploit that members (training

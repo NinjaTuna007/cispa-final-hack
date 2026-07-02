@@ -1,5 +1,5 @@
 """
-Task 2 - middle_ground level
+Task 3 - middle_ground level
 ============================
 Reproduces the KEY MECHANISM of the paper on a realistic aggregated batch:
 "trap weights" that make individual training examples leak out of a *summed*

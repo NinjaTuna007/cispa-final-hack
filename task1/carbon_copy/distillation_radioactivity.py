@@ -1,5 +1,5 @@
 """
-Task 3 - carbon_copy level   (faithful reproduction of TextSeal)
+Task 1 - carbon_copy level   (faithful reproduction of TextSeal)
 ================================================================
 TextSeal: A Localized LLM Watermark for Provenance & Distillation Protection
 (Sander et al., FAIR / Meta Superintelligence Labs, arXiv 2605.12456). See the

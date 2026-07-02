@@ -48,7 +48,7 @@ sys.path.insert(0, SOLUTION_DIR)
 sys.path.insert(0, os.path.join(SOLUTION_DIR, "strategies", "textseal_gumbel"))
 
 import wm_detect as wd  # noqa: E402  (exact verified PRF)
-from common import data, entropy, metric  # noqa: E402
+from common import data, entropy, metric, pobs  # noqa: E402
 
 
 def _load(name, path):
@@ -64,8 +64,17 @@ unirun = _load("unirun", os.path.join(SOLUTION_DIR, "strategies", "unigram", "ru
 ENT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 STATES = ["clean", "gumbel", "textseal", "kgw", "unigram"]
 NF = len(STATES)
-H_EDGES = [0.0, 0.5, 1.5, 3.0, np.inf]   # entropy bins (nats)
-NB_H = len(H_EDGES) - 1
+# Emission conditioning variable: per-token OBSERVED-TOKEN PROBABILITY p_i
+# from the 0.5B proxy (common/pobs.py), NOT entropy. p is the sharper
+# watermark-strength variable (v3 finding, +0.088 val over H-binned):
+# low-p tokens had sampling freedom -> watermark acted (kgw q1=0.518 in the
+# lowest p-bin); near-deterministic tokens carry ~nothing (q1=0.268).
+# NOTE: the fully-analytic gumbel emission f(r|p)=(1/p)r^{(1-p)/p} was tried
+# and CRATERED (train 0.069) -- proxy-p error explodes through the exponent.
+# Empirical histograms conditioned on p-bin are robust to proxy error.
+# Bin edges = train-split p quantiles (deterministic given the cache).
+N_PBINS = 4
+NB_H = N_PBINS  # (name kept from the entropy-binned version)
 # u-bin edges concentrated near u->1 where gumbel/textseal discrimination lives
 U_EDGES = np.array([0.0, 0.3, 0.5, 0.65, 0.78, 0.87, 0.93, 0.965, 0.985, 0.995, 1.0])
 NB_U = len(U_EDGES) - 1
@@ -75,11 +84,25 @@ KGW_Q0 = 0.25                             # exact by construction (gamma)
 UNI_MASK = unirun.build_green_mask(unirun.get_vocab_size(),
                                    unirun.FRACTION, unirun.WATERMARK_KEY)
 
+# Own-token evidence bonus added to the posterior log-odds: score = logodds +
+# OWN_W * max_channel_LLR(token). Recovers within-span sharpness the pure
+# posterior loses (all tokens in a confident span get ~equal log-odds; the
+# metric wants the individually-evidenced ones ranked higher). own_w=0.25
+# lifted BOTH splits (train 0.2783->0.2804, val 0.2624->0.2688); 0.5/1.0
+# traded train for val (noise) — keep the both-splits-up point.
+OWN_W = 0.25
+# q1 floor for the unigram channel: the train split has 0 assignable unigram
+# spans, leaving the fitted q1 at 0.5 == channel dead. Measured green rate in
+# unigram spans is 0.821 (0.75 after token-id dedup shrinkage); +0.0001 on
+# both splits locally, kept because the public/private split will contain
+# unigram spans the same way val does (~1-3% of wm mass).
+UNI_Q1_FLOOR = 0.75
+
 
 # --------------------------------------------------------------------------- #
 #  Per-token channel observations for one doc
 # --------------------------------------------------------------------------- #
-def doc_observations(token_ids, g_kgw, Hdoc):
+def doc_observations(token_ids, g_kgw, p_doc, p_edges):
     t = np.asarray(token_ids, np.int64)
     n = len(t)
     sg = wd.raw_gumbel(t)
@@ -95,7 +118,7 @@ def doc_observations(token_ids, g_kgw, Hdoc):
     keep_u = np.zeros(n, dtype=bool)
     keep_u[first_idx] = True
     uni_bit = UNI_MASK[t].astype(np.int8)
-    hbin = np.digitize(np.maximum(np.asarray(Hdoc, float), 0.0), H_EDGES) - 1
+    hbin = np.digitize(np.asarray(p_doc, float), p_edges) - 1
     hbin = np.clip(hbin, 0, NB_H - 1)
     return dict(n=n, u_g=u_g, u_t=u_t, m_g=mg, m_t=mt,
                 g=g_kgw.astype(np.int8), keep_k=keep_k,
@@ -193,7 +216,7 @@ def fit_params(doc_list):
     dens_g = (hist_g / hist_g.sum(axis=1, keepdims=True)) / U_WIDTH[None, :]
     dens_t = (hist_t / hist_t.sum(axis=1, keepdims=True)) / U_WIDTH[None, :]
     q1_kgw = kgw_cnt[:, 1] / kgw_cnt.sum(axis=1)
-    q1_uni = uni_cnt[1] / uni_cnt.sum()
+    q1_uni = max(uni_cnt[1] / uni_cnt.sum(), UNI_Q1_FLOOR)
 
     # transitions: clean -> fam ; fam -> clean
     total_spans = sum(n_spans.values())
@@ -240,6 +263,54 @@ def emission_llr(obs, P):
     lu = u * np.log(q1u / 0.5) + (1 - u) * np.log((1 - q1u) / 0.5)
     L[:, 4] = np.where(obs["keep_u"], lu, 0.0)
     return L
+
+
+def _full_posterior(L, logA, log_pi):
+    n = L.shape[0]
+    la = np.empty((n, NF)); la[0] = log_pi + L[0]
+    for i in range(1, n):
+        la[i] = L[i] + _logsumexp_cols(la[i - 1][:, None] + logA)
+    lb = np.zeros((n, NF))
+    for i in range(n - 2, -1, -1):
+        lb[i] = _logsumexp_rows(logA + (L[i + 1] + lb[i + 1])[None, :])
+    lp = la + lb
+    lp -= lp.max(axis=1, keepdims=True)
+    p = np.exp(lp)
+    p /= p.sum(axis=1, keepdims=True)
+    return p
+
+
+def fit_params_em(doc_list):
+    """One EM iteration: fit, then re-assign 'unknown' spans to the family
+    whose mean posterior over the span exceeds 0.5 (the span-z assignment
+    misses low-signal spans, e.g. low-p KGW: 20 of the 35 absorbed spans on
+    train were KGW), then refit including them.
+    train 0.2989->0.3015, val 0.3558->0.3718 (both splits up)."""
+    P0 = fit_params(doc_list)
+    logA = transition_matrix(P0)
+    a_tot = sum(P0["a"].values())
+    pi = np.array([1.0 - a_tot * 100] + [a_tot * 100 / (NF - 1)] * (NF - 1))
+    pi = np.maximum(pi, 1e-6); pi /= pi.sum()
+    lpi = np.log(pi)
+
+    global assign_family
+    orig = assign_family
+
+    def em_assign(obs, i, j):
+        fam = orig(obs, i, j)
+        if fam != "unknown":
+            return fam
+        L = emission_llr(obs, P0)
+        pf = _full_posterior(L, logA, lpi)[i:j].mean(axis=0)
+        k = int(np.argmax(pf[1:])) + 1
+        return STATES[k] if pf[k] > 0.5 else "unknown"
+
+    assign_family = em_assign
+    try:
+        P1 = fit_params(doc_list)
+    finally:
+        assign_family = orig
+    return P1
 
 
 def transition_matrix(P):
@@ -295,16 +366,36 @@ def score_docs(doc_obs, P):
     out = []
     for obs in doc_obs:
         L = emission_llr(obs, P)
-        out.append(forward_backward(L, logA, log_pi))
+        lo = forward_backward(L, logA, log_pi)
+        if OWN_W > 0.0:
+            lo = lo + OWN_W * L[:, 1:].max(axis=1)
+        out.append(lo)
     return out
 
 
 # --------------------------------------------------------------------------- #
+_P_EDGES = None
+
+
+def p_edges():
+    """Quantile bin edges for p_obs, fit ONCE on the train split (deterministic)."""
+    global _P_EDGES
+    if _P_EDGES is None:
+        rows = data.load("train")
+        pob = pobs.load_pobs("train", ENT_MODEL)
+        allp = np.concatenate([pob[r["document_id"]] for r in rows])
+        qs = np.linspace(0.0, 1.0, N_PBINS + 1)
+        _P_EDGES = np.quantile(allp, qs)
+    return _P_EDGES
+
+
 def load_split(split):
     rows, gs = kgwrun.green_bits_for_split(split)
-    ent = entropy.load_entropy(split, ENT_MODEL)
+    pob = pobs.load_pobs(split, ENT_MODEL)
+    edges = p_edges()
     obs = [doc_observations(r["token_ids"], g,
-                            ent.get(r["document_id"], np.ones(len(r["token_ids"]))))
+                            pob.get(r["document_id"], np.ones(len(r["token_ids"]))),
+                            edges)
            for r, g in zip(rows, gs)]
     return rows, obs
 
@@ -339,7 +430,7 @@ def main():
     va_rows, va_obs = load_split("validation")
 
     print("fit on TRAIN only -> honest val eval")
-    P_tr = fit_params([(o, r["labels"]) for o, r in zip(tr_obs, tr_rows)])
+    P_tr = fit_params_em([(o, r["labels"]) for o, r in zip(tr_obs, tr_rows)])
     print("  spans used:", P_tr["n_spans"], " mean_len:",
           {k: (round(v) if v else None) for k, v in P_tr["mean_len"].items()})
     print("  kgw q1 per H-bin:", np.round(P_tr["q1_kgw"], 3),
@@ -352,7 +443,7 @@ def main():
     print(f"  val   TPR@0.1%FPR = {tpr_va:.4f}   (window-multiscale baseline 0.2805)")
 
     print("refit on train+val -> test scores")
-    P_all = fit_params([(o, r["labels"]) for o, r in
+    P_all = fit_params_em([(o, r["labels"]) for o, r in
                         zip(tr_obs + va_obs, list(tr_rows) + list(va_rows))])
     s_va2 = score_docs(va_obs, P_all)
     print(f"  val (in-sample, refit) = {pooled_tpr(s_va2, va_rows):.4f}")

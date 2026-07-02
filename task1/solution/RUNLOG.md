@@ -287,3 +287,9 @@ Live tracker for the ultracode effort. Newest notes appended at the bottom.
     trust it only within an architecture family, and prefer public (4.4x
     bigger) for structural comparisons.
   - **Shipped best is now `strategies/hmm_posterior/run.py` (id 352).**
+
+- **2026-07-02T18:10:55+02:00** submit `scores_test.jsonl` — hmm_posterior v2: + own-token LLR bonus (0.25*max channel LLR, recovers within-span sharpness) + unigram channel activated (q1 floor 0.75); train 0.2783->0.2809, val 0.2624->0.2679, both splits up
+  - HTTP 200 · response: `{'submission_id': 375, 'status': 'success', 'score': 0.2605, 'previous_best': 0.2585, 'delta': 0.002, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T18:27:11+02:00** submit `scores_test.jsonl` — hmm_posterior v3: emissions conditioned on OBSERVED-TOKEN PROBABILITY p_obs (0.5B proxy, 4 quantile bins) instead of entropy; train 0.2989 val 0.3558 (paired bootstrap vs v2: +0.090, CI[+0.016,+0.206], P>0=0.992); kgw q1 gradient now physical (0.518 low-p -> 0.268 high-p) [retry: first upload timed out mid-send]
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 23 seconds before sending another submission.', '_status_code': 429}`

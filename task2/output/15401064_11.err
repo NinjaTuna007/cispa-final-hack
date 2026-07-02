@@ -1,0 +1,4 @@
+/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/modules/losses.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @autocast(enabled=False)
+srun: error: jrc0440: task 0: Terminated
+srun: Force Terminated StepId=15401064.0

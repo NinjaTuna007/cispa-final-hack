@@ -1,0 +1,6 @@
+array task 3 -> gm [150:200]
+attention mode is flash
+device: cuda
+  gm[150:200]: reached 44/50, L_A 2.41->17.09, Δ 108.7->44.2, q 0.8788
+shard saved -> submission/shards/gm_150_200.npy
+done!

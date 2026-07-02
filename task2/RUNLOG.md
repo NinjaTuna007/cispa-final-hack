@@ -8,11 +8,14 @@ No submission cooldown/cap documented for task2.
 |---|--------|------|----------------|----------|---------|
 | 1 | 69 | 2026-07-02 | 0.3277 | RAR-tokenizer reconstruction on the two `->G` blocks; all other blocks as-is | `reconstruct_to_g.py` |
 | 2 | 197 | 2026-07-02 | 0.3314 | + per-image calibrated blend `x=(1−α)N+αA(N)` on the N→M block (Δ +0.0037) | `nm_blend.py` |
-| 3 | 432 | 2026-07-02 | **0.5476** | + STE RAR-Δ attack on M→N (300/300) and N→M (~97/300); +0.216 | `delta_attack.py` |
+| 3 | 432 | 2026-07-02 | 0.5476 | + STE RAR-Δ attack on M→N (300/300) and N→M (~97/300); +0.216 | `delta_attack.py` |
+| 4 | 607 | 2026-07-02 | **0.7805** | + G→M (261/300, Δ-hold) and G→N (300/300, Δ-push) via Stage-1-escape; +0.233 | `g_attack.py` |
 
-> NOTE (2026-07-02): a teammate pushed the **team public best to 0.564** in
-> parallel (unknown method; server-only). Our 0.5476 didn't beat it. Clear levers
-> below get us past it: retune N→M + attack the untapped G→M/G→N blocks.
+> NOTE (2026-07-02): teammate's parallel line reached **team best 0.9076**
+> (server-only). Our best independent submission is 0.7805. Per-block decomposition
+> (max ~0.167 each): M→G 98% · N→G 98% · M→N 100% · **N→M 32% (weak)** ·
+> G→M+G→N 0.233/0.333 (**G→M weak**). Levers: retune N→M + G→M (both the "hard,
+> raise/hold-Δ" directions), or merge best-per-block with teammate's 0.9076.
 
 ## Submission 1 — reconstruct M/N through the RAR tokenizer for `->G` (sub_id 69)
 

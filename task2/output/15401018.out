@@ -1,0 +1,8 @@
+attention mode is flash
+device: cuda
+pure Stage-1 escape (maximize L_Q+L_Rec), steps 150
+  L_A :  [2.02 1.8  2.9  2.21 2.11 1.71] -> [12.93 14.75 23.83 12.99 11.35  9.83] (natural median ~4.9, G mean ~2.4)
+  Δ   :  [151.5  94.1  77.2 109.4  84.9  77.8] -> [67.  43.7 25.6 16.1 27.3 31.2] (M~31, N~-2.6; if stays high -> G->M works)
+  mse(uint8^2): [26.  25.7 25.6 25.2 25.5 26. ]
+  reached(L_A>=5): [True, True, True, True, True, True]
+done!

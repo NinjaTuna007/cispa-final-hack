@@ -1,0 +1,4 @@
+array task 8 -> gn [100:150]
+attention mode is flash
+device: cuda
+done!

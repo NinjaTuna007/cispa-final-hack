@@ -1,0 +1,48 @@
+/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/modules/losses.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @autocast(enabled=False)
+Traceback (most recent call last):
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/g_attack.py", line 233, in <module>
+    main()
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/g_attack.py", line 227, in main
+    _shard(args)
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/g_attack.py", line 148, in _shard
+    adv, st = attack_g(gen, tok, x0, c, args.which, steps=args.steps, lr=args.lr,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/g_attack.py", line 87, in attack_g
+    L_Q, L_Rec, _ = diff_signals(tok, x, tau)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/g_attack.py", line 54, in diff_signals
+    a = torch.clamp(tok.decoder(z_img), 0.0, 1.0)       # A(x), grad via STE
+                    ^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/modules/maskgit_vqgan.py", line 238, in forward
+    hidden_states = block(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/modules/maskgit_vqgan.py", line 152, in forward
+    hidden_states = self.upsample_conv(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/project1/training2625/nordqvist1/cispa-final-hack/task2/vendor/1d-tokenizer/modeling/modules/maskgit_vqgan.py", line 49, in forward
+    x = F.pad(x, [pad_w // 2, pad_w - pad_w // 2, pad_h // 2, pad_h - pad_h // 2])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/p/scratch/training2625/upadhyay2/SeeWeedZ/MGI/.venv/lib/python3.12/site-packages/torch/nn/functional.py", line 5462, in pad
+    return torch._C._nn.pad(input, pad, mode, value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 826.00 MiB. GPU 0 has a total capacity of 39.49 GiB of which 403.31 MiB is free. Including non-PyTorch memory, this process has 39.09 GiB memory in use. Of the allocated memory 38.52 GiB is allocated by PyTorch, and 76.29 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+srun: error: jrc0427: task 0: Exited with exit code 1

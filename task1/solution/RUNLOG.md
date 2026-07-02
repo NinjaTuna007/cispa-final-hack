@@ -382,3 +382,33 @@ candidates are zero-downside beyond the 5-min cooldown):**
 - Everything through v4 + RUNLOG/README + pobs/greenmass code+caches is
   pushed to master (last commit ~19:15). Uncommitted here: greenmass.py +
   cache (committed in the handoff commit), unrelated task2 edits (teammates').
+
+---
+
+## SESSION 2026-07-02 evening (Cursor resume) — working the handoff list
+
+- **p-bin count ablation (`ablate_pbins.py`): 4 is the optimum, item KILLED.**
+  N_PBINS=8: train 0.2955 / val 0.3620 (both down). 6: 0.2861/0.3843 (train
+  craters). 3: 0.3035/0.3681 (val down). Per-cell kgw sample gets too thin
+  above 4 bins; do not retry finer p-binning.
+
+- **2D kgw emission (`ablate_kgw2d.py`) = v5, NEW PUBLIC BEST.** Keep 4
+  p-bins, add g0 (exact KGW green-mass, `common/greenmass_cache/`) as a
+  SECOND axis, and fit the null rate q0 per cell EMPIRICALLY from clean
+  tokens (not analytic q0=g0 — that was the killed exact-g0 variant's
+  mistake; the empirical per-cell q0 absorbs proxy error).
+  - 4 p × 4 g0: train 0.2991 (−0.0024) / val 0.3788 — gate failed
+    (~600 tok/cell too thin on the wm side).
+  - **4 p × 2 g0: train 0.3023 (+0.0008) / val 0.3808 (+0.0090) — gate
+    passed.** The kgw LLR now distinguishes "green because watermarked" from
+    "green because the proxy already wanted a green token".
+
+- **2026-07-02T18:50:10+02:00** submit `scores_test_kgw2d.jsonl` — hmm v5: 2D kgw emission (4 p-bins x 2 g0-bins, per-cell empirical q0/q1 from clean tokens); train 0.3015->0.3023, val 0.3718->0.3808, both splits up vs v4
+  - HTTP 200 · response: `{'submission_id': 449, 'status': 'success', 'score': 0.3219, 'previous_best': 0.3204, 'delta': 0.0015, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+  - **PUBLIC 0.3219 (id 449), +0.0015 over v4. Leader gap 0.336 → 0.0143.**
+    Shipped best = `ablate_kgw2d.py` (NB_G=2) over `run.py` v4 params.
+  - Note val moved +0.0090 but public only +0.0015 — the g0 lever is partly
+    val-local, same pattern as the EM/p-bin levers (v4 transfer 0.86).
+
+- Next up from the handoff list: HMM × window blend (item 3), transition
+  sweep (item 4), teammate-0.216 reconciliation (item 5).

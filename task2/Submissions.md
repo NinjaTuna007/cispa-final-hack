@@ -12,16 +12,23 @@
 
 ## Current status
 
-- **Best public score: 0.9588** (`submission_v12.npz`) — **crossed 0.95!**
-  Trajectory 0.3277 → … → 0.9216 → **0.9588** (+0.037, huge jump). The breakthrough:
-  **G→M via a NATURAL self-residual** — set `x' = x + α·(x − A(x))` (amplify the
-  image's OWN reconstruction residual). This pushes off the decoder manifold
-  *along the image's own direction*, so L_A rises to ~6.5 (Stage-1 reads "real")
-  WHILE the token likelihood / membership Δ stays high (~40, member) — breaking
-  the L_A↔Δ conflict that capped the optimized G→M attack at ~80%. A natural
-  residual transfers to the real Stage-1 far better than an optimized adversarial
-  one. (`attack_g_residual` mode='self', α=2.0.) NOTE: the G→N *bank*-residual
-  FAILED (0.8689) — its L_A was too low; G→N still uses the optimized gnB.
+- **Best public score: 0.961** (`submission_v13.npz`) — **well past 0.95.**
+  Trajectory 0.3277 → … → 0.9216 → 0.9588 → **0.961**. = EVA-02 N→M + recon `->G`
+  + **G→M NATURAL self-residual (α=2.0)** + optimized **gnB G→N**.
+- **THE BREAKTHROUGH — G→M via a natural self-residual.** Set `x' = x + α·(x − A(x))`
+  (amplify the image's OWN reconstruction residual). Pushing off the decoder
+  manifold *along the image's own direction* raises L_A to ~6.5 (Stage-1 reads
+  "real") WHILE the token likelihood / membership Δ stays HIGH (~40, member) —
+  breaking the L_A↔Δ conflict that capped the *optimized* G→M attack. A **natural**
+  residual transfers to the real Stage-1 FAR better than an optimized adversarial
+  one: G→M jumped +0.0394 over the optimized attack (`attack_g_residual`
+  mode='self'). α sweep: 1.8→0.954, **2.0→0.9588 (peak)**, 2.2→0.950.
+- **G→N residual: does NOT work** (all lose to optimized gnB). Self-residual keeps
+  Δ *high* (member) — wrong for G→N which needs Δ low; the required Δ-lowering
+  refine reintroduces the adversarial signature that doesn't transfer. Tests:
+  self+refine 0.9479, bank α1.0 0.8689, bank α2.0 0.9446, all < gnB. G→N is at its
+  optimized ceiling (~87%, L_A≈7). **Lesson: the natural-residual trick only helps
+  the direction whose Δ-goal (member=high) matches what the residual preserves.**
 - **Upload gotcha:** the leaderboard POST needs a **large connect timeout**
   (`lsubmit.py` uses 600 s) — a small connect timeout (10 s) makes a slow 270 MB
   body-send trip the connect timer and abort (~10 s), which masquerades as

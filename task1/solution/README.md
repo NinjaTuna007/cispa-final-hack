@@ -4,7 +4,9 @@ Handoff doc for anyone picking this up. **Live detail** is in [`RUNLOG.md`](RUNL
 
 ## Best result (keep this)
 
-| | Val TPR@0.1%FPR | Public score | Submission |
+> **The authoritative running log is now [`submissions.md`](submissions.md).** Read it first.
+
+| | Pooled-180 OOF | Public | Submission |
 |---|---|---|---|
 | **Team standing best** | — | **0.4711** | submitted OFF-BOX (recipe unknown — reconcile with the other agent/chat!) |
 | **Best from this repo** | 0.4989 | **0.4622** (id 1061) | v22b — `scores_test_hsmm_blend6.jsonl` |
@@ -49,7 +51,38 @@ Submit (reads API key from `cluster/team_config.sh`, ~5 min cooldown):
 ```bash
 cd task1/solution
 python3 -m common.submit strategies/hmm_posterior/scores_test.jsonl "note"
+
+---
+
+## This branch (task1/auto-test) — local fusion pipeline (pre-merge notes)
+
+| **This branch's best** | **0.3261** | **0.2785** | id **418** — `fuse/submission_fusion_v5.jsonl` |
+| (superseded) entropy √H detector | 0.2722 (val) | 0.1694 | id 49 — `submission_entropy.jsonl` |
+
+**Config (v5):** a learned multi-family fusion in [`fuse/`](fuse/). Per-token features
+(`fuse/build_features.py`): multi-scale PRF gated z (TextSeal+Gumbel, √H-weighted with
+0.5B **and** true-7B entropy), 7B-surprisal-weighted KGW z, entropy/surprisal, positional
+— **plus the exact Neyman–Pearson LLR** `−log p + (1/p−1)·log u` (true-7B `p`, from
+`../fable/llr_features.py`; the single biggest lever). Fused with a **bagged, regularized
+LightGBM** and **box5** within-doc contiguity smoothing.
+
+Per-token GPU features (entropy + 7B surprisal, all splits) come from **Modal H100**
+(`fuse/../modal_features.py` → `common/feat_cache/`). Everything else is local numpy.
+
+Reproduce the v5 submission end-to-end:
+
+```bash
+cd task1/solution
+# (one-time) GPU features: modal run modal_features.py   # H100; writes common/feat_cache/
+.venv-analysis/bin/python -c "import sys;sys.path.insert(0,'fuse');import build_features as b;o=b.build_split('train');b.build_split('validation',o);b.build_split('test',o)"
+.venv-analysis/bin/python fuse/emp_build.py fuse/submission_fusion_v5.jsonl --box 5 --bags 5
+.venv-analysis/bin/python -m common.submit fuse/submission_fusion_v5.jsonl "v5"   # ~5 min cooldown
 ```
+
+**Note:** the team leaderboard best (0.3204) is from a *different teammate* (`task1/fable/`,
+separate branch), an LLR+CNN approach. This branch's independent best is 0.2785. Fancier
+post-processing (doc-aggregates, bilateral/median, histogram-emp-LLR, CNN-blend) all
+overfit the 180-doc CV and *lost* public — see `submissions.md` "Ruled out".
 
 ---
 

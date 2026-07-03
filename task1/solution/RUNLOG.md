@@ -1551,3 +1551,158 @@ per team is what counts for the private-split final — keep feeding it.
 
 - **2026-07-03T06:37:36+02:00** submit `scores_test_tri_79_63_b8_212.jsonl` — tri 2:1:2 z(0.4879)+z(0.4763)+z(blend8) — b8-heavy corner of the trio simplex (2:1:1 and 3:1:1 both 0.4881)
   - HTTP 200 · response: `{'submission_id': 2004, 'status': 'success', 'score': 0.4875, 'previous_best': 0.4893, 'delta': -0.0018, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+- **2026-07-02T17:20:43+02:00** submit `submission_fusion_v1.jsonl` — GB multi-family fusion (PRF 0.5B+7B entropy-weighted + surprisal-sharpened KGW) + contiguity smooth k=5; pooled-180 CV 0.2794 vs baseline 0.2249
+  - HTTP 200 · response: `{'submission_id': 296, 'status': 'success', 'score': 0.2086, 'previous_best': 0.1771, 'delta': 0.0315, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T17:43:34+02:00** submit `submission_fusion_v2.jsonl` — fusion v2: expanded multi-scale windows (w60/w80) + 7B-sqrtH KGW + multi-scale 7B PRF; GB x5 + boxcar k5; OOF 0.2896 vs v1 CV 0.2794
+  - HTTP 200 · response: `{'submission_id': 335, 'status': 'success', 'score': 0.216, 'previous_best': 0.2086, 'delta': 0.0074, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T18:04:47+02:00** submit `submission_fusion_v3.jsonl` — fusion v3: + doc-level aggregate features (global context, suppress clean docs) + median3->box5 smoother; OOF 0.3076 vs v2 OOF 0.2896
+  - HTTP 200 · response: `{'submission_id': 363, 'status': 'success', 'score': 0.2037, 'previous_best': 0.2585, 'delta': -0.0547, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T18:14:45+02:00** submit `submission_fable.jsonl` — fable: lgbm bag5(67feat)+box4-smooth rank-blend 0.3*CNN(full_d16); paired rep0 CV 0.3050 vs id296 0.2794
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 69 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T18:16:12+02:00** submit `submission_fable.jsonl` — fable: lgbm bag5(67feat)+box4 rank-blend 0.3*CNN(full_d16); rep0 CV 0.3050 vs id296 0.2794
+  - HTTP 200 · response: `{'submission_id': 382, 'status': 'success', 'score': 0.2355, 'previous_best': 0.2605, 'delta': -0.0249, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T18:22:36+02:00** submit `submission_fusion_v4.jsonl` — fusion v4: 58-feat GB + bilateral(k10,sr0.15); OOF 0.2976
+  - HTTP 200 · response: `{'submission_id': 392, 'status': 'success', 'score': 0.2143, 'previous_best': 0.2605, 'delta': -0.0461, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T18:38:25+02:00** submit `submission_fusion_v5.jsonl` — fusion v5: my 58 feats + exact Neyman-Pearson LLR (true-7B p) + bagged LightGBM + box5; OOF 0.3261 (huge jump from 0.2896)
+  - HTTP 200 · response: `{'submission_id': 418, 'status': 'success', 'score': 0.2785, 'previous_best': 0.3204, 'delta': -0.0419, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T18:45:08+02:00** submit `submission_fusion_v6.jsonl` — fusion v6: analytic-LLR model (0.7) rank-blended with team CNN (0.3); OOF 0.3342 vs v5 0.3261
+  - HTTP 200 · response: `{'submission_id': 437, 'status': 'success', 'score': 0.2768, 'previous_best': 0.3204, 'delta': -0.0436, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T18:51:35+02:00** submit `submission_fable_v3.jsonl` — fable v3: lgbm bag5 on 67+empLLR(u|p tables)+argmax-match LLR (Modal 7B full-vocab PRF argmax), box4; OOF 0.3161+-0.012 vs 67-only 0.2878
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 214 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T18:55:39+02:00** submit `submission_fable_v3.jsonl` — fable v3: lgbm bag5 on 67+empLLR(u|p tables)+argmax-match LLR (Modal 7B full-vocab PRF argmax), box4; OOF 0.3161+-0.012 vs 67-only 0.2878
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 275 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T18:56:35+02:00** submit `submission_fable_v3.jsonl` — fable v3: lgbm bag5 67+empLLR+argmaxLLR (Modal 7B full-vocab PRF argmax), box4; OOF 0.3161+-0.012
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 219 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T19:00:25+02:00** submit `submission_fable_v3.jsonl` — fable v3: lgbm bag5 67+empLLR+argmaxLLR (Modal 7B full-vocab PRF argmax), box4; OOF 0.3161+-0.012
+  - HTTP 200 · response: `{'submission_id': 472, 'status': 'success', 'score': 0.3059, 'previous_best': 0.3297, 'delta': -0.0238, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T19:14:03+02:00** submit `submission_fable_v4.jsonl` — fable v4: v3 + exact KGW S_g/unigram S_u LLR (Modal top-24 self-hash greenlists); OOF 0.3242+-0.013
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 223 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T19:17:58+02:00** submit `submission_fable_v4.jsonl` — fable v4: v3 + exact KGW S_g/unigram S_u LLR (Modal top-24 self-hash greenlists); OOF 0.3242+-0.013
+  - HTTP 200 · response: `{'submission_id': 521, 'status': 'success', 'score': 0.329, 'previous_best': 0.3393, 'delta': -0.0104, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T20:47:21+02:00** submit `submission_fable_v5.jsonl` — fable v5: 0.5 rank-blend of v4 lgbm-E with dilated TCN trained on same LLR features; paired OOF 0.3406+-0.013 (w sweep plateau 0.34-0.342)
+  - HTTP 200 · response: `{'submission_id': 709, 'status': 'success', 'score': 0.3622, 'previous_best': 0.3914, 'delta': -0.0292, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T20:48:23+02:00** submit `submission_fable_v5b.jsonl` — fable v5b: same blend at w(TCN)=0.7 (CV argmax 0.3419)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 237 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T20:52:31+02:00** submit `submission_fable_v5b.jsonl` — fable v5b: same blend at w(TCN)=0.7 (CV argmax 0.3419)
+  - HTTP 200 · response: `{'submission_id': 723, 'status': 'success', 'score': 0.3543, 'previous_best': 0.3914, 'delta': -0.037, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-02T20:58:25+02:00** submit `submission_fable_v6.jsonl` — fable v6: pure HMM forward-backward LOG-ODDS over calibrated LLR field (emp u|p + argmax-match + exact S_g/S_u), transitions fitted; grouped OOF 0.4292+-0.0014
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 265 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T21:03:02+02:00** submit `submission_fable_v6.jsonl` — fable v6: pure HMM forward-backward LOG-ODDS over calibrated LLR field (emp u|p + argmax-match + exact S_g/S_u), transitions fitted; grouped OOF 0.4292+-0.0014
+  - HTTP 200 · response: `{'submission_id': 745, 'status': 'success', 'score': 0.4069, 'previous_best': 0.3914, 'delta': 0.0155, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T21:07:37+02:00** submit `submission_fable_v7.jsonl` — fable v7: HMM log-odds, tuned transitions (p_enter x0.5); OOF 0.4366+-0.0012
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 24 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T21:08:11+02:00** submit `submission_fable_v7.jsonl` — fable v7: HMM log-odds, tuned transitions (p_enter x0.5); OOF 0.4366+-0.0012
+  - HTTP 200 · response: `{'submission_id': 755, 'status': 'success', 'score': 0.4083, 'previous_best': 0.4069, 'delta': 0.0014, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T21:35:17+02:00** submit `submission_fable_v8.jsonl` — fable v8: explicit-duration semi-Markov decode (quantized span-length prior) over calibrated LLR field; OOF 0.4946+-0.002
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 217 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-02T21:39:06+02:00** submit `submission_fable_v8.jsonl` — fable v8: explicit-duration semi-Markov decode (quantized span-length prior) over calibrated LLR field; OOF 0.4946+-0.002
+  - HTTP 200 · response: `{'submission_id': 813, 'status': 'success', 'score': 0.4688, 'previous_best': 0.4183, 'delta': 0.0504, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-02T23:33:00+02:00** submit `submission_fable_v9.jsonl` — fable v9: semi-Markov + joint 3-temp argmax table + top-64 S_g; OOF ~0.503
+  - HTTP 200 · response: `{'submission_id': 1075, 'status': 'success', 'score': 0.4711, 'previous_best': 0.4688, 'delta': 0.0023, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T03:17:21+02:00** submit `submission_fable_v10.jsonl` — fable v10: ensemble E(fine-u+G6)+D(dgap+fine-u) semi-Markov, OOF 0.509-0.513, fit-all 0.5147
+  - HTTP 200 · response: `{'submission_id': 1568, 'status': 'success', 'score': 0.4705, 'previous_best': 0.4798, 'delta': -0.0093, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T03:22:24+02:00** submit `submission_fable_v11_xblend.jsonl` — fable v11: cross-agent rank-mean 0.5*v9(semiMK,0.4711)+0.5*yolo blend8(0.4678); tail overlap only 41%
+  - HTTP 200 · response: `{'submission_id': 1581, 'status': 'success', 'score': 0.4856, 'previous_best': 0.4798, 'delta': 0.0058, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T03:23:56+02:00** submit `submission_fable_v12_x3.jsonl` — fable v12: 3-way rank-mean v9+v10+blend8 (v11 was 0.4856)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 207 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:27:45+02:00** submit `submission_fable_v12_x3.jsonl` — fable v12: 3-way rank-mean v9+v10+blend8 (v11 was 0.4856)
+  - HTTP 200 · response: `{'submission_id': 1597, 'status': 'success', 'score': 0.4858, 'previous_best': 0.4856, 'delta': 0.0002, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T03:28:47+02:00** submit `submission_fable_v13_w64.jsonl` — fable v13: 0.6*v9+0.4*blend8 weight probe
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 236 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:33:13+02:00** submit `submission_fable_v13_w64.jsonl` — fable v13: 0.6*v9+0.4*blend8 weight probe
+  - HTTP 200 · response: `{'submission_id': 1606, 'status': 'success', 'score': 0.487, 'previous_best': 0.4858, 'delta': 0.0013, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T03:33:46+02:00** submit `submission_fable_v14_w73.jsonl` — fable v14: 0.7*v9+0.3*blend8 weight bracket
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 266 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:38:31+02:00** submit `submission_fable_v14_w73.jsonl` — fable v14: 0.7*v9+0.3*blend8 weight bracket
+  - HTTP 200 · response: `{'submission_id': 1621, 'status': 'success', 'score': 0.4861, 'previous_best': 0.487, 'delta': -0.0009, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T04:09:52+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 294 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:15:10+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 279 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:20:09+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 284 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:25:31+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 266 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:30:23+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 278 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:35:32+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 272 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:40:23+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 284 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:45:23+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 288 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:51:18+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 237 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:55:26+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 295 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:00:31+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 292 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:05:36+02:00** submit `submission_fable_v15_Eblend.jsonl` — fable v15: 0.6*vE(fine-u+G6 stable)+0.4*blend8; member upgrade over v13
+  - HTTP 200 · response: `{'submission_id': 1812, 'status': 'success', 'score': 0.4879, 'previous_best': 0.4893, 'delta': -0.0013, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:07:22+02:00** submit `submission_fable_vE.jsonl` — fable vE standalone: fine-u+G6 stable semi-Markov member (for friends/ blending)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 193 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:10:53+02:00** submit `submission_fable_vE.jsonl` — fable vE standalone: fine-u+G6 stable semi-Markov member (for friends/ blending)
+  - HTTP 200 · response: `{'submission_id': 1823, 'status': 'success', 'score': 0.4763, 'previous_best': 0.4893, 'delta': -0.013, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:19:05+02:00** submit `submission_fable_v16_3way.jsonl` — fable v16: 0.5*vE+0.3*blend8+0.2*mega15 (3-member cross blend)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 136 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:21:26+02:00** submit `submission_fable_v16_3way.jsonl` — fable v16: 0.5*vE+0.3*blend8+0.2*mega15 (3-member cross blend)
+  - HTTP 200 · response: `{'submission_id': 1852, 'status': 'success', 'score': 0.4863, 'previous_best': 0.4893, 'delta': -0.0029, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:22:17+02:00** submit `submission_fable_v17_w65.jsonl` — fable v17: 0.65*vE+0.35*blend8 weight probe
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 248 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:27:29+02:00** submit `submission_fable_v17_w65.jsonl` — fable v17: 0.65*vE+0.35*blend8 weight probe
+  - HTTP 200 · response: `{'submission_id': 1864, 'status': 'success', 'score': 0.4858, 'previous_best': 0.4893, 'delta': -0.0035, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T08:05:57+02:00** submit `submission_fable_v18_b13.jsonl` — fable v18: 0.6*vE+0.4*blend13 (freshest b8-family member)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 175 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T08:08:58+02:00** submit `submission_fable_v18_b13.jsonl` — fable v18: 0.6*vE+0.4*blend13 (freshest b8-family member)
+  - HTTP 200 · response: `{'submission_id': 2192, 'status': 'success', 'score': 0.4876, 'previous_best': 0.4893, 'delta': -0.0016, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`

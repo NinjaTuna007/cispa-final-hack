@@ -41,8 +41,9 @@ hs.cp = cpx
 rb, hmm = jx.rb, jx.hmm
 
 NPB = 7
-MIN_CNT = 150      # min clean occurrences of a type to consider it
-SIG_MULT = 2.0     # clean hit-rate must exceed p-bin expectation by this factor
+MIN_CNT = 30       # min clean occurrences of a type to consider it
+SIG_Z = 3.0        # binomial z of (hits - expected) must exceed this
+SIG_MULT = 1.5     # and hit-rate >= this x expected rate
 SHRINK = 0.25      # multiply channel LLR bonus by this for signature types
 
 
@@ -113,14 +114,21 @@ def fit_rank_tables(split, rows, obs_list, P):
     for kn in ("g", "ta", "tb"):
         base = tables[f"{kn}_cl"]  # clean hit-rate per p-bin
         S = set()
+        n_cand = 0
         for t, (n_occ, n_hit, p_sum) in tc[kn].items():
             if n_occ < MIN_CNT:
                 continue
-            exp_rate = base[int(round(p_sum / n_occ))]
-            if n_hit / n_occ >= SIG_MULT * max(exp_rate, 1e-4):
+            n_cand += 1
+            exp_rate = float(np.clip(base[int(round(p_sum / n_occ))],
+                                     1e-4, 1 - 1e-4))
+            mu = n_occ * exp_rate
+            sd = max(np.sqrt(n_occ * exp_rate * (1 - exp_rate)), 1e-6)
+            if ((n_hit - mu) / sd >= SIG_Z
+                    and n_hit / n_occ >= SIG_MULT * exp_rate):
                 S.add(t)
         sigs[kn] = S
-        print(f"  signature[{kn}]: {len(S)} types", flush=True)
+        print(f"  signature[{kn}]: {len(S)} types "
+              f"(of {n_cand} candidates >= {MIN_CNT} occ)", flush=True)
     return tables, sigs
 
 

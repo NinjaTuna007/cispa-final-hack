@@ -31,7 +31,7 @@ from common import data  # noqa: E402
 from common.submit import submit  # noqa: E402
 
 BASE = HERE / "scores_test_hsmm_blend8.jsonl"   # best public base (0.4678)
-FABLE = FRIENDS / "submission_fable_v7.jsonl"
+FABLE = FRIENDS / "0_4083.jsonl"   # fable v7 (decorrelated older model)
 SEEN = Path("/tmp/friends_seen.txt")
 BASE_PUB = 0.4678
 

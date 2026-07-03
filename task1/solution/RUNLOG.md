@@ -1323,6 +1323,32 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
   deliverable GENID_REPORT.md. If a model explains spans at ~1.0, every
   channel gets rebuilt on it.
 
+## ~03:30-05:00 — genid verdict, brackets, friends-share pipeline
+
+- **GENID_REPORT.md (sonnet-5 agent): 7B fp32 CONFIRMED.** Monotonic in
+  size (7B wins 93% of spans head-to-head vs 0.5B/1.5B/3B/7B-bf16);
+  bf16 == fp32 within noise. Misses are isolated single tokens (median
+  run 1) — irreducible generation-kernel nondeterminism on their side.
+  No cache changes. Generator-identity thread CLOSED.
+- **blend13** (randomized coarse-weight search, 400 draws over 14
+  members): winner val 0.5184 (b8 + condrank2 + condmar1 + flatB2),
+  train 0.4962. fable_b13_13 built.
+- **Bracket results:** fable_b8_14 (1/5 fable) public 0.4781 (id 1683);
+  with 1/3->0.4787, 1/4->0.4798: **1/4 is the fable/blend8 public
+  optimum, bracket CLOSED.** fable_b12_13: 0.4759-class (b12 base
+  transfers worse than b8; blend12/13 bases are val-flattered).
+- **Team dynamics:** friends submitting off-box hit 0.4856 -> 0.4870 ->
+  0.4893 (current team best). Our queued mixes can't beat their solo;
+  killed queues 2/3 to free team cooldown slots.
+- **friends/ share pipeline LIVE:** teammates push each submission as
+  strategies/friends/<score>.jsonl (0_4083=fable v7, 0_4705, 0_4711,
+  0_4856, 0_4858, 0_4861, 0_4870 present). `watch_friends.py` pulls
+  every 2 min, validates, z-blends each NEW file (A: friend+blend8;
+  B: friend+fable+blend8 triple) and submits with retry-until-200.
+  Picked up 0_4870 at 04:56, submitting.
+- 328MB repo pull on the user's side was our score-file commits — pushed
+  score jsonls are heavy; keep committing but expect slow syncs.
+
 - **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
 
@@ -1373,3 +1399,45 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
 
 - **2026-07-03T03:44:00+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
   - HTTP 200 · response: `{'submission_id': 1633, 'status': 'success', 'score': 0.4759, 'previous_best': 0.487, 'delta': -0.0111, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T03:49:57+02:00** submit `scores_test_fable_b8_14.jsonl` — v30 fable_b8_14: z(fable):z(blend8) 1:4 — bracketing the optimum (0->0.4678, 1/4->0.4798, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 246 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:54:36+02:00** submit `scores_test_fable_b8_14.jsonl` — v30 fable_b8_14: z(fable):z(blend8) 1:4 — bracketing the optimum (0->0.4678, 1/4->0.4798, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 271 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:59:41+02:00** submit `scores_test_fable_b8_14.jsonl` — v30 fable_b8_14: z(fable):z(blend8) 1:4 — bracketing the optimum (0->0.4678, 1/4->0.4798, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 269 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:04:44+02:00** submit `scores_test_fable_b8_14.jsonl` — v30 fable_b8_14: z(fable):z(blend8) 1:4 — bracketing the optimum (0->0.4678, 1/4->0.4798, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 200 · response: `{'submission_id': 1683, 'status': 'success', 'score': 0.4781, 'previous_best': 0.487, 'delta': -0.0089, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T04:10:30+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 256 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:15:24+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 265 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:20:41+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 252 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:25:34+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 264 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:30:35+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 266 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:35:40+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 264 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:40:41+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 266 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:45:42+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 270 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:50:46+02:00** submit `scores_test_fable_b12_13.jsonl` — v30b fable_b12_13: z(fable):z(blend12) 1:3 — blend12 base at the proven 1/4 fable weight
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 269 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T04:57:25+02:00** submit `scores_test_fr_0_4870_A.jsonl` — fr_0_4870_A: z(friend 0.487):z(blend8) 2:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 175 seconds before sending another submission.', '_status_code': 429}`

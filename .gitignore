@@ -64,3 +64,4 @@ task1/solution/common/topk_cache/Qwen2.5-7B-Instruct/test.npz
 task1/solution/common/topk_cache_k100/test.npz
 task1/solution/strategies/friends/fable_v7_bundle.tar.gz
 task1/solution/strategies/friends/fable_v7/
+task1/solution/strategies/hmm_posterior/final_blends/

@@ -1710,3 +1710,73 @@ per team is what counts for the private-split final — keep feeding it.
 - **2026-07-03T08:14:42+02:00** submit `mega_penta.jsonl` — penta z(4879)+z(4763)+z(fable)+z(4858b)+z(b8) 1:1:1:1:2
   - HTTP 200 · response: `{'submission_id': 2202, 'status': 'success', 'score': 0.4841, 'previous_best': 0.4893, 'delta': -0.0052, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
   - (merged in from a stash-pop conflict during a parallel-agent rebase — union resolution)
+
+- **2026-07-03T08:29:56+02:00** submit `scores_test_fr_0_4876_tri.jsonl` — fr_0_4876_tri: z(friend 0.4876) + z(0.4763) + z(blend8) 2:1:1
+  - HTTP 200 · response: `{'submission_id': 2232, 'status': 'success', 'score': 0.4877, 'previous_best': 0.4893, 'delta': -0.0015, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T08:56:27+02:00** submit `final_nodecor_63f8.jsonl` — FINAL nodecor_63f8: re-run of the proven fr63+b8 2:2 shape as anchor
+  - HTTP 200 · response: `{'submission_id': 2286, 'status': 'success', 'score': 0.487, 'previous_best': 0.4893, 'delta': -0.0022, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:01:50+02:00** submit `final_tri_79_63_b8_412.jsonl` — FINAL tri_79_63_b8_412: steeper 79-corner of the winning trio simplex
+  - HTTP 200 · response: `{'submission_id': 2299, 'status': 'success', 'score': 0.4876, 'previous_best': 0.4893, 'delta': -0.0017, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:07:09+02:00** submit `final_quad_79_63_58b_b8.jsonl` — FINAL quad_79_63_58b_b8: top-3 friend lines + ours
+  - HTTP 200 · response: `{'submission_id': 2311, 'status': 'success', 'score': 0.4879, 'previous_best': 0.4893, 'delta': -0.0014, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:14:24+02:00** submit `final_nodecor_63f8.jsonl` — FINAL nodecor_63f8: re-run of the proven fr63+b8 2:2 shape as anchor
+  - HTTP 200 · response: `{'submission_id': 2335, 'status': 'success', 'score': 0.487, 'previous_best': 0.4893, 'delta': -0.0022, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:19:02+02:00** submit `final_vE_b8_w55.jsonl` — FINAL vE_b8_w55: untested 0.55/0.45 side of Michael's v15 bracket (0.6->0.4879, 0.65->0.4858)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 21 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T09:21:05+02:00** submit `final_vE_b8_w55.jsonl` — FINAL vE_b8_w55: untested 0.55/0.45 side of Michael's v15 bracket (0.6->0.4879, 0.65->0.4858)
+  - HTTP 200 · response: `{'submission_id': 2358, 'status': 'success', 'score': 0.4875, 'previous_best': 0.4893, 'delta': -0.0017, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:29:21+02:00** submit `final_vE_b12_w60.jsonl` — FINAL vE_b12_w60: Michael's v15 shape with our condrank-upgraded blend12 base
+  - HTTP 200 · response: `{'submission_id': 2378, 'status': 'success', 'score': 0.488, 'previous_best': 0.4893, 'delta': -0.0013, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:35:09+02:00** submit `final_vE_b8_79_631.jsonl` — FINAL vE_b8_79_631: v15 + light 4879 stabilizer
+  - HTTP 200 · response: `{'submission_id': 2400, 'status': 'success', 'score': 0.4891, 'previous_best': 0.4893, 'delta': -0.0001, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:41:55+02:00** submit `final_peaks_11.jsonl` — FINAL peaks 1:1 — z(ankit union 0.4893) + z(our 631-trio 0.4891): two decorrelated peaks
+  - HTTP 200 · response: `{'submission_id': 2430, 'status': 'success', 'score': 0.4899, 'previous_best': 0.4893, 'delta': 0.0007, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T09:47:52+02:00** submit `final_remix_v9_vE_b8_79.jsonl` — FINAL remix z(v9)3+z(vE)3+z(b8)2+z(79)1 — full member-level re-mix
+  - HTTP 200 · response: `{'submission_id': 2458, 'status': 'success', 'score': 0.4883, 'previous_best': 0.4899, 'delta': -0.0016, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T09:52:13+02:00** submit `final_peaks_21.jsonl` — FINAL peaks 2:1 ankit-heavy — last slot
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 38 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T09:53:20+02:00** submit `final_peaks_21.jsonl` — FINAL peaks 2:1 ankit-heavy — last slot
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 275 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T09:54:26+02:00** submit `final_peaks_21.jsonl` — FINAL peaks 2:1 ankit-heavy — last slot
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 209 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T09:57:13+02:00** submit `final_peaks_21.jsonl` — FINAL peaks 2:1 ankit-heavy — last slot before close
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 42 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T09:58:48+02:00** submit `final_peaks_21.jsonl` — FINAL peaks 2:1 ankit-heavy — last slot before close
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 252 seconds before sending another submission.', '_status_code': 429}`
+
+---
+
+# ═══ COMPETITION CLOSED — 2026-07-03 10:00 CEST ═══
+
+**Final task-1 public: 0.4899 (submission id 2430, "peaks" blend) — rank 1,
+the last improvement of the competition (landed 09:41:55).** Final ranking
+is decided on the private 70%, revealed by the organizers.
+
+The winning file: `strategies/hmm_posterior/final_peaks_11.jsonl` =
+equal z-blend of (a) Ankit's union-B (rank-mean 0.54·v9 + 0.36·blend8 +
+0.10·fable, public 0.4893, kit archived in `strategies/friends/ankit/`) and
+(b) our vE-heavy trio `final_vE_b8_79_631.jsonl` (6·z(vE) + 3·z(blend8) +
+1·z(0_4879), public 0.4891). Endgame ladder submissions (09:00-09:56):
+0.4870 / 0.4876 / 0.4879 / 0.4875 (w55 bracket probe) / 0.4880 (blend12
+base) / **0.4891 (631 trio)** / **0.4899 (peaks)** / 0.4883 (remix) —
+the final peaks-2:1 shot never got a window (teammate took the last slot).
+
+Deliverables: `task1/REPORT.md` (full technical report incl. HMM/HSMM/blend
+exposition + Ankit's theory synthesis), `task1/slides/SPEAKING_POINTS.md`,
+`task1/slides/png/` (6 presentation visuals). Day-1 baseline 0.1474 →
+close 0.4899.

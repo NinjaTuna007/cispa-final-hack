@@ -58,10 +58,23 @@
     member-high (G starts Δ≈100 → keep >threshold). q≈0.998–0.999.
 - Public split 30% / private 70% (70% held-out subset sets final ranking).
   No submission cooldown/cap documented for task2.
-- Open levers (remaining gap ≈0.085):
-  1. **G→M / G→N (~82% → 95%).** Retune with classifier class + stronger Stage-1
-     margin (in flight as v5).
-  2. **Residual N→M (~85%) / M→N** — diminishing returns.
+- **All levers exhausted — 0.9194 is the confirmed ceiling of this approach.**
+  Every block is empirically at its limit (each isolated by splicing into the
+  prior best and submitting):
+  - M→N ~100% (re-run under an accurate ensemble class = 0.9193, noise-level).
+  - M→G / N→G ~100% (proven since sub 1); higher-quality `->G` attack only
+    +0.004 q at flip risk — not worth it.
+  - N→M ~93% — **EVA-02 single model is optimal** (0.9194); a 3-model ensemble
+    was *worse* (0.912 — averaging in weaker models mis-classes hard non-members).
+  - G→M ~80% — confirmed 2D optimum (sweep of ~13 configs + spliced submissions;
+    all off-optimum lower).
+  - G→N ~85% — needs high `L_A` (higher-quality/lower-`L_A` variant lost, 0.9109);
+    v8's aggressive G→N is optimal.
+  - The `G→` residual (~0.06 gap to ceiling) is the detector's autoencoder
+    Stage-1 doing its job — the MGI paper's thesis. Not reachable by transfer.
+  - NOTE: the leaderboard is shared with a sibling worktree/agent and has a
+    120–280 s cooldown; the team best-per-task is kept server-side, so 0.9194
+    stands regardless of who submits.
 
 ## Submission history
 

@@ -345,6 +345,44 @@ def predict_classes_clf(idx_lo: int = 0, idx_hi: int = 900,
     return top1.tolist()
 
 
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
+def predict_classes_ensemble(idx_lo: int = 0, idx_hi: int = 900):
+    """Ensemble of strong ImageNet classifiers (avg softmax) for the most accurate
+    true class -> best N->M conditioning. Overwrites clfc_/clft_."""
+    import torch, numpy as np, timm
+    import torch.nn.functional as F
+    dev = "cuda"
+    names = ["eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",
+             "eva_giant_patch14_336.clip_ft_in1k",
+             "convnextv2_huge.fcmae_ft_in22k_in1k_384"]
+    refs = _load_refs()
+    probs_sum = torch.zeros(idx_hi-idx_lo, NCLASS, device=dev)
+    for nm in names:
+        try:
+            model = timm.create_model(nm, pretrained=True).to(dev).eval()
+        except Exception as e:
+            print(f"skip {nm}: {e}"); continue
+        cfg = timm.data.resolve_data_config({}, model=model)
+        sz = cfg["input_size"][-1]
+        mean = torch.tensor(cfg["mean"], device=dev).view(1,3,1,1)
+        std = torch.tensor(cfg["std"], device=dev).view(1,3,1,1)
+        with torch.no_grad():
+            for i in range(idx_lo, idx_hi, 25):
+                j = min(i+25, idx_hi)
+                x = torch.from_numpy(refs[i:j]).float().div(255).permute(0,3,1,2).to(dev)
+                x = F.interpolate(x, size=(sz,sz), mode="bicubic", align_corners=False)
+                x = (x - mean) / std
+                probs_sum[i-idx_lo:j-idx_lo] += F.softmax(model(x).float(), dim=1)
+        del model; torch.cuda.empty_cache()
+        print(f"  added {nm} (in{sz})")
+    tk = probs_sum.topk(5, dim=1).indices.cpu().numpy()
+    np.save(f"/out/clfc_{idx_lo}_{idx_hi}.npy", tk[:,0].astype(np.int64))
+    np.save(f"/out/clft_{idx_lo}_{idx_hi}.npy", tk.astype(np.int64))
+    out_vol.commit()
+    print(f"ensemble classes saved; sample top1 {tk[:8,0].tolist()}")
+    return tk[:,0].tolist()
+
+
 def _read_clf(topk=False):
     import numpy as np, glob, os
     pref = "clft" if topk else "clfc"

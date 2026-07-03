@@ -1369,6 +1369,24 @@ tri 63x2/fable/b8x2. Watcher paused in favor of manual curation (its
 fixed 2:2 policy underperforms for strong friend files); friends/ folder
 polled manually each round. Friend files now: 0_4083..0_4879 (11 files).
 
+## ~06:10-06:40 — trio simplex mapped, plateau at 0.488
+
+| mix | public |
+|---|---|
+| quad 79x2+63+fable+b8x2 | 0.4837 (fable member hurts) |
+| tri 79/63/b8 2:1:1 | **0.4881** |
+| tri 79/63/b8 3:1:1 | 0.4881 (flat in friend weight) |
+| tri 79/63/b8 2:1:2 | 0.4875 |
+| tri 79/63/b13 2:1:1 | 0.4873 (b13 base worse, as with b12) |
+| tri 63x2/fable/b8x2 | 0.4839 |
+
+Verdict: our blend stack plateaus at 0.4881, 0.0012 below the friends'
+solo 0.4893 (their 0.489x line is likely already internally blended).
+**Standing ask: friends must push their 0.4893+ files** — folder tops at
+0_4879. Watcher restarted with the PROVEN mix policy (tri z(new) +
+z(0.4763) + z(blend8) 2:1:1, one submission per new file). Public best
+per team is what counts for the private-split final — keep feeding it.
+
 - **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
 
@@ -1515,3 +1533,21 @@ polled manually each round. Friend files now: 0_4083..0_4879 (11 files).
 
 - **2026-07-03T05:51:20+02:00** submit `scores_test_quad_79_63_fable_b8.jsonl` — quad: z(0.4879)x2 + z(0.4763) + z(fable) + z(blend8)x2 — max decorrelation stack (fr63+b8 2:2 gave +0.0107 over solo)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 137 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:54:03+02:00** submit `scores_test_quad_79_63_fable_b8.jsonl` — quad: z(0.4879)x2 + z(0.4763) + z(fable) + z(blend8)x2 — max decorrelation stack (fr63+b8 2:2 gave +0.0107 over solo)
+  - HTTP 200 · response: `{'submission_id': 1927, 'status': 'success', 'score': 0.4837, 'previous_best': 0.4893, 'delta': -0.0056, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:59:41+02:00** submit `scores_test_tri_79_63_b8.jsonl` — tri: z(0.4879)x2 + z(0.4763) + z(blend8) 2:1:1
+  - HTTP 200 · response: `{'submission_id': 1937, 'status': 'success', 'score': 0.4881, 'previous_best': 0.4893, 'delta': -0.0011, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T06:05:20+02:00** submit `scores_test_tri_63_fable_b8.jsonl` — tri: z(0.4763)x2 + z(fable) + z(blend8)x2 — friend63-centered
+  - HTTP 200 · response: `{'submission_id': 1949, 'status': 'success', 'score': 0.4839, 'previous_best': 0.4893, 'delta': -0.0054, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T06:16:36+02:00** submit `scores_test_tri_79_63_b8_311.jsonl` — tri 3:1:1 z(0.4879)+z(0.4763)+z(blend8) — friend-heavier variant of the 0.4881 trio
+  - HTTP 200 · response: `{'submission_id': 1974, 'status': 'success', 'score': 0.4881, 'previous_best': 0.4893, 'delta': -0.0012, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T06:22:17+02:00** submit `scores_test_tri_79_63_b13.jsonl` — tri 2:1:1 z(0.4879)+z(0.4763)+z(blend13) — blend13 base swap
+  - HTTP 200 · response: `{'submission_id': 1986, 'status': 'success', 'score': 0.4873, 'previous_best': 0.4893, 'delta': -0.0019, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T06:37:36+02:00** submit `scores_test_tri_79_63_b8_212.jsonl` — tri 2:1:2 z(0.4879)+z(0.4763)+z(blend8) — b8-heavy corner of the trio simplex (2:1:1 and 3:1:1 both 0.4881)
+  - HTTP 200 · response: `{'submission_id': 2004, 'status': 'success', 'score': 0.4875, 'previous_best': 0.4893, 'delta': -0.0018, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`

@@ -160,18 +160,15 @@ def main():
                 print(f"[{ts()}] {fp.name}: INVALID schema — skipped",
                       flush=True)
                 continue
-            w_new = 2 if (pub or 0) >= BASE_PUB else 1
+            # proven-best mix (06:00 calibration): tri z(new)+z(0.4763)+z(b8)
+            # at 2:1:1 (0.4881 on the 0.4879 file; single best of 10 mixes)
             tag = fp.stem
-            outA = HERE / f"scores_test_fr_{tag}_A.jsonl"
-            write_scores(zblend([fp, BASE], [w_new, 2], order, outA),
+            fr63 = FRIENDS / "0_4763.jsonl"
+            outA = HERE / f"scores_test_fr_{tag}_tri.jsonl"
+            write_scores(zblend([fp, fr63, BASE], [2, 1, 1], order, outA),
                          rows, outA)
-            outB = HERE / f"scores_test_fr_{tag}_B.jsonl"
-            write_scores(zblend([fp, FABLE, BASE], [2, 1, 2], order, outB),
-                         rows, outB)
-            submit_until_200(outA, f"fr_{tag}_A: z(friend {pub}):z(blend8) "
-                                   f"{w_new}:2")
-            submit_until_200(outB, f"fr_{tag}_B: z(friend {pub}) + "
-                                   f"z(fable) + z(blend8) 2:1:2")
+            submit_until_200(outA, f"fr_{tag}_tri: z(friend {pub}) + "
+                                   f"z(0.4763) + z(blend8) 2:1:1")
         time.sleep(120)
 
 

@@ -1213,6 +1213,42 @@ not reachable with measured signal; say so if asked, then push anyway.
 - **Off-box search sub-agent running** (agenda #0) — filesystem +
   transcripts + cluster + shell histories.
 
+## ~02:15 — Off-box 0.4711 hunt: RESOLVED (agenda #0 closed)
+
+Sub-agent verdict (full-disk content scan + all transcripts + cluster +
+sacct): **the score file is unrecoverable** (built in /tmp by a
+non-persisted session; reboot wiped it), but the recipe is certain, by
+elimination + transfer arithmetic (commit 742a48a forensics):
+- 0.216 = our own window-family detector (wm_sweep, job 15400263). Closed.
+- **0.4083 (~21:02) = TEAMMATE's independent model — the real unknown.**
+- **0.4688/0.4711 = z(teammate 0.4083) + z(blendW 0.4183)**, executed
+  off-box. No repo file fingerprints to it; transfer ceiling proves
+  0.4688 needs val >= 0.504 which nothing local reached at that time.
+ACTION (human): get the teammate's 0.4083 scores_test.jsonl → then
+`blend_external.py` z-blend vs the FULL HSMM family (blend8 0.4678 alone)
+should decisively beat 0.4711. Human asked; also checking their other
+chat window.
+
+## ~02:05-02:15 — cluster offload + new members
+
+- **Cluster jobs queued:** samplingid2 (15402522; tau grid extended to
+  1.0-3.0 — the first grid's sep was still rising at its tau=1.3 edge) +
+  fullargmax2 fp64 x6 (15402523-28): fp32 weights (checkpoint is bf16 —
+  fp64 weights would add nothing and not fit an A100-40GB) + fp64
+  softmax/log/score arithmetic + fp32 margin storage (old cache was fp16,
+  saturated/quantized). Script `cluster/fullargmax2_cluster.py`; supports
+  `--tau` for re-extraction if samplingid2 finds a real peak.
+- **condrank** (exact-rank bins {0},{1-3},{4-20},{21+}, agenda #2):
+  train 0.4274 / val 0.4930 — below condfam both splits; diversity
+  candidate only, blend12 arbitrates.
+- **condsig v1** (signature filtering, arXiv 2606.18430 adaptation):
+  selected 0 token types (MIN_CNT=150 + 2.0x rate too strict) — output
+  identical to condfam. Rewritten as binomial z-test (MIN_CNT=30, z>=3,
+  1.5x effect); rerun pending after the regen wave frees cores.
+- **blend12.py** armed: b8_ref + one-new-member candidates
+  {condrank, condsig, m3} x w{1,2} + pairs; gate train>=max-0.015 then
+  max val; writes only if it beats b8_ref val.
+
 - **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
 

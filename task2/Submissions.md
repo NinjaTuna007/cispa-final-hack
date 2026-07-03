@@ -12,8 +12,11 @@
 
 ## Current status
 
-- **Best public score: 0.9194** (submission id 1353, file `submission_v9.npz`).
-  Trajectory 0.3277 → 0.564 → 0.8357 → 0.9076 → 0.9093 → 0.9127 → 0.9139 → 0.9194.
+- **Best public score: 0.9199** (submission id ~1544, file `submission_v10.npz` =
+  `submission_best.npz`). v10 = v9 (EVA-02 N→M) with a **higher-quality G→N**
+  block (variant "A": moderate L_A 6.81, q 0.9967 vs v9's aggressive L_A 10 /
+  q 0.993 — the higher quality won at sufficient flip). Found via the blind
+  lottery. Trajectory 0.3277 → … → 0.9194 → 0.9199.
   Ceiling (all 6 blocks 100% flip) ≈ 0.993. v9 = v8 with N→M re-run under an
   **EVA-02** true-class classifier (`eva02_large_patch14_448`, ~90% top-1) instead
   of ConvNeXt-L (~87.5%) — a better true class = more N→M flips (+0.0055). v8 was

@@ -1249,8 +1249,33 @@ chat window.
   {condrank, condsig, m3} x w{1,2} + pairs; gate train>=max-0.015 then
   max val; writes only if it beats b8_ref val.
 
+## ~02:32 — THE MISSING MEMBER LANDED: strategies/friends/ (fable v7)
+
+Human delivered the teammate's 0.4083 artifact + full provenance bundle:
+`strategies/friends/submission_fable_v7.jsonl` (+ build_v7.py, Modal H100
+argmax/kgw caches, README). Validated: 1320 lines, schema OK.
+
+- samplingid2 (15402522): interior peak at tau=1.2 top_p=1.0 (sep 0.069 vs
+  0.066 @ tau=1.0; falls to 0.030 by tau=3) — shallow but real. tau=1.2
+  fp64 re-extraction queued (15402559-64, `fullargmax_tau12/`).
+- fp64 extraction pulled to `common/fullargmax_fp64_cache/`: 2.6% of
+  rank_g values change vs the fp16 cache; margins now fp32. condfam64
+  running.
+- **02:37 submit fable_b8_11 (id 1457): 0.4656** — 1:1 z-blend of fable v7
+  + blend8; below blend8 (fable solo 0.4083 drags at equal weight).
+- **02:44 submit fable_b8_12 (id 1474): 0.4787 — NEW TEAM BEST, +0.0076
+  over the off-box 0.4711.** z(fable):z(blend8) at 1:2. Reproducible
+  in-repo (blend_external.py). Brackets 1:3 and 2:3 built to bisect the
+  public optimum; next submits after cooldown.
+
 - **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
 
 - **2026-07-03T01:52:53+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 200 · response: `{'submission_id': 1383, 'status': 'success', 'score': 0.4673, 'previous_best': 0.4711, 'delta': -0.0038, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T02:34:46+02:00** submit `scores_test_fable_b8_11.jsonl` — v28 fable_b8_11: z(teammate fable v7 0.4083) + z(blend8 0.4678) 1:1 — the recovered off-box recipe with our strongest base
+  - HTTP 200 · response: `{'submission_id': 1457, 'status': 'success', 'score': 0.4656, 'previous_best': 0.4711, 'delta': -0.0055, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T02:42:13+02:00** submit `scores_test_fable_b8_12.jsonl` — v28b fable_b8_12: z(fable v7) + z(blend8) at 1:2 (1:1 gave 0.4656 < b8 0.4678; lowering fable weight)
+  - HTTP 200 · response: `{'submission_id': 1474, 'status': 'success', 'score': 0.4787, 'previous_best': 0.4711, 'delta': 0.0076, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`

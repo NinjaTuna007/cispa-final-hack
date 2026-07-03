@@ -82,10 +82,13 @@ def our_member(name, order):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv = list(sys.argv[1:])
     ours = "mega15"
-    if "--ours" in sys.argv:
-        ours = sys.argv[sys.argv.index("--ours") + 1]
+    if "--ours" in argv:
+        i = argv.index("--ours")
+        ours = argv[i + 1]
+        del argv[i:i + 2]
+    args = [a for a in argv if not a.startswith("--")]
     files = [a for a in args if a.endswith(".jsonl")]
     weights = [float(a) for a in args if not a.endswith(".jsonl")]
 

@@ -152,25 +152,6 @@ specified** by the organizers).
 > matters, **probe the leaderboard** or optimize for properties robust across
 > variants (below), rather than overfitting one library's defaults.
 
-### What this means for our attack (how to actually score high)
-
-- **Structure > exact pixels.** Because each term is locally normalized, a
-  reconstruction with the **right edges/textures but a global brightness or
-  contrast shift still scores high**; conversely, pixel-perfect-but-noisy is
-  punished. Recovering *coarse structure* on many images beats nailing a few.
-- **Denoise/smooth noisy reconstructions.** Optimization-based outputs (defended
-  models) and analytic overlays are often high-frequency-noisy; light denoising
-  or TV-smoothing can *raise* SSIM even if it slightly changes pixels.
-- **Distinct-and-approximate beats exact-duplicate.** Bipartite matching means
-  128 different so-so images per model outscore one great image repeated. **Fill
-  every one of the 1536 slots with your best *distinct* guess** — blank/duplicate
-  slots forfeit matchable SSIM mass.
-- **Partial reconstructions still earn credit.** Unlike the paper's all-or-nothing
-  ℓ₂=0 "recall," SSIM gives partial score, so submit salvaged overlays and
-  compressed CNN extractions too — they score `> 0`.
-- **Validate locally with `data_range=1.0`** and a Gaussian window before
-  spending a submission (rate limit: 1 / 5 min).
-
 ## Leaderboard
 
 - URL: `http://35.192.205.84/leaderboard_page`

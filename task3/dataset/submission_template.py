@@ -16,12 +16,17 @@ from pathlib import Path
 
 import torch
 
-BASE_URL  = "http://35.192.205.84:80"
-API_KEY   = "YOUR_API_KEY_HERE"
-
+# Key + host come from the environment — `source cluster/team_config.sh` first
+# (CLUSTER.md convention; don't hardcode the key a second time).
+BASE_URL  = os.environ.get("CISPA_LEADERBOARD_URL", "http://35.192.205.84")
+API_KEY   = os.environ.get("CISPA_API_KEY", "YOUR_API_KEY_HERE")
 TASK_ID   = "21-fl-audit"
-FILE_PATH = Path("/PATH/submission.pt")
-SUBMIT    = False                       # set True to actually upload FILE_PATH
+
+# File to submit: first non-flag CLI arg, else $SUBMISSION_FILE, else the built one.
+# Validate-only by default; pass --submit to actually upload.
+_args     = [a for a in sys.argv[1:] if not a.startswith("-")]
+FILE_PATH = Path(_args[0] if _args else os.environ.get("SUBMISSION_FILE", "recon/submission.pt"))
+SUBMIT    = "--submit" in sys.argv
 
 
 def die(msg):
@@ -59,8 +64,13 @@ def main():
     validate(FILE_PATH)
 
     if not SUBMIT:
-        print("SUBMIT is False -- set SUBMIT = True (and API_KEY/FILE_PATH) to upload.")
+        print(f"Validate-only. To upload: source cluster/team_config.sh && "
+              f"python {os.path.basename(__file__)} {FILE_PATH} --submit")
         return
+
+    if API_KEY == "YOUR_API_KEY_HERE":
+        die("No API key. Run: source cluster/team_config.sh  (sets CISPA_API_KEY)")
+    print(f"Submitting {FILE_PATH} to {BASE_URL}/submit/{TASK_ID} ...")
 
     try:
         with open(FILE_PATH, "rb") as f:

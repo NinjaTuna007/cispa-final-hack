@@ -1,0 +1,841 @@
+✓ Initialized. View run at 
+https://modal.com/apps/michaelyu2004/main/ap-9JmPYsc0s0wODvfA5FyuAF
+✓ Created objects.
+├── 🔨 Created mount 
+│   /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/modal_
+│   floor.py
+├── 🔨 Created mount 
+│   /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/learne
+│   d_floor.py
+├── 🔨 Created mount 
+│   /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/faceba
+│   nk/train.pt
+├── 🔨 Created mount 
+│   /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/faceba
+│   nk/test.pt
+└── 🔨 Created function train_cfg.
+  init=centroids test E[HSSIM]=0.3950
+  init=centroids test E[HSSIM]=0.3950  step     1: train_loss=0.6035 test E[HSSIM]=0.3981 (best 0.3981)
+
+  step     1: train_loss=0.6058 test E[HSSIM]=0.3963 (best 0.3963)  init=centroids test E[HSSIM]=0.3950
+  init=centroids test E[HSSIM]=0.3950
+  step     1: train_loss=0.6057 test E[HSSIM]=0.3972 (best 0.3972)
+
+  step     1: train_loss=0.6057 test E[HSSIM]=0.3963 (best 0.3963)
+  init=centroids test E[HSSIM]=0.3950
+  init=centroids test E[HSSIM]=0.3950
+  step     1: train_loss=0.6035 test E[HSSIM]=0.3947 (best 0.3947)
+  step     1: train_loss=0.6057 test E[HSSIM]=0.3873 (best 0.3873)
+  init=centroids test E[HSSIM]=0.3962
+  init=centroids test E[HSSIM]=0.3918
+  step     1: train_loss=0.6150 test E[HSSIM]=0.3931 (best 0.3931)
+  step     1: train_loss=0.6029 test E[HSSIM]=0.3975 (best 0.3975)
+  init=centroids test E[HSSIM]=0.3950
+  step     1: train_loss=0.6061 test E[HSSIM]=0.3963 (best 0.3963)
+  step   250: train_loss=0.5610 test E[HSSIM]=0.4432 (best 0.4432)
+  step   250: train_loss=0.5596 test E[HSSIM]=0.4441 (best 0.4441)
+  step   250: train_loss=0.5618 test E[HSSIM]=0.4431 (best 0.4431)
+  step   250: train_loss=0.5666 test E[HSSIM]=0.4368 (best 0.4368)
+  step   250: train_loss=0.5579 test E[HSSIM]=0.4432 (best 0.4432)
+  step   250: train_loss=0.5542 test E[HSSIM]=0.4417 (best 0.4417)
+  step   250: train_loss=0.5610 test E[HSSIM]=0.4429 (best 0.4429)
+  step   250: train_loss=0.5511 test E[HSSIM]=0.4472 (best 0.4472)
+  init=centroids test E[HSSIM]=0.3962
+  step   500: train_loss=0.5501 test E[HSSIM]=0.4464 (best 0.4464)
+  step     1: train_loss=0.6038 test E[HSSIM]=0.3992 (best 0.3992)
+  step   500: train_loss=0.5476 test E[HSSIM]=0.4483 (best 0.4483)
+  step   250: train_loss=0.5534 test E[HSSIM]=0.4452 (best 0.4452)
+  step   500: train_loss=0.5486 test E[HSSIM]=0.4459 (best 0.4459)
+  step   500: train_loss=0.5549 test E[HSSIM]=0.4385 (best 0.4385)
+  step   500: train_loss=0.5528 test E[HSSIM]=0.4460 (best 0.4460)
+  step   500: train_loss=0.5559 test E[HSSIM]=0.4449 (best 0.4449)
+  step   500: train_loss=0.5499 test E[HSSIM]=0.4465 (best 0.4465)
+  step   750: train_loss=0.5565 test E[HSSIM]=0.4467 (best 0.4467)
+  step   750: train_loss=0.5530 test E[HSSIM]=0.4493 (best 0.4493)
+  step   750: train_loss=0.5564 test E[HSSIM]=0.4469 (best 0.4469)
+  step   750: train_loss=0.5639 test E[HSSIM]=0.4385 (best 0.4385)
+  step   750: train_loss=0.5452 test E[HSSIM]=0.4467 (best 0.4467)
+  step   750: train_loss=0.5513 test E[HSSIM]=0.4462 (best 0.4462)
+  step   750: train_loss=0.5561 test E[HSSIM]=0.4473 (best 0.4473)
+  step   500: train_loss=0.5512 test E[HSSIM]=0.4488 (best 0.4488)
+  step  1000: train_loss=0.5529 test E[HSSIM]=0.4472 (best 0.4472)
+  step   250: train_loss=0.5523 test E[HSSIM]=0.4473 (best 0.4473)
+  step   500: train_loss=0.5538 test E[HSSIM]=0.4460 (best 0.4460)
+  step  1000: train_loss=0.5500 test E[HSSIM]=0.4498 (best 0.4498)
+  step  1000: train_loss=0.5525 test E[HSSIM]=0.4469 (best 0.4469)
+  step  1000: train_loss=0.5590 test E[HSSIM]=0.4387 (best 0.4387)
+  step  1000: train_loss=0.5583 test E[HSSIM]=0.4468 (best 0.4468)
+  step  1000: train_loss=0.5544 test E[HSSIM]=0.4468 (best 0.4468)
+  step  1000: train_loss=0.5521 test E[HSSIM]=0.4478 (best 0.4478)
+  step  1250: train_loss=0.5588 test E[HSSIM]=0.4475 (best 0.4475)
+  step  1250: train_loss=0.5559 test E[HSSIM]=0.4502 (best 0.4502)
+  step  1250: train_loss=0.5605 test E[HSSIM]=0.4467 (best 0.4469)
+  step  1250: train_loss=0.5661 test E[HSSIM]=0.4389 (best 0.4389)
+  step  1250: train_loss=0.5535 test E[HSSIM]=0.4470 (best 0.4470)
+  step  1250: train_loss=0.5515 test E[HSSIM]=0.4470 (best 0.4470)
+  step  1250: train_loss=0.5591 test E[HSSIM]=0.4480 (best 0.4480)
+  step   750: train_loss=0.5547 test E[HSSIM]=0.4495 (best 0.4495)
+  step  1500: train_loss=0.5559 test E[HSSIM]=0.4472 (best 0.4475)
+  step   500: train_loss=0.5561 test E[HSSIM]=0.4488 (best 0.4488)
+  step   750: train_loss=0.5575 test E[HSSIM]=0.4457 (best 0.4460)
+  step  1500: train_loss=0.5524 test E[HSSIM]=0.4507 (best 0.4507)
+  step  1500: train_loss=0.5563 test E[HSSIM]=0.4475 (best 0.4475)
+  step  1500: train_loss=0.5630 test E[HSSIM]=0.4390 (best 0.4390)
+  step  1500: train_loss=0.5439 test E[HSSIM]=0.4464 (best 0.4470)
+  step  1500: train_loss=0.5481 test E[HSSIM]=0.4469 (best 0.4470)
+  step  1500: train_loss=0.5562 test E[HSSIM]=0.4477 (best 0.4480)
+  step  1750: train_loss=0.5492 test E[HSSIM]=0.4478 (best 0.4478)
+  step  1750: train_loss=0.5459 test E[HSSIM]=0.4509 (best 0.4509)
+  step  1750: train_loss=0.5509 test E[HSSIM]=0.4469 (best 0.4475)
+  step  1750: train_loss=0.5586 test E[HSSIM]=0.4389 (best 0.4390)
+  step  1750: train_loss=0.5562 test E[HSSIM]=0.4465 (best 0.4470)
+  step  1750: train_loss=0.5562 test E[HSSIM]=0.4467 (best 0.4470)
+  step  1750: train_loss=0.5500 test E[HSSIM]=0.4480 (best 0.4480)
+  step  1000: train_loss=0.5515 test E[HSSIM]=0.4492 (best 0.4495)
+  step  2000: train_loss=0.5491 test E[HSSIM]=0.4474 (best 0.4478)
+  step  1000: train_loss=0.5548 test E[HSSIM]=0.4461 (best 0.4461)
+  step   750: train_loss=0.5465 test E[HSSIM]=0.4495 (best 0.4495)
+  step  2000: train_loss=0.5466 test E[HSSIM]=0.4506 (best 0.4509)
+  step  2000: train_loss=0.5491 test E[HSSIM]=0.4473 (best 0.4475)
+  step  2000: train_loss=0.5560 test E[HSSIM]=0.4387 (best 0.4390)
+  step  2000: train_loss=0.5565 test E[HSSIM]=0.4463 (best 0.4470)
+  step  2000: train_loss=0.5508 test E[HSSIM]=0.4465 (best 0.4470)
+  step  2000: train_loss=0.5493 test E[HSSIM]=0.4472 (best 0.4480)
+  step  2250: train_loss=0.5507 test E[HSSIM]=0.4478 (best 0.4478)
+  step  2250: train_loss=0.5465 test E[HSSIM]=0.4507 (best 0.4509)
+  step  2250: train_loss=0.5500 test E[HSSIM]=0.4478 (best 0.4478)
+  step  2250: train_loss=0.5582 test E[HSSIM]=0.4392 (best 0.4392)
+  step  2250: train_loss=0.5536 test E[HSSIM]=0.4462 (best 0.4470)
+  step  2250: train_loss=0.5576 test E[HSSIM]=0.4467 (best 0.4470)
+  step  2250: train_loss=0.5514 test E[HSSIM]=0.4475 (best 0.4480)
+  step  1250: train_loss=0.5506 test E[HSSIM]=0.4494 (best 0.4495)
+  step  2500: train_loss=0.5521 test E[HSSIM]=0.4473 (best 0.4478)
+  step  1250: train_loss=0.5531 test E[HSSIM]=0.4464 (best 0.4464)
+  step  1000: train_loss=0.5530 test E[HSSIM]=0.4491 (best 0.4495)
+  step  2500: train_loss=0.5484 test E[HSSIM]=0.4508 (best 0.4509)
+  step  2500: train_loss=0.5513 test E[HSSIM]=0.4472 (best 0.4478)
+  step  2500: train_loss=0.5595 test E[HSSIM]=0.4383 (best 0.4392)
+  step  2500: train_loss=0.5493 test E[HSSIM]=0.4470 (best 0.4470)
+  step  2500: train_loss=0.5513 test E[HSSIM]=0.4466 (best 0.4470)
+  step  2500: train_loss=0.5517 test E[HSSIM]=0.4472 (best 0.4480)
+  step  2750: train_loss=0.5511 test E[HSSIM]=0.4471 (best 0.4478)
+  step  2750: train_loss=0.5489 test E[HSSIM]=0.4509 (best 0.4509)
+  step  2750: train_loss=0.5606 test E[HSSIM]=0.4386 (best 0.4392)
+  step  2750: train_loss=0.5515 test E[HSSIM]=0.4470 (best 0.4478)
+  step  2750: train_loss=0.5526 test E[HSSIM]=0.4468 (best 0.4470)
+  step  2750: train_loss=0.5435 test E[HSSIM]=0.4467 (best 0.4470)
+  step  1500: train_loss=0.5472 test E[HSSIM]=0.4495 (best 0.4495)
+  step  2750: train_loss=0.5525 test E[HSSIM]=0.4476 (best 0.4480)
+  step  3000: train_loss=0.5522 test E[HSSIM]=0.4473 (best 0.4478)
+  step  1500: train_loss=0.5503 test E[HSSIM]=0.4466 (best 0.4466)
+  step  1250: train_loss=0.5478 test E[HSSIM]=0.4496 (best 0.4496)
+  step  3000: train_loss=0.5492 test E[HSSIM]=0.4511 (best 0.4511)
+  step  3000: train_loss=0.5602 test E[HSSIM]=0.4388 (best 0.4392)
+  step  3000: train_loss=0.5536 test E[HSSIM]=0.4475 (best 0.4478)
+  step  3000: train_loss=0.5502 test E[HSSIM]=0.4465 (best 0.4470)
+  step  3000: train_loss=0.5475 test E[HSSIM]=0.4467 (best 0.4470)
+  step  3000: train_loss=0.5528 test E[HSSIM]=0.4478 (best 0.4480)
+  step  3250: train_loss=0.5537 test E[HSSIM]=0.4477 (best 0.4478)
+  step  3250: train_loss=0.5509 test E[HSSIM]=0.4508 (best 0.4511)
+  step  3250: train_loss=0.5605 test E[HSSIM]=0.4391 (best 0.4392)
+  step  3250: train_loss=0.5533 test E[HSSIM]=0.4469 (best 0.4478)
+  step  3250: train_loss=0.5504 test E[HSSIM]=0.4469 (best 0.4470)
+  step  3250: train_loss=0.5562 test E[HSSIM]=0.4472 (best 0.4472)
+  step  1750: train_loss=0.5484 test E[HSSIM]=0.4496 (best 0.4496)
+  step  3250: train_loss=0.5544 test E[HSSIM]=0.4475 (best 0.4480)
+  step  3500: train_loss=0.5501 test E[HSSIM]=0.4469 (best 0.4478)
+  step  1750: train_loss=0.5519 test E[HSSIM]=0.4459 (best 0.4466)
+  step  1500: train_loss=0.5502 test E[HSSIM]=0.4492 (best 0.4496)
+  step  3500: train_loss=0.5472 test E[HSSIM]=0.4506 (best 0.4511)
+  step  3500: train_loss=0.5587 test E[HSSIM]=0.4386 (best 0.4392)
+  step  3500: train_loss=0.5501 test E[HSSIM]=0.4474 (best 0.4478)
+  step  3500: train_loss=0.5561 test E[HSSIM]=0.4464 (best 0.4470)
+  step  3500: train_loss=0.5579 test E[HSSIM]=0.4468 (best 0.4472)
+  step  3500: train_loss=0.5516 test E[HSSIM]=0.4472 (best 0.4480)  step  3750: train_loss=0.5487 test E[HSSIM]=0.4471 (best 0.4478)
+
+  step  3750: train_loss=0.5452 test E[HSSIM]=0.4510 (best 0.4511)
+  step  3750: train_loss=0.5548 test E[HSSIM]=0.4388 (best 0.4392)
+  step  3750: train_loss=0.5477 test E[HSSIM]=0.4472 (best 0.4478)
+  step  3750: train_loss=0.5517 test E[HSSIM]=0.4464 (best 0.4470)
+  step  2000: train_loss=0.5523 test E[HSSIM]=0.4495 (best 0.4496)
+  step  3750: train_loss=0.5505 test E[HSSIM]=0.4470 (best 0.4472)
+  step  4000: train_loss=0.5534 test E[HSSIM]=0.4473 (best 0.4478)
+  step  3750: train_loss=0.5489 test E[HSSIM]=0.4478 (best 0.4480)
+  step  2000: train_loss=0.5554 test E[HSSIM]=0.4462 (best 0.4466)
+  step  1750: train_loss=0.5501 test E[HSSIM]=0.4497 (best 0.4497)
+  step  4000: train_loss=0.5501 test E[HSSIM]=0.4508 (best 0.4511)
+  step  4000: train_loss=0.5615 test E[HSSIM]=0.4387 (best 0.4392)
+  step  4000: train_loss=0.5544 test E[HSSIM]=0.4469 (best 0.4478)
+  step  4000: train_loss=0.5496 test E[HSSIM]=0.4464 (best 0.4470)
+  step  4000: train_loss=0.5546 test E[HSSIM]=0.4469 (best 0.4472)
+  step  4250: train_loss=0.5530 test E[HSSIM]=0.4475 (best 0.4478)
+  step  4000: train_loss=0.5536 test E[HSSIM]=0.4475 (best 0.4480)
+  step  4250: train_loss=0.5498 test E[HSSIM]=0.4509 (best 0.4511)
+  step  4250: train_loss=0.5614 test E[HSSIM]=0.4386 (best 0.4392)
+  step  4250: train_loss=0.5525 test E[HSSIM]=0.4473 (best 0.4478)
+  step  4250: train_loss=0.5516 test E[HSSIM]=0.4468 (best 0.4470)
+  step  2250: train_loss=0.5484 test E[HSSIM]=0.4494 (best 0.4496)
+  step  4250: train_loss=0.5581 test E[HSSIM]=0.4471 (best 0.4472)
+  step  4500: train_loss=0.5499 test E[HSSIM]=0.4473 (best 0.4478)
+  step  2250: train_loss=0.5517 test E[HSSIM]=0.4462 (best 0.4466)
+  step  4250: train_loss=0.5531 test E[HSSIM]=0.4472 (best 0.4480)
+  step  2000: train_loss=0.5494 test E[HSSIM]=0.4495 (best 0.4497)
+  step  4500: train_loss=0.5468 test E[HSSIM]=0.4506 (best 0.4511)
+  step  4500: train_loss=0.5604 test E[HSSIM]=0.4388 (best 0.4392)
+  step  4500: train_loss=0.5505 test E[HSSIM]=0.4466 (best 0.4478)
+  step  4500: train_loss=0.5508 test E[HSSIM]=0.4470 (best 0.4470)
+  step  4500: train_loss=0.5594 test E[HSSIM]=0.4469 (best 0.4472)
+  step  4750: train_loss=0.5509 test E[HSSIM]=0.4471 (best 0.4478)
+  step  4500: train_loss=0.5513 test E[HSSIM]=0.4473 (best 0.4480)
+  step  4750: train_loss=0.5456 test E[HSSIM]=0.4507 (best 0.4511)
+  step  4750: train_loss=0.5582 test E[HSSIM]=0.4388 (best 0.4392)
+  step  4750: train_loss=0.5504 test E[HSSIM]=0.4466 (best 0.4478)
+  step  2500: train_loss=0.5488 test E[HSSIM]=0.4495 (best 0.4496)
+  step  4750: train_loss=0.5511 test E[HSSIM]=0.4464 (best 0.4470)
+  step  4750: train_loss=0.5531 test E[HSSIM]=0.4471 (best 0.4472)
+  step  5000: train_loss=0.5514 test E[HSSIM]=0.4472 (best 0.4478)
+  step  2500: train_loss=0.5515 test E[HSSIM]=0.4463 (best 0.4466)
+  step  4750: train_loss=0.5511 test E[HSSIM]=0.4474 (best 0.4480)
+  step  2250: train_loss=0.5495 test E[HSSIM]=0.4499 (best 0.4499)
+  step  5000: train_loss=0.5466 test E[HSSIM]=0.4505 (best 0.4511)
+  step  5000: train_loss=0.5602 test E[HSSIM]=0.4395 (best 0.4395)
+  step  5000: train_loss=0.5512 test E[HSSIM]=0.4467 (best 0.4478)
+  step  5000: train_loss=0.5547 test E[HSSIM]=0.4464 (best 0.4470)
+  step  5000: train_loss=0.5525 test E[HSSIM]=0.4470 (best 0.4472)
+  step  5250: train_loss=0.5530 test E[HSSIM]=0.4471 (best 0.4478)
+  step  5000: train_loss=0.5519 test E[HSSIM]=0.4474 (best 0.4480)
+  step  5250: train_loss=0.5490 test E[HSSIM]=0.4502 (best 0.4511)
+  step  5250: train_loss=0.5611 test E[HSSIM]=0.4385 (best 0.4395)
+  step  2750: train_loss=0.5453 test E[HSSIM]=0.4495 (best 0.4496)
+  step  5250: train_loss=0.5524 test E[HSSIM]=0.4463 (best 0.4478)
+  step  5250: train_loss=0.5511 test E[HSSIM]=0.4464 (best 0.4470)
+  step  5250: train_loss=0.5429 test E[HSSIM]=0.4470 (best 0.4472)
+  step  2750: train_loss=0.5484 test E[HSSIM]=0.4461 (best 0.4466)
+  step  5500: train_loss=0.5540 test E[HSSIM]=0.4471 (best 0.4478)
+  step  5250: train_loss=0.5527 test E[HSSIM]=0.4468 (best 0.4480)
+  step  2500: train_loss=0.5539 test E[HSSIM]=0.4497 (best 0.4499)
+  step  5500: train_loss=0.5497 test E[HSSIM]=0.4509 (best 0.4511)
+  step  5500: train_loss=0.5609 test E[HSSIM]=0.4387 (best 0.4395)
+  step  5500: train_loss=0.5537 test E[HSSIM]=0.4465 (best 0.4478)
+  step  5500: train_loss=0.5456 test E[HSSIM]=0.4466 (best 0.4470)
+  step  5500: train_loss=0.5507 test E[HSSIM]=0.4466 (best 0.4472)
+  step  5750: train_loss=0.5465 test E[HSSIM]=0.4472 (best 0.4478)
+  step  5500: train_loss=0.5540 test E[HSSIM]=0.4473 (best 0.4480)
+  step  5750: train_loss=0.5432 test E[HSSIM]=0.4504 (best 0.4511)
+  step  5750: train_loss=0.5542 test E[HSSIM]=0.4382 (best 0.4395)
+  step  3000: train_loss=0.5477 test E[HSSIM]=0.4495 (best 0.4496)
+  step  5750: train_loss=0.5458 test E[HSSIM]=0.4465 (best 0.4478)
+  step  5750: train_loss=0.5555 test E[HSSIM]=0.4462 (best 0.4470)
+  step  3000: train_loss=0.5510 test E[HSSIM]=0.4461 (best 0.4466)
+  step  6000: train_loss=0.5494 test E[HSSIM]=0.4474 (best 0.4478)
+  step  5750: train_loss=0.5521 test E[HSSIM]=0.4467 (best 0.4472)
+  step  5750: train_loss=0.5466 test E[HSSIM]=0.4469 (best 0.4480)
+  step  2750: train_loss=0.5478 test E[HSSIM]=0.4496 (best 0.4499)
+  step  6000: train_loss=0.5462 test E[HSSIM]=0.4504 (best 0.4511)
+  step  6000: train_loss=0.5577 test E[HSSIM]=0.4379 (best 0.4395)
+  step  6000: train_loss=0.5496 test E[HSSIM]=0.4464 (best 0.4478)
+  step  6000: train_loss=0.5545 test E[HSSIM]=0.4462 (best 0.4470)
+  step  6250: train_loss=0.5630 test E[HSSIM]=0.4469 (best 0.4478)
+  step  6000: train_loss=0.5568 test E[HSSIM]=0.4468 (best 0.4472)
+  step  6000: train_loss=0.5501 test E[HSSIM]=0.4465 (best 0.4480)
+  step  6250: train_loss=0.5586 test E[HSSIM]=0.4507 (best 0.4511)
+  step  6250: train_loss=0.5708 test E[HSSIM]=0.4385 (best 0.4395)
+  step  3250: train_loss=0.5506 test E[HSSIM]=0.4496 (best 0.4496)
+  step  6250: train_loss=0.5622 test E[HSSIM]=0.4467 (best 0.4478)
+  step  6250: train_loss=0.5588 test E[HSSIM]=0.4466 (best 0.4470)
+  step  3250: train_loss=0.5541 test E[HSSIM]=0.4463 (best 0.4466)
+  step  6500: train_loss=0.5540 test E[HSSIM]=0.4473 (best 0.4478)
+  step  6250: train_loss=0.5510 test E[HSSIM]=0.4469 (best 0.4472)
+  step  3000: train_loss=0.5489 test E[HSSIM]=0.4499 (best 0.4499)
+  step  6250: train_loss=0.5624 test E[HSSIM]=0.4468 (best 0.4480)
+  step  6500: train_loss=0.5509 test E[HSSIM]=0.4508 (best 0.4511)
+  step  6500: train_loss=0.5625 test E[HSSIM]=0.4380 (best 0.4395)
+  step  6500: train_loss=0.5531 test E[HSSIM]=0.4469 (best 0.4478)
+  step  6500: train_loss=0.5569 test E[HSSIM]=0.4464 (best 0.4470)
+  step  6750: train_loss=0.5496 test E[HSSIM]=0.4469 (best 0.4478)
+  step  6500: train_loss=0.5522 test E[HSSIM]=0.4473 (best 0.4473)
+  step  6500: train_loss=0.5540 test E[HSSIM]=0.4469 (best 0.4480)
+  step  6750: train_loss=0.5466 test E[HSSIM]=0.4509 (best 0.4511)
+  step  3500: train_loss=0.5490 test E[HSSIM]=0.4494 (best 0.4496)
+  step  6750: train_loss=0.5585 test E[HSSIM]=0.4379 (best 0.4395)
+  step  6750: train_loss=0.5499 test E[HSSIM]=0.4466 (best 0.4478)
+  step  3500: train_loss=0.5527 test E[HSSIM]=0.4463 (best 0.4466)
+  step  6750: train_loss=0.5497 test E[HSSIM]=0.4464 (best 0.4470)
+  step  7000: train_loss=0.5486 test E[HSSIM]=0.4473 (best 0.4478)
+  step  6750: train_loss=0.5578 test E[HSSIM]=0.4465 (best 0.4473)
+  step  3250: train_loss=0.5562 test E[HSSIM]=0.4499 (best 0.4499)
+  step  6750: train_loss=0.5498 test E[HSSIM]=0.4468 (best 0.4480)
+  step  7000: train_loss=0.5443 test E[HSSIM]=0.4510 (best 0.4511)
+  step  7000: train_loss=0.5576 test E[HSSIM]=0.4383 (best 0.4395)
+  step  7000: train_loss=0.5487 test E[HSSIM]=0.4467 (best 0.4478)
+  step  7000: train_loss=0.5551 test E[HSSIM]=0.4466 (best 0.4470)
+  step  7250: train_loss=0.5482 test E[HSSIM]=0.4476 (best 0.4478)
+  step  7000: train_loss=0.5535 test E[HSSIM]=0.4469 (best 0.4473)
+  step  7000: train_loss=0.5493 test E[HSSIM]=0.4471 (best 0.4480)
+  step  3750: train_loss=0.5521 test E[HSSIM]=0.4495 (best 0.4496)
+  step  7250: train_loss=0.5446 test E[HSSIM]=0.4510 (best 0.4511)
+  step  7250: train_loss=0.5574 test E[HSSIM]=0.4388 (best 0.4395)
+  step  3750: train_loss=0.5550 test E[HSSIM]=0.4462 (best 0.4466)
+  step  7250: train_loss=0.5449 test E[HSSIM]=0.4465 (best 0.4470)
+  step  7250: train_loss=0.5485 test E[HSSIM]=0.4471 (best 0.4478)
+  step  7500: train_loss=0.5541 test E[HSSIM]=0.4471 (best 0.4478)
+  step  7250: train_loss=0.5510 test E[HSSIM]=0.4470 (best 0.4473)
+  step  3500: train_loss=0.5503 test E[HSSIM]=0.4500 (best 0.4500)
+  step  7250: train_loss=0.5491 test E[HSSIM]=0.4471 (best 0.4480)
+  step  7500: train_loss=0.5512 test E[HSSIM]=0.4506 (best 0.4511)
+  step  7500: train_loss=0.5620 test E[HSSIM]=0.4385 (best 0.4395)
+  step  7750: train_loss=0.5554 test E[HSSIM]=0.4473 (best 0.4478)
+  step  7500: train_loss=0.5465 test E[HSSIM]=0.4464 (best 0.4470)
+  step  7500: train_loss=0.5546 test E[HSSIM]=0.4465 (best 0.4478)
+  step  7500: train_loss=0.5551 test E[HSSIM]=0.4473 (best 0.4473)
+  step  7500: train_loss=0.5535 test E[HSSIM]=0.4471 (best 0.4480)
+  step  4000: train_loss=0.5455 test E[HSSIM]=0.4498 (best 0.4498)
+  step  7750: train_loss=0.5518 test E[HSSIM]=0.4508 (best 0.4511)
+  step  7750: train_loss=0.5653 test E[HSSIM]=0.4387 (best 0.4395)
+  step  4000: train_loss=0.5486 test E[HSSIM]=0.4462 (best 0.4466)
+  step  8000: train_loss=0.5428 test E[HSSIM]=0.4468 (best 0.4478)
+  step  7750: train_loss=0.5518 test E[HSSIM]=0.4464 (best 0.4470)
+  step  7750: train_loss=0.5560 test E[HSSIM]=0.4471 (best 0.4478)
+  step  7750: train_loss=0.5487 test E[HSSIM]=0.4469 (best 0.4473)
+  step  3750: train_loss=0.5439 test E[HSSIM]=0.4499 (best 0.4500)
+  step  7750: train_loss=0.5558 test E[HSSIM]=0.4475 (best 0.4480)
+  init=centroids test E[HSSIM]=0.3961
+  step  8000: train_loss=0.5386 test E[HSSIM]=0.4508 (best 0.4511)
+  step     1: train_loss=0.6039 test E[HSSIM]=0.3993 (best 0.3993)
+  step  8000: train_loss=0.5516 test E[HSSIM]=0.4385 (best 0.4395)
+centroids_lr0.03_nb4_tv0.0_s0          test E[HSSIM]=0.4511
+  init=random test E[HSSIM]=0.3035
+  step     1: train_loss=0.6956 test E[HSSIM]=0.3101 (best 0.3101)
+  step  8000: train_loss=0.5560 test E[HSSIM]=0.4470 (best 0.4470)
+  step  8000: train_loss=0.5425 test E[HSSIM]=0.4473 (best 0.4478)
+  step  8000: train_loss=0.5547 test E[HSSIM]=0.4469 (best 0.4473)
+centroids_lr0.05_nb4_tv0.0_s0          test E[HSSIM]=0.4478
+centroids_lr0.1_nb4_tv0.0_s0           test E[HSSIM]=0.4395
+  step  8000: train_loss=0.5433 test E[HSSIM]=0.4472 (best 0.4480)
+  step  4250: train_loss=0.5500 test E[HSSIM]=0.4494 (best 0.4498)
+  init=centroids test E[HSSIM]=0.3950
+  step     1: train_loss=0.6040 test E[HSSIM]=0.3995 (best 0.3995)
+  step  4250: train_loss=0.5530 test E[HSSIM]=0.4464 (best 0.4466)
+  init=centroids test E[HSSIM]=0.3935
+  init=centroids test E[HSSIM]=0.3950  step     1: train_loss=0.6078 test E[HSSIM]=0.3980 (best 0.3980)
+
+  step     1: train_loss=0.6040 test E[HSSIM]=0.3985 (best 0.3985)
+  init=centroids test E[HSSIM]=0.3950
+  step     1: train_loss=0.6034 test E[HSSIM]=0.4006 (best 0.4006)
+  step  4000: train_loss=0.5556 test E[HSSIM]=0.4500 (best 0.4500)
+  step   250: train_loss=0.5639 test E[HSSIM]=0.4387 (best 0.4387)
+  step   250: train_loss=0.5560 test E[HSSIM]=0.4474 (best 0.4474)
+  init=centroids test E[HSSIM]=0.3962
+  step     1: train_loss=0.6073 test E[HSSIM]=0.4001 (best 0.4001)
+  step  4500: train_loss=0.5437 test E[HSSIM]=0.4495 (best 0.4498)
+  step   500: train_loss=0.5526 test E[HSSIM]=0.4432 (best 0.4432)
+  step  4500: train_loss=0.5478 test E[HSSIM]=0.4463 (best 0.4466)
+  step  4250: train_loss=0.5510 test E[HSSIM]=0.4497 (best 0.4500)
+  step   500: train_loss=0.5484 test E[HSSIM]=0.4489 (best 0.4489)
+  step   750: train_loss=0.5591 test E[HSSIM]=0.4446 (best 0.4446)
+  step  4750: train_loss=0.5484 test E[HSSIM]=0.4496 (best 0.4498)
+  step   250: train_loss=0.5495 test E[HSSIM]=0.4505 (best 0.4505)
+  step  4750: train_loss=0.5514 test E[HSSIM]=0.4460 (best 0.4466)
+  step   250: train_loss=0.5522 test E[HSSIM]=0.4496 (best 0.4496)
+  step   250: train_loss=0.5506 test E[HSSIM]=0.4494 (best 0.4494)
+  step  4500: train_loss=0.5460 test E[HSSIM]=0.4501 (best 0.4501)
+  step   750: train_loss=0.5532 test E[HSSIM]=0.4494 (best 0.4494)  step  1000: train_loss=0.5544 test E[HSSIM]=0.4450 (best 0.4450)
+
+  step  5000: train_loss=0.5529 test E[HSSIM]=0.4494 (best 0.4498)
+  step  5000: train_loss=0.5564 test E[HSSIM]=0.4458 (best 0.4466)
+  step  1250: train_loss=0.5591 test E[HSSIM]=0.4454 (best 0.4454)
+  step  4750: train_loss=0.5507 test E[HSSIM]=0.4499 (best 0.4501)
+  step  1000: train_loss=0.5461 test E[HSSIM]=0.4501 (best 0.4501)
+  step  1500: train_loss=0.5552 test E[HSSIM]=0.4455 (best 0.4455)
+  step  5250: train_loss=0.5478 test E[HSSIM]=0.4495 (best 0.4498)
+  step   500: train_loss=0.5508 test E[HSSIM]=0.4525 (best 0.4525)
+  step  5250: train_loss=0.5506 test E[HSSIM]=0.4462 (best 0.4466)
+  step   500: train_loss=0.5462 test E[HSSIM]=0.4523 (best 0.4523)
+  step   500: train_loss=0.5507 test E[HSSIM]=0.4524 (best 0.4524)
+  step   250: train_loss=0.5501 test E[HSSIM]=0.4520 (best 0.4520)
+  step  5000: train_loss=0.5538 test E[HSSIM]=0.4498 (best 0.4501)
+  step  1250: train_loss=0.5467 test E[HSSIM]=0.4501 (best 0.4501)
+  step   250: train_loss=0.5498 test E[HSSIM]=0.4505 (best 0.4505)
+  step  1750: train_loss=0.5516 test E[HSSIM]=0.4456 (best 0.4456)
+  step  5500: train_loss=0.5544 test E[HSSIM]=0.4495 (best 0.4498)
+  step  5500: train_loss=0.5579 test E[HSSIM]=0.4463 (best 0.4466)
+  step  5250: train_loss=0.5539 test E[HSSIM]=0.4500 (best 0.4501)
+  step  2000: train_loss=0.5482 test E[HSSIM]=0.4458 (best 0.4458)
+  step  1500: train_loss=0.5533 test E[HSSIM]=0.4505 (best 0.4505)
+  step  5750: train_loss=0.5534 test E[HSSIM]=0.4491 (best 0.4498)
+  step  5750: train_loss=0.5578 test E[HSSIM]=0.4463 (best 0.4466)
+  step   750: train_loss=0.5481 test E[HSSIM]=0.4529 (best 0.4529)
+  step  2250: train_loss=0.5498 test E[HSSIM]=0.4460 (best 0.4460)
+  step   750: train_loss=0.5466 test E[HSSIM]=0.4530 (best 0.4530)
+  step   750: train_loss=0.5482 test E[HSSIM]=0.4531 (best 0.4531)
+  step  5500: train_loss=0.5502 test E[HSSIM]=0.4503 (best 0.4503)
+  step  1750: train_loss=0.5527 test E[HSSIM]=0.4506 (best 0.4506)
+  step  2500: train_loss=0.5522 test E[HSSIM]=0.4459 (best 0.4460)
+  step  6000: train_loss=0.5485 test E[HSSIM]=0.4493 (best 0.4498)
+  step  6000: train_loss=0.5511 test E[HSSIM]=0.4464 (best 0.4466)
+  step  5750: train_loss=0.5485 test E[HSSIM]=0.4498 (best 0.4503)
+  step  2000: train_loss=0.5510 test E[HSSIM]=0.4504 (best 0.4506)
+  step  2750: train_loss=0.5514 test E[HSSIM]=0.4464 (best 0.4464)
+  step  6250: train_loss=0.5485 test E[HSSIM]=0.4493 (best 0.4498)
+  step  6250: train_loss=0.5513 test E[HSSIM]=0.4462 (best 0.4466)
+  step  1000: train_loss=0.5492 test E[HSSIM]=0.4532 (best 0.4532)
+  step  1000: train_loss=0.5478 test E[HSSIM]=0.4534 (best 0.4534)
+  step  3000: train_loss=0.5531 test E[HSSIM]=0.4466 (best 0.4466)
+  step  1000: train_loss=0.5490 test E[HSSIM]=0.4535 (best 0.4535)
+  step  6000: train_loss=0.5516 test E[HSSIM]=0.4502 (best 0.4503)
+  step   500: train_loss=0.5496 test E[HSSIM]=0.4533 (best 0.4533)
+  step  2250: train_loss=0.5462 test E[HSSIM]=0.4503 (best 0.4506)
+  step   500: train_loss=0.5478 test E[HSSIM]=0.4532 (best 0.4532)
+  step  6500: train_loss=0.5472 test E[HSSIM]=0.4499 (best 0.4499)
+  step  3250: train_loss=0.5542 test E[HSSIM]=0.4462 (best 0.4466)
+  step  6500: train_loss=0.5506 test E[HSSIM]=0.4462 (best 0.4466)
+  step  6250: train_loss=0.5540 test E[HSSIM]=0.4501 (best 0.4503)
+  step  2500: train_loss=0.5505 test E[HSSIM]=0.4501 (best 0.4506)
+  step  3500: train_loss=0.5512 test E[HSSIM]=0.4463 (best 0.4466)
+  step  6750: train_loss=0.5481 test E[HSSIM]=0.4498 (best 0.4499)
+  step  6750: train_loss=0.5516 test E[HSSIM]=0.4456 (best 0.4466)
+  step  1250: train_loss=0.5479 test E[HSSIM]=0.4533 (best 0.4533)
+  step  1250: train_loss=0.5456 test E[HSSIM]=0.4534 (best 0.4534)
+  step  1250: train_loss=0.5473 test E[HSSIM]=0.4538 (best 0.4538)
+  step  6500: train_loss=0.5472 test E[HSSIM]=0.4502 (best 0.4503)
+  step  3750: train_loss=0.5490 test E[HSSIM]=0.4467 (best 0.4467)
+  step  2750: train_loss=0.5464 test E[HSSIM]=0.4501 (best 0.4506)
+  step  7000: train_loss=0.5475 test E[HSSIM]=0.4500 (best 0.4500)
+  step  7000: train_loss=0.5516 test E[HSSIM]=0.4464 (best 0.4466)
+  step  4000: train_loss=0.5536 test E[HSSIM]=0.4463 (best 0.4467)
+  step  6750: train_loss=0.5541 test E[HSSIM]=0.4500 (best 0.4503)
+  step  3000: train_loss=0.5540 test E[HSSIM]=0.4502 (best 0.4506)
+  step  4250: train_loss=0.5546 test E[HSSIM]=0.4463 (best 0.4467)
+  step  7250: train_loss=0.5458 test E[HSSIM]=0.4498 (best 0.4500)
+  step  7250: train_loss=0.5485 test E[HSSIM]=0.4466 (best 0.4466)
+  step  1500: train_loss=0.5463 test E[HSSIM]=0.4537 (best 0.4537)
+  step  1500: train_loss=0.5489 test E[HSSIM]=0.4538 (best 0.4538)
+  step  7000: train_loss=0.5492 test E[HSSIM]=0.4498 (best 0.4503)  step  1500: train_loss=0.5457 test E[HSSIM]=0.4542 (best 0.4542)
+
+  step   750: train_loss=0.5459 test E[HSSIM]=0.4539 (best 0.4539)
+  step  3250: train_loss=0.5512 test E[HSSIM]=0.4504 (best 0.4506)
+  step  4500: train_loss=0.5523 test E[HSSIM]=0.4462 (best 0.4467)
+  step   750: train_loss=0.5472 test E[HSSIM]=0.4540 (best 0.4540)
+  step  7500: train_loss=0.5439 test E[HSSIM]=0.4498 (best 0.4500)
+  step  7500: train_loss=0.5467 test E[HSSIM]=0.4463 (best 0.4466)
+  step  4750: train_loss=0.5497 test E[HSSIM]=0.4464 (best 0.4467)
+  step  7250: train_loss=0.5510 test E[HSSIM]=0.4500 (best 0.4503)
+  step  3500: train_loss=0.5486 test E[HSSIM]=0.4499 (best 0.4506)
+  step  7750: train_loss=0.5445 test E[HSSIM]=0.4498 (best 0.4500)
+  step  5000: train_loss=0.5514 test E[HSSIM]=0.4466 (best 0.4467)
+  step  7750: train_loss=0.5480 test E[HSSIM]=0.4463 (best 0.4466)
+  step  1750: train_loss=0.5446 test E[HSSIM]=0.4533 (best 0.4537)
+  step  1750: train_loss=0.5478 test E[HSSIM]=0.4536 (best 0.4538)
+  step  7500: train_loss=0.5506 test E[HSSIM]=0.4502 (best 0.4503)
+  step  1750: train_loss=0.5441 test E[HSSIM]=0.4543 (best 0.4543)
+  step  3750: train_loss=0.5527 test E[HSSIM]=0.4502 (best 0.4506)
+  step  5250: train_loss=0.5517 test E[HSSIM]=0.4460 (best 0.4467)
+  step  8000: train_loss=0.5486 test E[HSSIM]=0.4504 (best 0.4504)
+  step  8000: train_loss=0.5523 test E[HSSIM]=0.4468 (best 0.4468)
+centroids_lr0.05_nb8_tv0.0_s0          test E[HSSIM]=0.4504
+centroids_lr0.05_nb4_tv0.01_s0         test E[HSSIM]=0.4480
+centroids_lr0.05_nb4_tv0.003_s0        test E[HSSIM]=0.4478
+centroids_lr0.05_nb4_tv0.0_s1          test E[HSSIM]=0.4470
+centroids_lr0.05_nb4_tv0.0_s2          test E[HSSIM]=0.4473
+centroids_lr0.08_nb8_tv0.0_s0          test E[HSSIM]=0.4468
+  init=centroids test E[HSSIM]=0.3918
+  step     1: train_loss=0.6089 test E[HSSIM]=0.3980 (best 0.3980)
+  step  7750: train_loss=0.5506 test E[HSSIM]=0.4500 (best 0.4503)
+  step  4000: train_loss=0.5492 test E[HSSIM]=0.4502 (best 0.4506)
+  init=centroids test E[HSSIM]=0.3950
+  step     1: train_loss=0.6041 test E[HSSIM]=0.3995 (best 0.3995)  step  5500: train_loss=0.5537 test E[HSSIM]=0.4467 (best 0.4467)
+
+  step  2000: train_loss=0.5421 test E[HSSIM]=0.4531 (best 0.4537)
+  step  5750: train_loss=0.5470 test E[HSSIM]=0.4465 (best 0.4467)
+  step  2000: train_loss=0.5479 test E[HSSIM]=0.4536 (best 0.4538)
+  step  8000: train_loss=0.5485 test E[HSSIM]=0.4499 (best 0.4503)
+  step  4250: train_loss=0.5449 test E[HSSIM]=0.4505 (best 0.4506)
+  step  2000: train_loss=0.5419 test E[HSSIM]=0.4543 (best 0.4543)
+  step  1000: train_loss=0.5429 test E[HSSIM]=0.4540 (best 0.4540)
+centroids_lr0.05_nb8_tv0.003_s1        test E[HSSIM]=0.4503
+  step  1000: train_loss=0.5451 test E[HSSIM]=0.4542 (best 0.4542)
+  step  6000: train_loss=0.5517 test E[HSSIM]=0.4462 (best 0.4467)
+  step  4500: train_loss=0.5544 test E[HSSIM]=0.4502 (best 0.4506)
+  step   250: train_loss=0.5495 test E[HSSIM]=0.4506 (best 0.4506)
+  step  6250: train_loss=0.5619 test E[HSSIM]=0.4466 (best 0.4467)
+  step  2250: train_loss=0.5438 test E[HSSIM]=0.4531 (best 0.4537)
+  step  2250: train_loss=0.5475 test E[HSSIM]=0.4538 (best 0.4538)
+  step   250: train_loss=0.5489 test E[HSSIM]=0.4512 (best 0.4512)
+  step  6500: train_loss=0.5542 test E[HSSIM]=0.4464 (best 0.4467)
+  step  4750: train_loss=0.5518 test E[HSSIM]=0.4499 (best 0.4506)
+  step  2250: train_loss=0.5436 test E[HSSIM]=0.4544 (best 0.4544)
+  step  6750: train_loss=0.5491 test E[HSSIM]=0.4467 (best 0.4467)
+  step  5000: train_loss=0.5505 test E[HSSIM]=0.4508 (best 0.4508)
+  step   500: train_loss=0.5508 test E[HSSIM]=0.4523 (best 0.4523)
+  step  7000: train_loss=0.5484 test E[HSSIM]=0.4463 (best 0.4467)
+  step  2500: train_loss=0.5488 test E[HSSIM]=0.4529 (best 0.4537)
+  step  2500: train_loss=0.5474 test E[HSSIM]=0.4536 (best 0.4538)
+  step  5250: train_loss=0.5510 test E[HSSIM]=0.4500 (best 0.4508)
+  step  2500: train_loss=0.5482 test E[HSSIM]=0.4544 (best 0.4544)
+  step  7250: train_loss=0.5475 test E[HSSIM]=0.4467 (best 0.4467)
+  step  1250: train_loss=0.5454 test E[HSSIM]=0.4541 (best 0.4541)
+  step  1250: train_loss=0.5485 test E[HSSIM]=0.4543 (best 0.4543)
+  step  7500: train_loss=0.5534 test E[HSSIM]=0.4462 (best 0.4467)
+  step   500: train_loss=0.5439 test E[HSSIM]=0.4530 (best 0.4530)
+  step  5500: train_loss=0.5509 test E[HSSIM]=0.4498 (best 0.4508)
+  step   750: train_loss=0.5481 test E[HSSIM]=0.4530 (best 0.4530)
+  step  7750: train_loss=0.5565 test E[HSSIM]=0.4465 (best 0.4467)
+  step  2750: train_loss=0.5477 test E[HSSIM]=0.4529 (best 0.4537)
+  step  2750: train_loss=0.5484 test E[HSSIM]=0.4538 (best 0.4538)
+  step  5750: train_loss=0.5563 test E[HSSIM]=0.4500 (best 0.4508)
+  step  2750: train_loss=0.5471 test E[HSSIM]=0.4544 (best 0.4544)
+  step  8000: train_loss=0.5421 test E[HSSIM]=0.4467 (best 0.4467)
+  step  6000: train_loss=0.5522 test E[HSSIM]=0.4499 (best 0.4508)
+  step  1000: train_loss=0.5492 test E[HSSIM]=0.4532 (best 0.4532)
+  step  3000: train_loss=0.5439 test E[HSSIM]=0.4529 (best 0.4537)
+  step   750: train_loss=0.5477 test E[HSSIM]=0.4531 (best 0.4531)
+  step  3000: train_loss=0.5488 test E[HSSIM]=0.4534 (best 0.4538)
+  step  6250: train_loss=0.5478 test E[HSSIM]=0.4500 (best 0.4508)
+  step  3000: train_loss=0.5432 test E[HSSIM]=0.4546 (best 0.4546)
+  step  1500: train_loss=0.5452 test E[HSSIM]=0.4538 (best 0.4541)
+  step  1500: train_loss=0.5463 test E[HSSIM]=0.4546 (best 0.4546)
+  step  6500: train_loss=0.5538 test E[HSSIM]=0.4499 (best 0.4508)
+  step  1250: train_loss=0.5478 test E[HSSIM]=0.4534 (best 0.4534)
+  step  3250: train_loss=0.5450 test E[HSSIM]=0.4529 (best 0.4537)
+  step  6750: train_loss=0.5484 test E[HSSIM]=0.4497 (best 0.4508)
+  step  3250: train_loss=0.5494 test E[HSSIM]=0.4537 (best 0.4538)
+  step  3250: train_loss=0.5437 test E[HSSIM]=0.4548 (best 0.4548)
+  step  1000: train_loss=0.5494 test E[HSSIM]=0.4536 (best 0.4536)
+  step  7000: train_loss=0.5510 test E[HSSIM]=0.4497 (best 0.4508)
+  step  1500: train_loss=0.5466 test E[HSSIM]=0.4536 (best 0.4536)
+  step  3500: train_loss=0.5431 test E[HSSIM]=0.4529 (best 0.4537)
+  step  7250: train_loss=0.5458 test E[HSSIM]=0.4499 (best 0.4508)
+  step  3500: train_loss=0.5491 test E[HSSIM]=0.4534 (best 0.4538)
+  step  3500: train_loss=0.5427 test E[HSSIM]=0.4545 (best 0.4548)
+  step  1750: train_loss=0.5453 test E[HSSIM]=0.4539 (best 0.4541)
+  step  1750: train_loss=0.5462 test E[HSSIM]=0.4544 (best 0.4546)
+  step  7500: train_loss=0.5495 test E[HSSIM]=0.4504 (best 0.4508)
+  step  1750: train_loss=0.5444 test E[HSSIM]=0.4535 (best 0.4536)
+  step  1250: train_loss=0.5448 test E[HSSIM]=0.4534 (best 0.4536)
+  step  3750: train_loss=0.5436 test E[HSSIM]=0.4529 (best 0.4537)
+  step  7750: train_loss=0.5437 test E[HSSIM]=0.4499 (best 0.4508)
+  step  3750: train_loss=0.5437 test E[HSSIM]=0.4535 (best 0.4538)
+  step  3750: train_loss=0.5432 test E[HSSIM]=0.4546 (best 0.4548)
+  step  8000: train_loss=0.5469 test E[HSSIM]=0.4501 (best 0.4508)
+  step  2000: train_loss=0.5424 test E[HSSIM]=0.4536 (best 0.4536)
+centroids_lr0.05_nb8_tv0.0_s3          test E[HSSIM]=0.4508
+random_lr0.05_nb4_tv0.0_s0             test E[HSSIM]=0.4467
+  step  4000: train_loss=0.5445 test E[HSSIM]=0.4531 (best 0.4537)
+  step  4000: train_loss=0.5469 test E[HSSIM]=0.4535 (best 0.4538)
+  step  2000: train_loss=0.5423 test E[HSSIM]=0.4542 (best 0.4542)
+  step  4000: train_loss=0.5439 test E[HSSIM]=0.4546 (best 0.4548)
+  step  2000: train_loss=0.5434 test E[HSSIM]=0.4542 (best 0.4546)
+  step  1500: train_loss=0.5457 test E[HSSIM]=0.4535 (best 0.4536)
+  step  2250: train_loss=0.5441 test E[HSSIM]=0.4535 (best 0.4536)
+  step  4250: train_loss=0.5459 test E[HSSIM]=0.4527 (best 0.4537)
+  step  4250: train_loss=0.5501 test E[HSSIM]=0.4531 (best 0.4538)
+  step  4250: train_loss=0.5447 test E[HSSIM]=0.4546 (best 0.4548)
+  step  2500: train_loss=0.5491 test E[HSSIM]=0.4538 (best 0.4538)
+  step  1750: train_loss=0.5477 test E[HSSIM]=0.4536 (best 0.4536)
+  step  4500: train_loss=0.5438 test E[HSSIM]=0.4528 (best 0.4537)
+  step  4500: train_loss=0.5498 test E[HSSIM]=0.4534 (best 0.4538)
+  step  2250: train_loss=0.5443 test E[HSSIM]=0.4539 (best 0.4542)
+  step  4500: train_loss=0.5426 test E[HSSIM]=0.4546 (best 0.4548)
+  step  2250: train_loss=0.5459 test E[HSSIM]=0.4543 (best 0.4546)
+  step  2750: train_loss=0.5479 test E[HSSIM]=0.4536 (best 0.4538)
+  step  4750: train_loss=0.5454 test E[HSSIM]=0.4528 (best 0.4537)
+  step  4750: train_loss=0.5456 test E[HSSIM]=0.4533 (best 0.4538)
+  step  4750: train_loss=0.5449 test E[HSSIM]=0.4545 (best 0.4548)
+  step  2000: train_loss=0.5458 test E[HSSIM]=0.4537 (best 0.4537)
+  step  3000: train_loss=0.5437 test E[HSSIM]=0.4538 (best 0.4538)
+  step  5000: train_loss=0.5443 test E[HSSIM]=0.4529 (best 0.4537)
+  step  5000: train_loss=0.5461 test E[HSSIM]=0.4531 (best 0.4538)
+  step  2500: train_loss=0.5417 test E[HSSIM]=0.4542 (best 0.4542)
+  step  5000: train_loss=0.5435 test E[HSSIM]=0.4547 (best 0.4548)
+  step  2500: train_loss=0.5425 test E[HSSIM]=0.4545 (best 0.4546)
+  step  3250: train_loss=0.5448 test E[HSSIM]=0.4536 (best 0.4538)
+  step  2250: train_loss=0.5468 test E[HSSIM]=0.4537 (best 0.4537)
+  step  5250: train_loss=0.5504 test E[HSSIM]=0.4531 (best 0.4537)
+  step  5250: train_loss=0.5460 test E[HSSIM]=0.4531 (best 0.4538)
+  step  5250: train_loss=0.5490 test E[HSSIM]=0.4547 (best 0.4548)
+  step  3500: train_loss=0.5429 test E[HSSIM]=0.4537 (best 0.4538)
+  step  5500: train_loss=0.5470 test E[HSSIM]=0.4529 (best 0.4537)
+  step  5500: train_loss=0.5478 test E[HSSIM]=0.4532 (best 0.4538)
+  step  2750: train_loss=0.5469 test E[HSSIM]=0.4543 (best 0.4543)
+  step  2750: train_loss=0.5442 test E[HSSIM]=0.4546 (best 0.4546)
+  step  5500: train_loss=0.5457 test E[HSSIM]=0.4546 (best 0.4548)
+  step  2500: train_loss=0.5462 test E[HSSIM]=0.4539 (best 0.4539)
+  step  3750: train_loss=0.5437 test E[HSSIM]=0.4538 (best 0.4538)
+  step  5750: train_loss=0.5460 test E[HSSIM]=0.4526 (best 0.4537)
+  step  5750: train_loss=0.5452 test E[HSSIM]=0.4532 (best 0.4538)
+  step  5750: train_loss=0.5449 test E[HSSIM]=0.4546 (best 0.4548)
+  step  4000: train_loss=0.5448 test E[HSSIM]=0.4538 (best 0.4538)
+  step  2750: train_loss=0.5458 test E[HSSIM]=0.4536 (best 0.4539)
+  step  6000: train_loss=0.5425 test E[HSSIM]=0.4530 (best 0.4537)
+  step  6000: train_loss=0.5499 test E[HSSIM]=0.4534 (best 0.4538)
+  step  3000: train_loss=0.5463 test E[HSSIM]=0.4546 (best 0.4546)
+  step  3000: train_loss=0.5443 test E[HSSIM]=0.4543 (best 0.4543)
+  step  6000: train_loss=0.5418 test E[HSSIM]=0.4546 (best 0.4548)
+  step  4250: train_loss=0.5466 test E[HSSIM]=0.4535 (best 0.4538)
+  step  6250: train_loss=0.5452 test E[HSSIM]=0.4533 (best 0.4537)
+  step  6250: train_loss=0.5455 test E[HSSIM]=0.4532 (best 0.4538)
+  step  6250: train_loss=0.5443 test E[HSSIM]=0.4547 (best 0.4548)
+  step  3000: train_loss=0.5474 test E[HSSIM]=0.4537 (best 0.4539)
+  step  4500: train_loss=0.5439 test E[HSSIM]=0.4536 (best 0.4538)
+  step  6500: train_loss=0.5496 test E[HSSIM]=0.4531 (best 0.4537)
+  step  3250: train_loss=0.5467 test E[HSSIM]=0.4549 (best 0.4549)
+  step  6500: train_loss=0.5430 test E[HSSIM]=0.4530 (best 0.4538)
+  step  3250: train_loss=0.5463 test E[HSSIM]=0.4546 (best 0.4546)
+  step  6500: train_loss=0.5484 test E[HSSIM]=0.4545 (best 0.4548)
+  step  4750: train_loss=0.5455 test E[HSSIM]=0.4535 (best 0.4538)
+  step  3250: train_loss=0.5478 test E[HSSIM]=0.4538 (best 0.4539)
+  step  6750: train_loss=0.5438 test E[HSSIM]=0.4532 (best 0.4537)
+  step  6750: train_loss=0.5456 test E[HSSIM]=0.4529 (best 0.4538)
+  step  6750: train_loss=0.5433 test E[HSSIM]=0.4546 (best 0.4548)
+  step  5000: train_loss=0.5443 test E[HSSIM]=0.4537 (best 0.4538)
+  step  7000: train_loss=0.5479 test E[HSSIM]=0.4533 (best 0.4537)
+  step  3500: train_loss=0.5441 test E[HSSIM]=0.4549 (best 0.4549)
+  step  3500: train_loss=0.5456 test E[HSSIM]=0.4547 (best 0.4547)
+  step  7000: train_loss=0.5462 test E[HSSIM]=0.4530 (best 0.4538)
+  step  7000: train_loss=0.5469 test E[HSSIM]=0.4548 (best 0.4548)
+  step  3500: train_loss=0.5467 test E[HSSIM]=0.4538 (best 0.4539)
+  step  5250: train_loss=0.5502 test E[HSSIM]=0.4537 (best 0.4538)
+  step  7250: train_loss=0.5468 test E[HSSIM]=0.4531 (best 0.4537)
+  step  7250: train_loss=0.5453 test E[HSSIM]=0.4532 (best 0.4538)
+  step  7250: train_loss=0.5467 test E[HSSIM]=0.4544 (best 0.4548)
+  step  5500: train_loss=0.5473 test E[HSSIM]=0.4534 (best 0.4538)
+  step  3750: train_loss=0.5448 test E[HSSIM]=0.4540 (best 0.4540)
+  step  3750: train_loss=0.5452 test E[HSSIM]=0.4547 (best 0.4549)
+  step  7500: train_loss=0.5424 test E[HSSIM]=0.4532 (best 0.4537)
+  step  3750: train_loss=0.5425 test E[HSSIM]=0.4541 (best 0.4547)
+  step  7500: train_loss=0.5496 test E[HSSIM]=0.4530 (best 0.4538)
+  step  7500: train_loss=0.5414 test E[HSSIM]=0.4545 (best 0.4548)
+  step  5750: train_loss=0.5457 test E[HSSIM]=0.4531 (best 0.4538)
+  step  7750: train_loss=0.5452 test E[HSSIM]=0.4532 (best 0.4537)
+  step  7750: train_loss=0.5411 test E[HSSIM]=0.4531 (best 0.4538)
+  step  7750: train_loss=0.5447 test E[HSSIM]=0.4544 (best 0.4548)
+  step  4000: train_loss=0.5465 test E[HSSIM]=0.4537 (best 0.4540)
+  step  6000: train_loss=0.5429 test E[HSSIM]=0.4532 (best 0.4538)
+  step  4000: train_loss=0.5481 test E[HSSIM]=0.4549 (best 0.4549)
+  step  8000: train_loss=0.5426 test E[HSSIM]=0.4532 (best 0.4537)
+  step  4000: train_loss=0.5444 test E[HSSIM]=0.4545 (best 0.4547)
+centroids_lr0.03_nb16_tv0.0_s0         test E[HSSIM]=0.4537
+  step  8000: train_loss=0.5447 test E[HSSIM]=0.4532 (best 0.4538)
+centroids_lr0.03_nb16_tv0.0_s4         test E[HSSIM]=0.4538
+  step  8000: train_loss=0.5419 test E[HSSIM]=0.4545 (best 0.4548)
+centroids_lr0.02_nb16_tv0.0_s0         test E[HSSIM]=0.4548
+  step  6250: train_loss=0.5452 test E[HSSIM]=0.4534 (best 0.4538)
+  step  4250: train_loss=0.5468 test E[HSSIM]=0.4537 (best 0.4540)
+  step  6500: train_loss=0.5503 test E[HSSIM]=0.4534 (best 0.4538)
+  step  4250: train_loss=0.5460 test E[HSSIM]=0.4547 (best 0.4549)
+  step  4250: train_loss=0.5457 test E[HSSIM]=0.4545 (best 0.4547)
+  step  4500: train_loss=0.5462 test E[HSSIM]=0.4537 (best 0.4540)
+  step  6750: train_loss=0.5444 test E[HSSIM]=0.4531 (best 0.4538)
+  step  7000: train_loss=0.5477 test E[HSSIM]=0.4534 (best 0.4538)
+  step  4750: train_loss=0.5502 test E[HSSIM]=0.4536 (best 0.4540)
+  step  4500: train_loss=0.5398 test E[HSSIM]=0.4548 (best 0.4549)
+  step  4500: train_loss=0.5453 test E[HSSIM]=0.4546 (best 0.4547)
+  step  7250: train_loss=0.5469 test E[HSSIM]=0.4533 (best 0.4538)
+  step  5000: train_loss=0.5474 test E[HSSIM]=0.4535 (best 0.4540)
+  step  7500: train_loss=0.5427 test E[HSSIM]=0.4535 (best 0.4538)
+  step  4750: train_loss=0.5438 test E[HSSIM]=0.4548 (best 0.4549)
+  step  4750: train_loss=0.5452 test E[HSSIM]=0.4545 (best 0.4547)
+  step  7750: train_loss=0.5457 test E[HSSIM]=0.4531 (best 0.4538)
+  step  5250: train_loss=0.5493 test E[HSSIM]=0.4534 (best 0.4540)
+  step  8000: train_loss=0.5434 test E[HSSIM]=0.4534 (best 0.4538)
+  step  5000: train_loss=0.5440 test E[HSSIM]=0.4548 (best 0.4549)
+  step  5500: train_loss=0.5446 test E[HSSIM]=0.4536 (best 0.4540)
+  step  5000: train_loss=0.5447 test E[HSSIM]=0.4545 (best 0.4547)
+  step  5750: train_loss=0.5470 test E[HSSIM]=0.4534 (best 0.4540)
+  step  5250: train_loss=0.5438 test E[HSSIM]=0.4548 (best 0.4549)
+  step  5250: train_loss=0.5450 test E[HSSIM]=0.4548 (best 0.4548)
+  step  6000: train_loss=0.5483 test E[HSSIM]=0.4537 (best 0.4540)
+  step  5500: train_loss=0.5453 test E[HSSIM]=0.4547 (best 0.4549)
+  step  5500: train_loss=0.5457 test E[HSSIM]=0.4545 (best 0.4548)
+  step  6250: train_loss=0.5438 test E[HSSIM]=0.4536 (best 0.4540)
+  step  5750: train_loss=0.5429 test E[HSSIM]=0.4548 (best 0.4549)
+  step  6500: train_loss=0.5460 test E[HSSIM]=0.4539 (best 0.4540)
+  step  5750: train_loss=0.5439 test E[HSSIM]=0.4545 (best 0.4548)
+  step  6750: train_loss=0.5482 test E[HSSIM]=0.4533 (best 0.4540)
+  step  6000: train_loss=0.5485 test E[HSSIM]=0.4547 (best 0.4549)
+  step  6000: train_loss=0.5455 test E[HSSIM]=0.4546 (best 0.4548)
+Task's current input(s) ["in-01KWJAAZXZZPG7TQZ65XW3VW7G:1783026253760-0"] cancelled because: Task's current input in-01KWJAAZXZZPG7TQZ65XW3VW7G:1783026253760-0 hit its timeout of 3600s
+[modal-client] 2026-07-02T22:14:56+0000 Received a cancellation signal while processing input ('in-01KWJAAZXZZPG7TQZ65XW3VW7G:1783026253760-0',)
+[modal-client] 2026-07-02T22:14:56+0000 Successfully canceled input ('in-01KWJAAZXZZPG7TQZ65XW3VW7G:1783026253760-0',)
+Stopping app - uncaught exception raised locally: FunctionTimeoutError("Task's current input in-01KWJAAZXZZPG7TQZ65XW3VW7G:1783026253760-0 hit its timeout of 3600s").
+Runner terminated.
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/modal_ │
+│ floor.py:78 in main                                                          │
+│                                                                              │
+│   77 │   results = []                                                        │
+│ ❱ 78 │   for name, fbytes, m, hist in train_cfg.starmap(args):               │
+│   79 │   │   if m < 0 or not fbytes:                                         │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:839 in __iter__             │
+│                                                                              │
+│    838 │   │   │   with Runner() as runner:                                  │
+│ ❱  839 │   │   │   │   yield from run_async_gen(runner, self._async_iterable │
+│    840 │   │   except NestedEventLoops:                                      │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:917 in run_async_gen        │
+│                                                                              │
+│    916 │   │   │   else:                                                     │
+│ ❱  917 │   │   │   │   next_yield = runner.run(gen.asend(next_send))  # type │
+│    918 │   │   except KeyboardInterrupt as e:                                │
+│                                                                              │
+│ /Users/michael/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib │
+│ /python3.12/asyncio/base_events.py:691 in run_until_complete                 │
+│                                                                              │
+│    690 │   │                                                                 │
+│ ❱  691 │   │   return future.result()                                        │
+│    692                                                                       │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:749 in asend                │
+│                                                                              │
+│    748 │   │   self.iterated = True                                          │
+│ ❱  749 │   │   return await self.gen.asend(value)                            │
+│    750                                                                       │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/parallel_map.py:1057 in _starmap_async            │
+│                                                                              │
+│   1056 │   _maybe_warn_about_wrap_exceptions("starmap.aio", wrap_returned_ex │
+│ ❱ 1057 │   async for output in _map_helper(                                  │
+│   1058 │   │   self,                                                         │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/parallel_map.py:1009 in _map_helper               │
+│                                                                              │
+│   1008 │   ) as map_output_stream:                                           │
+│ ❱ 1009 │   │   async for output in map_output_stream:                        │
+│   1010 │   │   │   yield output                                              │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1091 in async_merge         │
+│                                                                              │
+│   1090 │   │   │   │   │   assert_type(item, ExceptionWrapper)               │
+│ ❱ 1091 │   │   │   │   │   raise item.value                                  │
+│   1092                                                                       │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1070 in producer            │
+│                                                                              │
+│   1069 │   │   │   async with aclosing(generator) as stream:                 │
+│ ❱ 1070 │   │   │   │   async for item in stream:                             │
+│   1071 │   │   │   │   │   await queue.put(ValueWrapper(item))               │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_object.py:55 in wrapped                          │
+│                                                                              │
+│    54 │   │   async with aclosing(method(self, *args, **kwargs)) as stream:  │
+│ ❱  55 │   │   │   async for item in stream:                                  │
+│    56 │   │   │   │   yield item                                             │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_functions.py:1650 in _map                        │
+│                                                                              │
+│   1649 │   │   │   ) as stream:                                              │
+│ ❱ 1650 │   │   │   │   async for item in stream:                             │
+│   1651 │   │   │   │   │   yield item                                        │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/parallel_map.py:965 in _map_invocation_inputplane │
+│                                                                              │
+│    964 │   ) as merged:                                                      │
+│ ❱  965 │   │   async for maybe_output in merged:                             │
+│    966 │   │   │   if maybe_output is not None:  # ignore None sentinels     │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1091 in async_merge         │
+│                                                                              │
+│   1090 │   │   │   │   │   assert_type(item, ExceptionWrapper)               │
+│ ❱ 1091 │   │   │   │   │   raise item.value                                  │
+│   1092                                                                       │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1070 in producer            │
+│                                                                              │
+│   1069 │   │   │   async with aclosing(generator) as stream:                 │
+│ ❱ 1070 │   │   │   │   async for item in stream:                             │
+│   1071 │   │   │   │   │   await queue.put(ValueWrapper(item))               │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/parallel_map.py:921 in poll_outputs               │
+│                                                                              │
+│    920 │   │   ) as streamer:                                                │
+│ ❱  921 │   │   │   async for idx, output in streamer:                        │
+│    922 │   │   │   │   if not order_outputs:                                 │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1220 in async_map_ordered   │
+│                                                                              │
+│   1219 │   async with aclosing(async_map(async_zip(counter(), input_generato │
+│ ❱ 1220 │   │   async for output_idx, output_item in stream:                  │
+│   1221 │   │   │   buffer[output_idx] = output_item                          │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1196 in async_map           │
+│                                                                              │
+│   1195 │   ) as stream:                                                      │
+│ ❱ 1196 │   │   async for item in stream:                                     │
+│   1197 │   │   │   yield item                                                │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1091 in async_merge         │
+│                                                                              │
+│   1090 │   │   │   │   │   assert_type(item, ExceptionWrapper)               │
+│ ❱ 1091 │   │   │   │   │   raise item.value                                  │
+│   1092                                                                       │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1070 in producer            │
+│                                                                              │
+│   1069 │   │   │   async with aclosing(generator) as stream:                 │
+│ ❱ 1070 │   │   │   │   async for item in stream:                             │
+│   1071 │   │   │   │   │   await queue.put(ValueWrapper(item))               │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1185 in worker              │
+│                                                                              │
+│   1184 │   │   │   if isinstance(item, ValueWrapper):                        │
+│ ❱ 1185 │   │   │   │   res = await prevent_cancellation_abortion(async_mappe │
+│   1186 │   │   │   │   yield res                                             │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1150 in                     │
+│ prevent_cancellation_abortion                                                │
+│                                                                              │
+│   1149 │   try:                                                              │
+│ ❱ 1150 │   │   return await asyncio.shield(t)                                │
+│   1151 │   except asyncio.CancelledError:                                    │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/async_utils.py:1209 in mapper_func_wrapper │
+│                                                                              │
+│   1208 │   async def mapper_func_wrapper(tup: tuple[int, T]) -> tuple[int, V │
+│ ❱ 1209 │   │   return (tup[0], await async_mapper_func(tup[1]))              │
+│   1210                                                                       │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/parallel_map.py:910 in fetch_output               │
+│                                                                              │
+│    909 │   │   │   else:                                                     │
+│ ❱  910 │   │   │   │   raise e                                               │
+│    911 │   │   return (item.idx, output)                                     │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/parallel_map.py:905 in fetch_output               │
+│                                                                              │
+│    904 │   │   try:                                                          │
+│ ❱  905 │   │   │   output = await _process_result(item.result, item.data_for │
+│    906 │   │   except Exception as e:                                        │
+│                                                                              │
+│ /Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/.venv/lib/pyth │
+│ on3.12/site-packages/modal/_utils/function_utils.py:510 in _process_result   │
+│                                                                              │
+│   509 │   if result.status == api_pb2.GenericResult.GENERIC_STATUS_TIMEOUT:  │
+│ ❱ 510 │   │   raise FunctionTimeoutError(result.exception)                   │
+│   511 │   elif result.status == api_pb2.GenericResult.GENERIC_STATUS_INTERNA │
+╰──────────────────────────────────────────────────────────────────────────────╯
+FunctionTimeoutError: Task's current input 
+in-01KWJAAZXZZPG7TQZ65XW3VW7G:1783026253760-0 hit its timeout of 3600s

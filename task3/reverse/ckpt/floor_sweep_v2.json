@@ -1,0 +1,230 @@
+[
+  {
+    "tag": "centroids_lr0.03_nb4_tv0.0_s0",
+    "test_hssim": 0.4511384963989258,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.03_nb4_tv0.0_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.45063313841819763
+      ],
+      [
+        3750,
+        0.4510236084461212
+      ],
+      [
+        4000,
+        0.4507948160171509
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb8_tv0.0_s3",
+    "test_hssim": 0.45061933994293213,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb8_tv0.0_s3.pt",
+    "final_hist": [
+      [
+        3500,
+        0.44990894198417664
+      ],
+      [
+        3750,
+        0.45019859075546265
+      ],
+      [
+        4000,
+        0.45019832253456116
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb8_tv0.003_s1",
+    "test_hssim": 0.4500328302383423,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb8_tv0.003_s1.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4499841630458832
+      ],
+      [
+        3750,
+        0.44988957047462463
+      ],
+      [
+        4000,
+        0.4500328302383423
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb8_tv0.0_s0",
+    "test_hssim": 0.4498288333415985,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb8_tv0.0_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4494243860244751
+      ],
+      [
+        3750,
+        0.4494854211807251
+      ],
+      [
+        4000,
+        0.4498288333415985
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb4_tv0.01_s0",
+    "test_hssim": 0.44797784090042114,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb4_tv0.01_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4471636414527893
+      ],
+      [
+        3750,
+        0.44782140851020813
+      ],
+      [
+        4000,
+        0.4475135803222656
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb4_tv0.003_s0",
+    "test_hssim": 0.44779905676841736,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb4_tv0.003_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.446918785572052
+      ],
+      [
+        3750,
+        0.4471433162689209
+      ],
+      [
+        4000,
+        0.4472981095314026
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb4_tv0.0_s0",
+    "test_hssim": 0.44779133796691895,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb4_tv0.0_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4473878741264343
+      ],
+      [
+        3750,
+        0.4472230076789856
+      ],
+      [
+        4000,
+        0.4469447135925293
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb4_tv0.0_s2",
+    "test_hssim": 0.44723427295684814,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb4_tv0.0_s2.pt",
+    "final_hist": [
+      [
+        3500,
+        0.44677573442459106
+      ],
+      [
+        3750,
+        0.4470002055168152
+      ],
+      [
+        4000,
+        0.44688913226127625
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.05_nb4_tv0.0_s1",
+    "test_hssim": 0.4470321536064148,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.05_nb4_tv0.0_s1.pt",
+    "final_hist": [
+      [
+        3500,
+        0.44644689559936523
+      ],
+      [
+        3750,
+        0.4464322328567505
+      ],
+      [
+        4000,
+        0.4464469254016876
+      ]
+    ]
+  },
+  {
+    "tag": "random_lr0.05_nb4_tv0.0_s0",
+    "test_hssim": 0.44670963287353516,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_random_lr0.05_nb4_tv0.0_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4462859034538269
+      ],
+      [
+        3750,
+        0.44670963287353516
+      ],
+      [
+        4000,
+        0.44626584649086
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.08_nb8_tv0.0_s0",
+    "test_hssim": 0.4466453194618225,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.08_nb8_tv0.0_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4463146924972534
+      ],
+      [
+        3750,
+        0.44619959592819214
+      ],
+      [
+        4000,
+        0.44623425602912903
+      ]
+    ]
+  },
+  {
+    "tag": "centroids_lr0.1_nb4_tv0.0_s0",
+    "test_hssim": 0.4391937255859375,
+    "path": "/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/reverse/ckpt/learned_floor_centroids_lr0.1_nb4_tv0.0_s0.pt",
+    "final_hist": [
+      [
+        3500,
+        0.4386064410209656
+      ],
+      [
+        3750,
+        0.4388129711151123
+      ],
+      [
+        4000,
+        0.4386943578720093
+      ]
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+model1: raw=0.050  REFINER=0.484  best_classical=tvc0.5=0.296  REF+lightTV=0.477
+model4: raw=0.051  REFINER=0.517  best_classical=tvc0.5=0.311  REF+lightTV=0.511
+model5: raw=0.028  REFINER=0.421  best_classical=tvc0.35=0.244  REF+lightTV=0.416
+model6: raw=0.020  REFINER=0.391  best_classical=tvc0.5=0.208  REF+lightTV=0.386
+model8: raw=0.020  REFINER=0.372  best_classical=tvc0.35=0.212  REF+lightTV=0.367
+model10: raw=0.045  REFINER=0.410  best_classical=tvc0.5=0.269  REF+lightTV=0.404
+model12: raw=0.420  REFINER=0.461  best_classical=wav_bayes=0.419  REF+lightTV=0.452
+
+model         raw   REFINER  gauss0.8  gauss1.2  gauss1.6   median3    tvc0.1    tvc0.2   tvc0.35    tvc0.5      tvb3      tvb6   bilat.1   bilat.2    nlm1.0    nlm1.6 wav_bayes  wav_visu REF+tvc0.
+model1      0.050     0.484     0.184     0.253     0.291     0.143     0.111     0.228     0.288     0.296     0.215     0.137     0.070     0.119       nan       nan     0.240     0.224     0.477
+model4      0.051     0.517     0.191     0.264     0.303     0.148     0.110     0.227     0.303     0.311     0.220     0.137     0.069     0.117       nan       nan     0.246     0.230     0.511
+model5      0.028     0.421     0.119     0.178     0.219     0.083     0.060     0.134     0.244     0.225     0.137     0.078     0.035     0.067       nan       nan     0.201     0.199     0.416
+model6      0.020     0.391     0.094     0.146     0.186     0.057     0.042     0.097     0.194     0.208     0.104     0.055     0.024     0.046       nan       nan     0.186     0.186     0.386
+model8      0.020     0.372     0.094     0.148     0.187     0.059     0.043     0.102     0.212     0.203     0.107     0.057     0.024     0.049       nan       nan     0.187     0.187     0.367
+model10     0.045     0.410     0.157     0.215     0.248     0.121     0.114     0.228     0.255     0.269     0.201     0.133     0.078     0.141       nan       nan     0.221     0.214     0.404
+model12     0.420     0.461     0.413     0.401     0.387     0.408     0.401     0.382     0.359     0.341     0.390     0.403     0.353     0.289       nan       nan     0.419     0.398     0.452

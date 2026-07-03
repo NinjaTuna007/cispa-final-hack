@@ -1,0 +1,81 @@
+{
+  "model1": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.446,
+    "locked": false,
+    "note": "est from sum constraint (SumA=4.98); learned-refined ~0.42-0.52"
+  },
+  "model2": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.417,
+    "locked": false,
+    "note": "(A2+A7=1.09-0.256=0.834 -> ~0.42 each; learned)"
+  },
+  "model3": {
+    "source": "recon:FLOOR-hack (diverse learned faces) \u2014 beats lossy 8x8 recovery",
+    "real_ssim": 0.315,
+    "locked": true,
+    "note": "submission #441: model3 recovery 0.256 < floor. Replaced with diverse floor -> 0.315. Full score 0.4150->0.4199 (+0.0048). NEW BEST."
+  },
+  "model4": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.52,
+    "locked": true,
+    "note": "blackout probe #188: base 0.3995 -> 0.3567; A4=12*0.0428+0.01=0.524. Near offline ceiling (0.532). LOCK IN."
+  },
+  "model5": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.446,
+    "locked": false,
+    "note": "est from sum constraint (SumA=4.98); learned-refined ~0.42-0.52"
+  },
+  "model6": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.446,
+    "locked": false,
+    "note": "est from sum constraint (SumA=4.98); learned-refined ~0.42-0.52"
+  },
+  "model7": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.417,
+    "locked": false
+  },
+  "model8": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.446,
+    "locked": false,
+    "note": "est from sum constraint (SumA=4.98); learned-refined ~0.42-0.52"
+  },
+  "model9": {
+    "source": "reverse:diverse ViT floor from learned faces (#178)",
+    "real_ssim": 0.348,
+    "locked": false,
+    "note": "blackout_vits #383: 0.4150->0.3586; A9+A11=12*0.0564+0.02=0.697 -> ~0.35 each. Better than celeba proxy (0.29) = identity overlap. Floor already strong."
+  },
+  "model10": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.446,
+    "locked": false,
+    "note": "est from sum constraint (SumA=4.98); learned-refined ~0.42-0.52"
+  },
+  "model11": {
+    "source": "reverse:diverse ViT floor from learned faces (#178)",
+    "real_ssim": 0.348,
+    "locked": false,
+    "note": "blackout_vits #383: 0.4150->0.3586; A9+A11=12*0.0564+0.02=0.697 -> ~0.35 each. Better than celeba proxy (0.29) = identity overlap. Floor already strong."
+  },
+  "model12": {
+    "source": "reverse:learned-refiner (0.4150 ensemble)",
+    "real_ssim": 0.446,
+    "locked": false,
+    "note": "est from sum constraint (SumA=4.98); learned-refined ~0.42-0.52"
+  },
+  "_base": {
+    "file": "recon/champions (0.4199)",
+    "score": 0.4199,
+    "note": "reverse 0.4150 ensemble + model3 floor-hack"
+  },
+  "_downsampled_group": {
+    "note": "blackout_downsampled #390: 0.4150->0.3267; A2+A3+A7=12*0.0883+0.03=1.09 (~0.36 avg). Likely 2,7~0.40 (learned), 3~0.29 (V7)."
+  }
+}

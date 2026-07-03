@@ -1,0 +1,2 @@
+  init=centroids test E[HSSIM]=0.3946
+  step     1: train_loss=0.6033 test E[HSSIM]=0.3987 (best 0.3987)

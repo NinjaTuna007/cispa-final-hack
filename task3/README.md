@@ -10,7 +10,8 @@ Strategy log lives in [`APPROACHES.md`](APPROACHES.md).
 | Item | What |
 |---|---|
 | `task.md` | Definitive task brief + verified model/dataset intel + attack plan |
-| `APPROACHES.md` | Running log of reconstruction approaches |
+| `APPROACHES.md` | Strategy playbook — how to attack each model (forward-looking) |
+| `SUBMISSIONS.md` | Submission log + lessons learned + current status (**start here to take over**) |
 | `recon/inspect_data.py` | Dumps per-model architecture + gradient stats |
 | `recon/analytic_mlp.py` | Validated analytic reconstruction for the 4 MLP models → `partial_submission_mlp.pt` |
 | `dataset/` | `task_template.py` + `submission_template.py` + `requirements.txt` (committed); models/gradients gitignored (~1.3 GB) — re-pull per `task.md` |

@@ -12,12 +12,16 @@
 
 ## Current status
 
-- **Best public score: 0.9216** (`submission_v11.npz` = `submission_best.npz`).
-  Trajectory 0.3277 → … → 0.9194 → 0.9199 → **0.9216**. The blind lottery found
-  the last two gains, both in the **G→N block**: v10 = v9 (EVA-02 N→M) + G→N
-  variant "A" (L_A 6.81) = 0.9199; v11 = + G→N variant "B" (L_A 7.08, q 0.9958)
-  = 0.9216. **G→N sweet spot is L_A ≈ 7** (higher than the earlier aggressive
-  L_A 10 or moderate 6.8). Ceiling (all 6 blocks 100% flip) ≈ 0.993.
+- **Best public score: 0.9588** (`submission_v12.npz`) — **crossed 0.95!**
+  Trajectory 0.3277 → … → 0.9216 → **0.9588** (+0.037, huge jump). The breakthrough:
+  **G→M via a NATURAL self-residual** — set `x' = x + α·(x − A(x))` (amplify the
+  image's OWN reconstruction residual). This pushes off the decoder manifold
+  *along the image's own direction*, so L_A rises to ~6.5 (Stage-1 reads "real")
+  WHILE the token likelihood / membership Δ stays high (~40, member) — breaking
+  the L_A↔Δ conflict that capped the optimized G→M attack at ~80%. A natural
+  residual transfers to the real Stage-1 far better than an optimized adversarial
+  one. (`attack_g_residual` mode='self', α=2.0.) NOTE: the G→N *bank*-residual
+  FAILED (0.8689) — its L_A was too low; G→N still uses the optimized gnB.
 - **Upload gotcha:** the leaderboard POST needs a **large connect timeout**
   (`lsubmit.py` uses 600 s) — a small connect timeout (10 s) makes a slow 270 MB
   body-send trip the connect timer and abort (~10 s), which masquerades as

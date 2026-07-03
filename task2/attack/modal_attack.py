@@ -772,6 +772,72 @@ def attack_gm_preserve(steps: int = 300, lr: float = 0.02, eps: float = 0.10,
 
 
 @app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
+def attack_g_residual(direction: str, mode: str = "self", alpha: float = 1.0,
+                      out_tag: str = "", batch: int = 60, refine_steps: int = 0,
+                      lr: float = 0.01, eps: float = 0.06, temp: float = 0.7,
+                      delta_lo: float = 28.0, w_delta: float = 6.0, n_limit: int = 300):
+    """G-> attack using a NATURAL reconstruction residual (the off-manifold signature
+    real images actually carry) instead of an optimized adversarial perturbation —
+    hypothesis: transfers better to the real Stage-1.
+      mode='self': x' = x + alpha*(x - A(x))   (amplify the image's own residual)
+      mode='bank': x' = x + alpha*r_real        (add a real M/N image's residual)
+    direction 'gn' just injects (off-manifold lowers Delta -> non-member). 'gm' then
+    runs refine_steps of PGD to pull Delta back up (member) while holding the residual.
+    Saves attack_{direction}res_{out_tag}600.npy."""
+    import torch, numpy as np
+    dev = "cuda"
+    tok, rar = _load_models(dev)
+    refs = _load_refs()
+    classes = torch.tensor(_read_clf()[600:900], device=dev)
+    result = np.empty((300, IMG, IMG, 3), np.uint8)
+    # real residual bank (M and N images): r_i = x_i - A(x_i)
+    if mode == "bank":
+        rres = np.empty((600, 3, IMG, IMG), np.float32)
+        for i in range(0, 600, 60):
+            x = torch.from_numpy(refs[i:i+60]).float().div(255).permute(0,3,1,2).to(dev)
+            with torch.no_grad():
+                _, t0, _ = tok.quantize(tok.encoder(x))
+                ax = torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(t0)),0,1)
+            rres[i:i+60] = (x-ax).cpu().numpy()
+    for bi in range(0, n_limit, batch):
+        x0 = torch.from_numpy(refs[600+bi:600+bi+batch]).float().div(255).permute(0,3,1,2).to(dev)
+        cls = classes[bi:bi+batch]
+        with torch.no_grad():
+            _, t0, _ = tok.quantize(tok.encoder(x0))
+            ax0 = torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(t0)),0,1)
+            if mode == "self":
+                r = x0 - ax0
+            else:
+                idx = [(600+bi+k) % 600 for k in range(x0.shape[0])]
+                r = torch.from_numpy(rres[idx]).to(dev)
+            xadv = torch.clamp(x0 + alpha*r, 0, 1)
+        if refine_steps > 0 and direction == "gm":
+            delta = (xadv - x0).clone().detach().requires_grad_(True)
+            opt = torch.optim.Adam([delta], lr=lr)
+            for _ in range(refine_steps):
+                opt.zero_grad()
+                xc = torch.clamp(x0+delta,0,1)
+                soft, hard = tok.quantize.get_soft_code(tok.encoder(xc), temp=temp)
+                emb = _ste_image_embeds(rar, soft, hard)
+                d_exp,_,_ = _delta(rar, emb, soft, cls, hard, expected=True)
+                loss = (w_delta*torch.relu(delta_lo - d_exp)).mean()
+                loss.backward(); opt.step()
+            with torch.no_grad(): xadv = torch.clamp(x0+delta,0,1)
+        with torch.no_grad():
+            result[bi:bi+batch] = (xadv.clamp(0,1)*255).round().to(torch.uint8).permute(0,2,3,1).cpu().numpy()
+            lrec,lq,rho = _stage1_signals(tok, xadv)
+            s,h,_ = _encode_soft(tok, xadv, temp=temp)
+            d,_,_ = _delta(rar, rar.embeddings(h), s, cls, h, expected=False)
+            print(f"  [{direction} {mode} a={alpha} @{bi}] L_A {(rho*lq).mean():.2f} "
+                  f"L_Rec {lrec.mean():.4f} Delta {d.mean():.0f} q {1-_mse01(xadv,x0).mean().item():.4f}")
+    if n_limit < 300:
+        print("  [PROBE]"); return "probe"
+    fn = f"/out/attack_{direction}res_{out_tag}600.npy"
+    np.save(fn, result); out_vol.commit()
+    return fn
+
+
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
 def attack_to_g(src_lo: int, steps: int = 200, lr: float = 0.01, eps: float = 0.10,
                 target_lrec: float = 0.008, w_rec: float = 300.0, temp: float = 0.7,
                 batch: int = 50, out_tag: str = "", n_limit: int = 300):

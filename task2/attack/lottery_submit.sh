@@ -7,16 +7,22 @@ cd "$(dirname "$0")/.." || exit 1        # task2/
 LOCK=/tmp/mgi_lottery.lock
 LASTF=/tmp/mgi_last_submit_epoch
 LOG=attack/lottery_log.txt
-BEST=0.9216
+BEST=0.9588
 MAXWAIT=1200
 
 NOW=$(date +%s); LAST=$(cat "$LASTF" 2>/dev/null || echo 0); ELAPSED=$(( NOW-LAST ))
 OVERDUE=0; [ "$ELAPSED" -ge "$MAXWAIT" ] && OVERDUE=1
 
-if [ -f "$LOCK" ] && kill -0 "$(cat "$LOCK" 2>/dev/null)" 2>/dev/null; then
-  echo "$(date '+%H:%M') SKIP (submission in flight)"; exit 0
+# atomic lock via mkdir (no TOCTOU race). Steal if the holder pid is dead.
+LOCKD="$LOCK.d"
+if ! mkdir "$LOCKD" 2>/dev/null; then
+  HP=$(cat "$LOCKD/pid" 2>/dev/null)
+  if [ -n "$HP" ] && kill -0 "$HP" 2>/dev/null; then
+    echo "$(date '+%H:%M') SKIP (submission $HP in flight)"; exit 0
+  fi
+  rm -rf "$LOCKD"; mkdir "$LOCKD" 2>/dev/null || { echo "$(date '+%H:%M') SKIP (lock race)"; exit 0; }
 fi
-echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
+echo $$ > "$LOCKD/pid"; trap 'rm -rf "$LOCKD"' EXIT
 
 # pick next untested candidate (N->M variants first = highest EV)
 CAND=""

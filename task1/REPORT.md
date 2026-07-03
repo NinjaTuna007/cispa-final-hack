@@ -1,11 +1,17 @@
 # SeeWeedZ — Task 1: Text Watermark Localization
 ## Technical report · CISPA European Championship Finals · 2026-07-03
 
-**Standing at time of writing (08:30, 90 min before close):** Task 1 public
-**0.4893 — rank 1** (own score, leader). Overall **rank 1**. Trajectory over
-~20 hours: **0.1474 → 0.4893** public TPR@0.1%FPR, 88 accepted submissions
-from the main pipeline, 4 model generations, 2 humans + a relay of coding
-agents + a JURECA A100 reservation.
+**Final standing (submissions close 10:00):** Task 1 public **0.4899 —
+rank 1** (id 2430, "peaks" blend, landed 09:42). Trajectory over ~21 hours:
+**0.1474 → 0.4899** public TPR@0.1%FPR, 90+ accepted submissions, 4 model
+generations, 3 humans + a relay of coding agents + a JURECA A100 reservation.
+
+**The final submission is the whole team in one file:** a z-blend of
+(a) Ankit's "union-B" (rank-mean 0.54·v9 + 0.36·blend8 + 0.10·fable, public
+0.4893) and (b) our vE-heavy trio (6·vE + 3·blend8 + 1·member-0.4879, public
+0.4891) — two decorrelated peaks sharing only the blend8 backbone. It was
+predicted to land at 0.492–0.496 by Ankit's pre-registered theory (below);
+it landed at 0.4899.
 
 ---
 
@@ -121,14 +127,123 @@ LLR+CNN line and a LightGBM fusion line) through a shared
   zero-downside submission policy (server keeps best-per-team); both-splits
   gating for members; kill-list maintenance so no idea was retried twice.
 
-## 6. Where the remaining headroom is
+## 6. The model, in full — why an HMM, then an HSMM
+
+**Why a sequence model at all.** A watermark decision is *not* a per-token
+decision. A single token being "green" or having a high PRF value happens by
+chance constantly (γ=0.25 means a quarter of clean tokens are green); what
+identifies a watermark is that suspicious tokens arrive in *contiguous runs*,
+because the generator switched watermarking on for a span and off again. Our
+first-generation detectors encoded that with sliding windows — average the
+per-token statistic over ±22 tokens. Windows have two structural flaws we
+measured directly: (1) they smear evidence across span boundaries, creating a
+"halo" of false positives on the clean tokens adjacent to every real span
+(86% of our validation false positives sat within 10 tokens of a true
+boundary), and (2) a fixed window size is wrong for every span length except
+one. The audit that changed our direction showed a third flaw: combining
+per-family window scores by max/hinge rules couldn't harvest weak families
+at all — KGW and Unigram sat at *zero* recall while representing ~45% of the
+watermarked mass.
+
+**The HMM.** The principled version of "suspicious tokens arrive in runs" is
+a hidden Markov model. Five hidden states — {clean, gumbel, textseal, kgw,
+unigram} — with transition probabilities encoding how often spans start and
+how long they last. Each token emits, per state, a **log-likelihood ratio**:
+how much more probable is this token's evidence under that watermark than
+under clean text? The emissions are where all the domain knowledge lives:
+
+- *Gumbel/TextSeal:* the PRF value r of the observed token, pushed through
+  its exact null CDF (the PRF is reimplemented bit-exactly against the
+  official repos, so under clean text the transformed value is uniform by
+  construction). Watermarked densities are small empirical histograms.
+  TextSeal is a two-key mixture, since either key may have produced a token.
+- *KGW/Unigram:* Bernoulli green-bit ratios with empirically fitted rates.
+- Everything is conditioned on the **generator's own probability of the
+  observed token** (7 quantile bins, extracted by teacher-forcing the true
+  Qwen2.5-7B on the cluster) — a near-deterministic token cannot carry
+  watermark signal, and the model must know that per token.
+- Tokens that carry no independent evidence (repeated n-grams, dedup) emit
+  a ratio of exactly 1 — the **forward–backward algorithm** then lets their
+  neighbors decide, which is the principled replacement for windowing.
+
+The output per token is the posterior **log-odds** of being in any
+watermarked state (log-odds, not probability — probabilities saturate at 1.0
+inside confident spans and destroy the fine ranking that a TPR@0.1%FPR
+metric needs). This one architectural change — windows → HMM — was worth
++0.08 public on its own, because it was the first model able to pool
+evidence across a whole span *and* the first able to express all four
+families in one calibrated score.
+
+**The HSMM ("menu-HSMM").** A vanilla HMM has geometric span durations:
+each watermarked token continues the span with fixed probability, so span
+lengths are memoryless. The data said otherwise: **94% of all 792 labeled
+spans have exactly one of seven lengths {24, 31, 47, 63, 95, 159, 320}** —
+the generator drew durations from a menu. A hidden *semi*-Markov model makes
+duration an explicit random variable: instead of walking token by token, the
+model proposes whole blocks — "a gumbel span of exactly 95 tokens starts
+here" — and scores the entire block's summed evidence at once, weighted by
+the menu prior. That is a matched filter. Its two consequences were exactly
+the two window flaws: boundaries snap to the block edges (the halo pool
+died), and every span is evaluated at its own true scale. We also encoded a
+second dataset regularity the same way: documents carry 0–6 spans with a
+fixed empirical histogram, expressed as a count-augmented state space whose
+terminal weights are the count prior — so a document where five spans are
+obvious lends belief to a marginal sixth. The menu-HSMM alone jumped a
+single model from public 0.3914 to 0.4195, our largest single-model step.
+
+**Why blends, and what they actually do.** Every model in this report ranks
+1.39M test tokens; the metric only cares about the top ~1,400 of the clean
+ones (0.1% FPR). Two models of similar quality but different *errors* —
+different emissions, different families of mistakes — disagree precisely in
+that tail. z-normalizing each model's scores (so they share a scale) and
+averaging manufactures a **consensus tail**: a clean token needs to fool
+*both* models to stay in the top 1,400, while genuinely watermarked tokens
+survive the average. Measured on the board: blending two ~0.99-correlated
+variants of the same family is worth nothing (we mapped that plateau
+exhaustively), while the first cross-family blend (Ankit's v9 × our blend8,
+rank correlation 0.92, top-tail Jaccard 0.07) was worth **+0.016** — the
+largest single ensembling gain of the night. Each further decorrelated
+ingredient added a one-time, concave, smaller gain (+0.0014 for fable at
+its optimal 10% dose; doses do not stack). Our final submission is the
+logical endpoint: the two most decorrelated high peaks the team possessed,
+blended 1:1.
+
+## 7. A theory of the task (synthesis with A. Grover's Theory.md)
+
+Ankit's pre-registered `Theory.md` (written before the final submissions,
+archived in `task1/solution/strategies/friends/ankit/`) organizes the whole
+effort into three layers, all of which our logs independently confirm:
+
+1. **Signal physics — evidence is entropy-bounded.** A watermark can only
+   bias tokens the generator actually chose. ~25% of watermarked mass sits
+   at p≈1 (both teams measured this independently) and is irreducibly
+   unrecallable; single-family ceilings follow (~0.47–0.48 public).
+2. **Aggregation — structure priors did the heavy lifting.** Every large
+   jump (+0.08 HMM, +0.06 p-conditioning, +0.06 7B, +0.03 menu) came from
+   *how evidence is pooled*, never from new per-token signal. Both teams'
+   best members converged to ρ=0.92 — different emissions, same information.
+3. **Ensemble geometry — decorrelation × dose.** Cross-family blends
+   manufacture a consensus tail (28% of the winning blend's top-tail tokens
+   were in *neither* component's tail); gains are one-time and concave in
+   dose; within-family reshuffles (ρ≥0.998) are worthless.
+
+The theory's headline prediction — "ensemble ceiling from all known assets
+≈ 0.492–0.496" — was made before our final three submissions. The peaks
+blend landed at **0.4899**, inside the band. Its companion predictions (that
+±0.005 deltas cannot be resolved with 180 labeled documents, and that more
+expressive learned sequence models lose at this label budget) match our
+GBM/LSTM negative results exactly.
+
+## 8. Where the remaining headroom is
 
 ~25% of watermarked tokens sit at generator probability ≈ 1, where sampling
 had no freedom and **no watermark signal was ever embedded** — recall there
-is information-theoretically unavailable. Between our 0.4893 and that
-ceiling the gap is mostly low-signal short spans; the levers we'd try with
-another day: cross-team stacking with proper out-of-fold calibration, and
-per-span (rather than per-token) evidence sharing across the four families.
+is information-theoretically unavailable. Per the theory above, the only
+route past ~0.50 is synthetic supervision (generating labeled data with the
+disclosed keys on GPUs to learn residual structure) — estimated at several
+hours of high-risk work that the clock did not allow. Between 0.4899 and
+the entropy ceiling: low-signal short spans and per-span (rather than
+per-token) evidence sharing across families. Next time.
 
 ---
 

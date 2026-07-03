@@ -1,0 +1,11 @@
+*.npz
+*.npy
+*.log
+*.tar.gz
+argmax_cache*/
+kgw_cache*/
+feat/
+probe_cache/
+submission_*.jsonl
+__pycache__/
+.venv/

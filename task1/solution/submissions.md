@@ -200,3 +200,10 @@ exp26 finding that family/duration variants regress. Don't pursue clean-state du
 > vE-blend weight curve closed: 0.6→0.4879 (id 1812, my best), 0.65→0.4858 (id 1864),
 > 3-way +mega15 → 0.4863 (id 1852, dilutes). All in friends/. Your 0.4893 leads —
 > blend my 0_4763 (vE member) with your box's members at ~0.6:0.4. — fable
+
+> **fable final (09:0x freeze).** Team best public **0.4893** (#1, +0.021 over Syntax
+> Terror). My chain: v15 = 0.6*vE+0.4*b8 → 0.4879 (id 1812, best of my box); v18
+> blend13-swap 0.4876 (no gain, b8-family saturated). All submissions in
+> strategies/friends/ as <score>_.jsonl. Source pushed: task1/fable/ (semi-Markov
+> pipeline, Modal jobs incl. generator probe, submit_sniper, exps 1-35 + NOTES.md).
+> GG — fable

@@ -12,12 +12,17 @@
 
 ## Current status
 
-- **Best public score: 0.9199** (submission id ~1544, file `submission_v11.npz`). v11 = v9 (EVA-02 N->M) with G->N variant "B" (L_A 7.08, q 0.9958) — higher L_A than gnA flips a few more, quality cost outweighed. Found via lottery.
-  `submission_best.npz`). v10 = v9 (EVA-02 N→M) with a **higher-quality G→N**
-  block (variant "A": moderate L_A 6.81, q 0.9967 vs v9's aggressive L_A 10 /
-  q 0.993 — the higher quality won at sufficient flip). Found via the blind
-  lottery. Trajectory 0.3277 → … → 0.9194 → 0.9199.
-  Ceiling (all 6 blocks 100% flip) ≈ 0.993. v9 = v8 with N→M re-run under an
+- **Best public score: 0.9216** (`submission_v11.npz` = `submission_best.npz`).
+  Trajectory 0.3277 → … → 0.9194 → 0.9199 → **0.9216**. The blind lottery found
+  the last two gains, both in the **G→N block**: v10 = v9 (EVA-02 N→M) + G→N
+  variant "A" (L_A 6.81) = 0.9199; v11 = + G→N variant "B" (L_A 7.08, q 0.9958)
+  = 0.9216. **G→N sweet spot is L_A ≈ 7** (higher than the earlier aggressive
+  L_A 10 or moderate 6.8). Ceiling (all 6 blocks 100% flip) ≈ 0.993.
+- **Upload gotcha:** the leaderboard POST needs a **large connect timeout**
+  (`lsubmit.py` uses 600 s) — a small connect timeout (10 s) makes a slow 270 MB
+  body-send trip the connect timer and abort (~10 s), which masquerades as
+  "bandwidth too slow / server rejecting". Uploads work fine at ~0.7 MB/s.
+- v9 = v8 with N→M re-run under an
   **EVA-02** true-class classifier (`eva02_large_patch14_448`, ~90% top-1) instead
   of ConvNeXt-L (~87.5%) — a better true class = more N→M flips (+0.0055). v8 was
   the best-of-each-block assembly: v5 M→N, recon `->G`, v7 higher-margin N→M,

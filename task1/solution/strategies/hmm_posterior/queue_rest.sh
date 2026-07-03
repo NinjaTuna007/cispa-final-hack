@@ -4,7 +4,7 @@
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 MAXJOBS=16
-QUEUE=("B:2" "B:3" "B:4" "M2:0" "M2:1" "M2:2" "M2:3" "M2:4" "CONDMAR" "CONDRANK")
+QUEUE=("B:2" "B:3" "B:4" "M2:0" "M2:1" "M2:2" "M2:3" "M2:4" "CONDMAR" "CONDRANK" "CONDSIG")
 for item in "${QUEUE[@]}"; do
   while [ "$(pgrep -fc 'python3 (run_|ablate_)')" -ge "$MAXJOBS" ]; do
     sleep 20

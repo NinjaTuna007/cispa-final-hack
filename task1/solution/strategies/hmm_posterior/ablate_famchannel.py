@@ -38,11 +38,13 @@ hs.cp = cpx
 rb, hmm = jx.rb, jx.hmm
 
 NPB = 7
+FAM_DIR = os.environ.get("FAM_CACHE_DIR", "fullargmax_cache")
+TAG = os.environ.get("FAM_TAG", "")
 
 
 def load_fam(split):
     out = {}
-    for fp in glob.glob(os.path.join(SOLUTION, "common", "fullargmax_cache",
+    for fp in glob.glob(os.path.join(SOLUTION, "common", FAM_DIR,
                                      f"{split}_shard*.npz")):
         z = np.load(fp)
         for k in z.files:
@@ -149,7 +151,7 @@ def main():
     hmm.emission_llr = orig
     t = hmm.pooled_tpr(s_tr, tr_rows)
     v = hmm.pooled_tpr(s_va, va_rows)
-    print(f"condfam: train {t:.4f}  val {v:.4f}  "
+    print(f"condfam{TAG}: train {t:.4f}  val {v:.4f}  "
           f"(cond member: 0.4805/0.4764)", flush=True)
 
     # refit on train+val -> test
@@ -163,11 +165,11 @@ def main():
     hmm.emission_llr = make_patched_emission("test", tables_all, orig)
     s_te = hs.score_hsmm(te_obs, P_all, lcp_all, ldur_all)
     hmm.emission_llr = orig
-    with open("/tmp/hsmm_cache/condfam.pkl", "wb") as fh:
+    with open(f"/tmp/hsmm_cache/condfam{TAG}.pkl", "wb") as fh:
         pickle.dump((s_tr, s_va, s_te), fh)
     hmm.write_scores(te_rows, s_te,
-                     os.path.join(HERE, "scores_test_hsmm_condfam.jsonl"))
-    print("condfam: DONE", flush=True)
+                     os.path.join(HERE, f"scores_test_hsmm_condfam{TAG}.jsonl"))
+    print(f"condfam{TAG}: DONE", flush=True)
 
 
 if __name__ == "__main__":

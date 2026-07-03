@@ -20,8 +20,9 @@ SOLUTION = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, SOLUTION)
 from common import data, metric  # noqa: E402
 
-PKL_MEMBERS = ["plain", "cond", "joint", "condfam", "condrank", "condsig",
-               "m3", "cond_fa10", "cond_fa20", "cond_em05", "condmar"]
+PKL_MEMBERS = ["plain", "cond", "joint", "condfam", "condfam64", "condrank",
+               "condsig", "m3", "cond_fa10", "cond_fa20", "cond_em05",
+               "condmar"]
 
 
 def zn(sl):
@@ -88,6 +89,10 @@ def main():
     B8_W = [1, 1, 1, 3, 1, 1, 1]
 
     cands = [("b8_ref", B8_NAMES, B8_W)]
+    # condfam64 as a REPLACEMENT for condfam (same channel, fp64 extraction)
+    if "condfam64" in M:
+        cands.append(("b8_fam64", [n if n != "condfam" else "condfam64"
+                                   for n in B8_NAMES], B8_W))
     for new in ("condrank", "condsig", "m3"):
         if new not in M:
             continue

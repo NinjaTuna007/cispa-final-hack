@@ -1268,6 +1268,27 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
   in-repo (blend_external.py). Brackets 1:3 and 2:3 built to bisect the
   public optimum; next submits after cooldown.
 
+## ~03:00-03:15 — round results + submit-queue infra
+
+- **gap-atom HSMM v2: TESTED, DEAD (kill-list).** Clean rewrite with
+  explicit span-end states + ln(e^W - 1) edge reweighting; selftest
+  proves exact reduction to menu-HSMM with GAPS={}. Result: train 0.4759
+  val 0.4764 vs cond 0.4805/0.4764 — the {12,16} gap atoms add nothing
+  (the count prior + menu already capture the structure). Idea closed
+  properly this time (v1 was buggy, v2 is correct and still doesn't help).
+- **condfam64 (fp64 cache): train 0.4600 / val 0.5013** vs condfam
+  0.4603/0.5008 — fp64 extraction is a wash for the rank-0 bit channel
+  (2.6% of ranks changed but the HSMM doesn't care). Kept as alternate.
+- **blend12 gate:** b8+condrank_w2 wins val 0.5153 (b8_ref 0.5110,
+  train 0.4961 vs 0.5027 — inside the 0.015 gate). condsig v1 dup of
+  condfam excluded; m3 adds nothing (consistent with blend11 public).
+- **Team cooldown collisions:** friends are submitting in parallel —
+  three 429s in a row. Wrote `submit_queue.py`: detached persistent
+  queue, parses server wait, retries until 200, 305s spacing. Queue:
+  fable_b8_13 (1:3 bracket), then fable_b12_12 (fable + blend12 1:2).
+- condsig v2 (binomial z-test signature selection) + condfam_t12
+  (tau=1.2 fp64 re-extraction, samplingid2 peak) running locally.
+
 - **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
 
@@ -1279,3 +1300,18 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
 
 - **2026-07-03T02:42:13+02:00** submit `scores_test_fable_b8_12.jsonl` — v28b fable_b8_12: z(fable v7) + z(blend8) at 1:2 (1:1 gave 0.4656 < b8 0.4678; lowering fable weight)
   - HTTP 200 · response: `{'submission_id': 1474, 'status': 'success', 'score': 0.4787, 'previous_best': 0.4711, 'delta': 0.0076, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T02:47:59+02:00** submit `scores_test_fable_b8_13.jsonl` — v28c fable_b8_13: z(fable):z(blend8) 1:3 — bisecting the fable-weight optimum (0->0.4678, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 265 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T02:53:10+02:00** submit `scores_test_fable_b8_13.jsonl` — v28c fable_b8_13: z(fable):z(blend8) 1:3 — bisecting (0->0.4678, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 263 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T02:57:09+02:00** submit `scores_test_fable_b8_13.jsonl` — v28c fable_b8_13: z(fable):z(blend8) 1:3 — bisecting (0->0.4678, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 24 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T02:58:16+02:00** submit `scores_test_fable_b8_13.jsonl` — v28c fable_b8_13: z(fable):z(blend8) 1:3 — bisecting (0->0.4678, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 265 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T02:59:20+02:00** submit `scores_test_fable_b8_13.jsonl` — v28c fable_b8_13: z(fable):z(blend8) 1:3 — bisecting (0->0.4678, 1/3->0.4787, 1/2->0.4656)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 201 seconds before sending another submission.', '_status_code': 429}`

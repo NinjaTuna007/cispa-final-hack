@@ -775,7 +775,8 @@ def attack_gm_preserve(steps: int = 300, lr: float = 0.02, eps: float = 0.10,
 def attack_g_residual(direction: str, mode: str = "self", alpha: float = 1.0,
                       out_tag: str = "", batch: int = 60, refine_steps: int = 0,
                       lr: float = 0.01, eps: float = 0.06, temp: float = 0.7,
-                      delta_lo: float = 28.0, w_delta: float = 6.0, n_limit: int = 300):
+                      delta_lo: float = 28.0, delta_hi: float = 0.0,
+                      w_delta: float = 6.0, n_limit: int = 300):
     """G-> attack using a NATURAL reconstruction residual (the off-manifold signature
     real images actually carry) instead of an optimized adversarial perturbation —
     hypothesis: transfers better to the real Stage-1.
@@ -811,8 +812,12 @@ def attack_g_residual(direction: str, mode: str = "self", alpha: float = 1.0,
                 idx = [(600+bi+k) % 600 for k in range(x0.shape[0])]
                 r = torch.from_numpy(rres[idx]).to(dev)
             xadv = torch.clamp(x0 + alpha*r, 0, 1)
-        if refine_steps > 0 and direction == "gm":
-            delta = (xadv - x0).clone().detach().requires_grad_(True)
+        if refine_steps > 0:
+            # start from the natural residual, then nudge Delta: gm raises it
+            # (keep member), gn lowers it (non-member) — while the residual keeps
+            # the off-manifold structure that transfers to Stage-1.
+            d0 = (xadv - x0).clone().detach()
+            delta = d0.clone().requires_grad_(True)
             opt = torch.optim.Adam([delta], lr=lr)
             for _ in range(refine_steps):
                 opt.zero_grad()
@@ -820,7 +825,13 @@ def attack_g_residual(direction: str, mode: str = "self", alpha: float = 1.0,
                 soft, hard = tok.quantize.get_soft_code(tok.encoder(xc), temp=temp)
                 emb = _ste_image_embeds(rar, soft, hard)
                 d_exp,_,_ = _delta(rar, emb, soft, cls, hard, expected=True)
-                loss = (w_delta*torch.relu(delta_lo - d_exp)).mean()
+                if direction == "gm":
+                    dloss = torch.relu(delta_lo - d_exp)
+                else:  # gn: push Delta below delta_hi (non-member)
+                    dloss = torch.relu(d_exp - delta_hi)
+                # keep the residual structure: penalize drifting from d0
+                anchor = ((delta - d0)**2).mean(dim=(1,2,3))
+                loss = (w_delta*dloss + 40.0*anchor).mean()
                 loss.backward(); opt.step()
             with torch.no_grad(): xadv = torch.clamp(x0+delta,0,1)
         with torch.no_grad():

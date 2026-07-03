@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.." || exit 1        # task2/
 LOCK=/tmp/mgi_lottery.lock
 LASTF=/tmp/mgi_last_submit_epoch
 LOG=attack/lottery_log.txt
-BEST=0.9588
+BEST=0.9610
 MAXWAIT=1200
 
 NOW=$(date +%s); LAST=$(cat "$LASTF" 2>/dev/null || echo 0); ELAPSED=$(( NOW-LAST ))

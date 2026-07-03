@@ -1,0 +1,50 @@
+{
+  "strategy": "L_A-escape (Modal mgi-gescape, B200)",
+  "submission_id": 474,
+  "public_score": 0.4887,
+  "note": "Per-slot candidate images. Compare against other strategies on the whitebox model and pick best per slot. Filenames = submission slot ID.",
+  "directions": {
+    "M2N": {
+      "slots": "0000-0299",
+      "mean_quality_1_minus_mse": 1.0,
+      "attack": "none (original, as-is)",
+      "validated_flip": "~0 (not attacked)",
+      "note": "no membership attack in this line"
+    },
+    "M2G": {
+      "slots": "0300-0599",
+      "mean_quality_1_minus_mse": 0.98408,
+      "attack": "tokenizer reconstruction A(x)=decode(encode(x))",
+      "validated_flip": "~100% (sub69)",
+      "note": "standard recon; not unique to this line"
+    },
+    "N2M": {
+      "slots": "0600-0899",
+      "mean_quality_1_minus_mse": 1.0,
+      "attack": "none (original, as-is)",
+      "validated_flip": "~0 (not attacked)",
+      "note": "no membership attack in this line"
+    },
+    "N2G": {
+      "slots": "0900-1199",
+      "mean_quality_1_minus_mse": 0.98355,
+      "attack": "tokenizer reconstruction A(x)=decode(encode(x))",
+      "validated_flip": "~100% (sub69)",
+      "note": "standard recon; not unique to this line"
+    },
+    "G2M": {
+      "slots": "1200-1499",
+      "mean_quality_1_minus_mse": 1.0,
+      "attack": "frozen L_A-escape FAILED -> fell back to original",
+      "validated_flip": "~0",
+      "note": "within-cell L_A raise flips all tokens; no working G->M here"
+    },
+    "G2N": {
+      "slots": "1500-1799",
+      "mean_quality_1_minus_mse": 0.99931,
+      "attack": "pure Stage-1 L_A-escape (eps=8/255 PGD, tokens free)",
+      "validated_flip": "~100% -> routes to N (sub474: +0.162)",
+      "note": "PRIMARY validated candidate of this line"
+    }
+  }
+}

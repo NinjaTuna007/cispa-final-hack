@@ -40,3 +40,49 @@ designed. The paper's autoencoder-signal hypothesis holds against the live detec
 - The four remaining blocks still score ~0. Biggest untapped gains: N→M and G→M/G→N.
 - If reconstruction MSE ever matters: blend original+reconstruction or small-budget
   PGD toward the reconstruction to push `1 − MSE` above 0.984.
+
+---
+
+## 2026-07-02 — session addendum (Modal G-escape line; leaderboard is AHEAD of this log)
+
+**The team is already at public 0.8357** (submission id 460), built in the
+sibling worktree `cispa-worktrees/cispa-task-2` via `attack/modal_attack.py`,
+which attacks **all six blocks**. This RUNLOG (0.327) and that worktree's
+`Submissions.md` (0.564) are both stale. Snapshot:
+`cispa-task-2/task2/attack/snapshots/sub460_0.8357/`.
+
+Block-by-block of the 0.8357 submission (quality 1−MSE): M→N 0.9968, M→G 0.9841,
+N→M 0.9969, N→G 0.9835, G→M 0.9990, G→N 0.9978. Backing out flips: →G and M→N
+~100%; the ~0.16 of remaining headroom sits in **N→M, G→M, G→N (~70% each)**.
+
+### What this line (Modal `mgi-gescape`) established
+- **Submission id 474 = public 0.4887** (this worktree's `submission_v2.npz`:
+  sub-69 four blocks + pure Stage-1 escape in G→N, G→M as-is). +0.162 over the
+  0.327 base = the G→N block flipping ~100%. **Validated on the live detector:**
+  a tiny (ε=8/255, q=0.9993) pure `L_A`-escape flips G→N and routes to **N** at
+  ~100%. This is simpler than `modal_attack.py`'s joint G→N attack and may be
+  stronger if their G→N is one of the ~70% blocks.
+- **Membership signal correction.** Unconditional RAR-NLL does **not** separate
+  M/N (AUC 0.514) — a dead end. The working signal is the SOTA's **conditional
+  CFG-differenced** `Δ = logP(E(x)|c*) − logP(E(x)|c_null)`, `c*` = RAR-argmax
+  class (M median ≈29, N ≈−1.4, ~100%/97% separable). N→M is the weak half
+  because `c*` (RAR-argmax) ≠ the detector's ground-truth class on some images →
+  fix is top-k `c*` (their `attack_block --topk`, `_delta_multi`).
+- Real-tokenizer `L_A` calibration (B200): natural (M/N) median ≈4.4, generated
+  ≈2.2 — weakly separated; the escape drives G's `L_A` to ~195 (free) at q≈0.999.
+  Frozen (token-preserving) G→M **fails**: any meaningful within-cell `L_A` raise
+  crosses Voronoi boundaries and flips all tokens → member-preservation lost.
+
+### Tooling added here (Modal app `mgi-gescape`, B200, uv, weights in `mgi-weights` vol)
+`modal_app.py`, `mgi_signals.py`, `attack_g_escape.py`, `offline_stats.py`,
+`rar_cpd.py`, `surrogate_cascade.py`, `ATTACK_G.md`. Outputs fetched to
+`modal_out/`. Built-but-**unsubmitted**: `modal_out/submission_v4_sotaGN.npz`
+(sub460 base + this line's pure G→N) — held because submitting a v4 built on
+another worktree's SOTA artifact under the shared team identity needs an explicit
+go-ahead / coordination with the active `cispa-task-2` agent.
+
+### Recommended next levers (need coordination — active agent owns `cispa-task-2`)
+1. **Swap the pure 100% G→N escape into sub460** and submit → likely + if their
+   G→N was sub-100% (safe: best-per-team is kept).
+2. **N→M via top-k `c*`** — the biggest known-weak block (~+0.05).
+3. **G→M** joint escape with `Δ` held member-high.

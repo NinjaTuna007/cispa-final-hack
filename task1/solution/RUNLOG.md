@@ -1361,3 +1361,15 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
 
 - **2026-07-03T03:22:50+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 273 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:27:53+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 291 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:33:12+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 300 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:38:42+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 287 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:44:00+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
+  - HTTP 200 · response: `{'submission_id': 1633, 'status': 'success', 'score': 0.4759, 'previous_best': 0.487, 'delta': -0.0111, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`

@@ -1,0 +1,23 @@
+# Task 2 MGI blind-submission lottery (base best = v9 = 0.9194)
+03:06 cand_gme.npz score=0.8954 delta=-0.0240
+03:26 cand_gmc.npz score=0.8973 delta=-0.0221
+03:40 cand_gnA.npz score=0.9199 delta=+0.0005
+03:40 *** NEW BEST 0.9199 (cand_gnA.npz) ***
+03:48 cand_nmv2.npz score=0.9054 delta=-0.0145
+04:04 cand_nmv1.npz score=0.916 delta=-0.0039
+04:35 cand_gnB.npz score=0.9216 delta=+0.0017
+04:35 *** NEW BEST 0.9216 (cand_gnB) ***
+04:54 cand_gnC.npz score=0.9193 delta=-0.0023
+05:04 cand_gnE.npz score=0.9207 delta=-0.0009
+05:40 cand_gnRb.npz score=0.8689 delta=-0.0527
+05:47 cand_gmRs20.npz score=0.9588 delta=+0.0372
+05:47 *** NEW BEST 0.9588 (gmRs20) ***
+05:54 cand_stack.npz score=0.961 delta=+0.0022
+05:54 *** NEW BEST 0.961 (stack) ***
+06:08 cand_gnSr16.npz score=0.9479 delta=-0.0131
+06:13 cand_gm18.npz score=0.9542 delta=-0.0068
+06:20 cand_gm22.npz score=0.9496 delta=-0.0114
+06:26 cand_gnb20.npz score=0.9446 delta=-0.0164
+06:41 cand_gm20h.npz score=0.9569 delta=-0.0041
+06:46 cand_gnHv13.npz score=0.9608 delta=-0.0002
+09:09 cand_gnSn35.npz score=0.8502 delta=-0.1108

@@ -20,9 +20,9 @@ SOLUTION = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, SOLUTION)
 from common import data, metric  # noqa: E402
 
-PKL_MEMBERS = ["plain", "cond", "joint", "condfam", "condfam64", "condrank",
-               "condsig", "m3", "cond_fa10", "cond_fa20", "cond_em05",
-               "condmar"]
+PKL_MEMBERS = ["plain", "cond", "joint", "condfam", "condfam64", "condfamt12",
+               "condrank", "condsig", "m3", "cond_fa10", "cond_fa20",
+               "cond_em05", "condmar"]
 
 
 def zn(sl):
@@ -93,12 +93,17 @@ def main():
     if "condfam64" in M:
         cands.append(("b8_fam64", [n if n != "condfam" else "condfam64"
                                    for n in B8_NAMES], B8_W))
-    for new in ("condrank", "condsig", "m3"):
+    for new in ("condrank", "condsig", "condfamt12", "m3"):
         if new not in M:
             continue
         for w_new in (1, 2):
             cands.append((f"b8+{new}_w{w_new}", B8_NAMES + [new],
                           B8_W + [w_new]))
+    # blend12-winner + additions on top
+    B12_NAMES, B12_W = B8_NAMES + ["condrank"], B8_W + [2]
+    for new in ("condsig", "condfamt12"):
+        if new in M:
+            cands.append((f"b12+{new}_w1", B12_NAMES + [new], B12_W + [1]))
     # two-new-member combos at w1 each
     for a, b in (("condrank", "condsig"), ("condsig", "m3"),
                  ("condrank", "m3")):

@@ -40,7 +40,7 @@ LOCAL_DIR = Path(__file__).resolve().parent
 ONEDTOK = LOCAL_DIR / "onedtok"                       # vendored bytedance/1d-tokenizer
 DATASET = LOCAL_DIR.parent / "dataset" / "data"       # 900 reference PNGs
 
-GPU = "H200"           # best-available; bump/downgrade here
+GPU = "H200"           # torch 2.5.1 has no sm_100 kernels -> B200 fails; H200 is best usable
 CODEBOOK = 1024
 NCLASS = 1000
 SEQ = 256              # 16x16 tokens
@@ -359,6 +359,64 @@ def _read_clf(topk=False):
     return arr
 
 
+# 3-model ensemble true-class; models ordered by accuracy (first = tiebreak winner).
+ENS_MODELS = [
+    "eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",   # ~90.0 top-1, tiebreak winner
+    "beit_large_patch16_512.in22k_ft_in22k_in1k",       # ~88.6 top-1
+    "convnext_large.fb_in22k_ft_in1k",                  # ~87.5 top-1
+]
+
+
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
+def predict_classes_ens(idx_lo: int = 300, idx_hi: int = 600,
+                        out_name: str = "clf_ens_300_600"):
+    """Ensemble ImageNet top-1 for refs [idx_lo,idx_hi): majority vote over 3 strong
+    classifiers (EVA-02-L-448, BEiT-L-512, ConvNeXt-L-in22k); ties -> most accurate
+    model (EVA-02, listed first). Writes NEW file /out/{out_name}.npy (never clobbers
+    clfc_*). Also saves per-model preds to /out/{out_name}_permodel.npy for auditing."""
+    import torch, numpy as np, timm
+    import torch.nn.functional as F
+    dev = "cuda"
+    n = idx_hi - idx_lo
+    refs = _load_refs()
+    per = np.zeros((len(ENS_MODELS), n), np.int64)
+    for mi, mname in enumerate(ENS_MODELS):
+        model = timm.create_model(mname, pretrained=True).to(dev).eval()
+        cfg = timm.data.resolve_data_config({}, model=model)
+        sz = cfg["input_size"][-1]
+        mean = torch.tensor(cfg["mean"], device=dev).view(1,3,1,1)
+        std = torch.tensor(cfg["std"], device=dev).view(1,3,1,1)
+        with torch.no_grad():
+            for i in range(idx_lo, idx_hi, 25):
+                j = min(i+25, idx_hi)
+                x = torch.from_numpy(refs[i:j]).float().div(255).permute(0,3,1,2).to(dev)
+                x = F.interpolate(x, size=(sz,sz), mode="bicubic", align_corners=False)
+                x = (x - mean) / std
+                per[mi, i-idx_lo:j-idx_lo] = model(x).argmax(1).cpu().numpy()
+        print(f"[{mname}] in{sz} done; sample {per[mi,:8].tolist()}")
+        del model; torch.cuda.empty_cache()
+    # majority vote, tie -> earliest model (most accurate)
+    ens = np.zeros(n, np.int64)
+    for k in range(n):
+        votes = per[:, k]
+        vals, cnts = np.unique(votes, return_counts=True)
+        mx = cnts.max()
+        cand = set(vals[cnts == mx].tolist())
+        for mi in range(len(ENS_MODELS)):      # earliest model breaks ties
+            if int(per[mi, k]) in cand:
+                ens[k] = int(per[mi, k]); break
+    np.save(f"/out/{out_name}.npy", ens)
+    np.save(f"/out/{out_name}_permodel.npy", per)
+    out_vol.commit()
+    # agreement stats
+    for mi, mname in enumerate(ENS_MODELS):
+        print(f"  ens vs {mname.split('.')[0]}: {(ens==per[mi]).mean():.1%} agree")
+    unan = (per[0]==per[1]) & (per[1]==per[2])
+    print(f"  all-3-agree {unan.mean():.1%}; ens differs from EVA-02 (model0) on "
+          f"{(ens!=per[0]).sum()}/{n} imgs")
+    return ens.tolist()
+
+
 def _read_topk():
     """Concatenate ctop_*.npy parts into a (900,5) top-class array."""
     import numpy as np, glob, os
@@ -477,17 +535,22 @@ def calibrate_stage1():
 def attack_block(src_lo: int, direction: str, tag: str = "",
                  steps: int = 250, lr: float = 0.01, eps: float = 0.06,
                  mse_lambda: float = 2.0, temp: float = 0.7, batch: int = 30,
-                 n_limit: int = 300, topk: int = 1, clf: int = 0):
+                 n_limit: int = 300, topk: int = 1, clf: int = 0, cls_file: str = ""):
     """STE-PGD attack. direction in {'up','down'} for Delta. Saves uint8 (300,256,256,3).
-    Conditioning class source: clf=1 -> discriminative classifier class (true visual
-    class, essential for N->M since RAR-argmax is only ~37% right on non-members);
-    else RAR-argmax c* (topk>1 uses RAR top-k mean, deprecated - too diffuse).
+    Conditioning class source (priority): cls_file (path to a NEW /out .npy holding a
+    (300,) class array, e.g. an ensemble true-class) -> discriminative classifier class
+    clf=1 (true visual class, essential for N->M since RAR-argmax is only ~37% right on
+    non-members) -> RAR-argmax c* (topk>1 uses RAR top-k mean, deprecated - too diffuse).
     n_limit<300 => probe mode (process first n_limit imgs only, no full save)."""
     import torch, numpy as np
     dev = "cuda"
     tok, rar = _load_models(dev)
     refs = _load_refs()
-    if clf:
+    if cls_file:
+        cf = np.load(cls_file)
+        assert cf.shape == (300,), f"cls_file must be (300,), got {cf.shape}"
+        classes = torch.tensor(cf, device=dev).unsqueeze(1)
+    elif clf:
         classes = torch.tensor(_read_clf()[src_lo:src_lo+300], device=dev).unsqueeze(1)
     elif topk > 1:
         classes = torch.tensor(_read_topk()[src_lo:src_lo+300, :topk], device=dev)  # (300,k)
@@ -577,17 +640,28 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
              target_lrec: float = 0.016, target_lq: float = 2.0,
              delta_lo: float = 30.0, delta_hi: float = 0.0,
              w_rec: float = 400.0, w_lq: float = 4.0, w_delta: float = 0.3,
-             n_limit: int = 300, clf: int = 0, out_tag: str = ""):
+             n_limit: int = 300, clf: int = 0, out_tag: str = "", cls_file: str = "",
+             adaptive: int = 0):
     """G-> attack (src ids 600..899). direction 'gm' (->member) or 'gn' (->non-member).
     Raise Stage-1 L_Rec/L_Q to natural levels (defeat the generated filter); set
     Stage-2 Delta: gm keeps Delta>=delta_lo (member), gn pushes Delta<=delta_hi.
-    clf=1 conditions Delta on the discriminative true class.
+    Conditioning class source (priority): cls_file (path to a NEW /out .npy holding a
+    (300,) class array, e.g. an ensemble true-class) -> clf=1 discriminative class ->
+    RAR-argmax c*. cls_file lets us test a stronger true-class (ensemble) for gm.
+    adaptive=1: per-image, images already at/above delta_lo skip the Stage-2 hold
+    penalty (w_delta->0 for them) so they can spend the whole budget on Stage-1 L_A
+    without the L_A<->Delta tug-of-war dragging their already-member Delta down.
     out_tag disambiguates parallel sweep outputs -> attack_{direction}_{out_tag}600.npy."""
     import torch, numpy as np
     dev = "cuda"
     tok, rar = _load_models(dev)
     refs = _load_refs()
-    classes = torch.tensor((_read_clf() if clf else _read_cstar())[600:900], device=dev)
+    if cls_file:
+        cf = np.load(cls_file)
+        assert cf.shape == (300,), f"cls_file must be (300,), got {cf.shape}"
+        classes = torch.tensor(cf, device=dev)
+    else:
+        classes = torch.tensor((_read_clf() if clf else _read_cstar())[600:900], device=dev)
     result = np.empty((300, IMG, IMG, 3), np.uint8)
     diag = np.zeros((300, 3), np.float32)      # per-image [L_A, Delta, quality]
     probe = n_limit < 300
@@ -602,6 +676,16 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
             lr0, lq0, _ = _stage1_signals(tok, x0)
             s0, h0, _ = _encode_soft(tok, x0, temp=temp)
             d0, _, _ = _delta(rar, rar.embeddings(h0), s0, cls, h0, expected=False)
+        # adaptive: per-image membership floor. Forcing a global delta_lo on a G
+        # image whose baseline Delta is only ~15 is infeasible and just burns the
+        # Stage-1 budget; instead let each image hold what it can (its own baseline
+        # minus a small slack), floored at the member threshold (~14). Images with
+        # large Delta headroom still hold the full delta_lo.
+        if direction != "gn" and adaptive:
+            delta_lo_vec = torch.clamp(torch.minimum(
+                torch.full_like(d0, delta_lo), d0 - 5.0), min=15.0)
+        else:
+            delta_lo_vec = torch.full_like(d0, delta_lo)
 
         for step in range(steps):
             opt.zero_grad()
@@ -618,8 +702,8 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
             stage1 = w_rec * torch.relu(target_lrec - lrec) + w_lq * torch.relu(target_lq - lq)
             if direction == "gn":
                 stage2 = w_delta * torch.relu(d_exp - delta_hi)    # push Delta down
-            else:  # gm: keep Delta member-high
-                stage2 = w_delta * torch.relu(delta_lo - d_exp)
+            else:  # gm: keep Delta member-high (per-image floor when adaptive)
+                stage2 = w_delta * torch.relu(delta_lo_vec - d_exp)
             loss = (stage1 + stage2 + mse_lambda * mse * SEQ).mean()
             loss.backward(); opt.step()
             with torch.no_grad():
@@ -631,7 +715,7 @@ def attack_g(direction: str, steps: int = 300, lr: float = 0.02, eps: float = 0.
                 d_h, _, _ = _delta(rar, rar.embeddings(hard_h), s_h, cls, hard_h, expected=False)
                 cur_mse = _mse01(xadv, x0)
                 s1ok = (lrec_h >= target_lrec*0.95) & (lq_h >= target_lq*0.95)
-                s2ok = (d_h <= delta_hi) if direction == "gn" else (d_h >= delta_lo)
+                s2ok = (d_h <= delta_hi) if direction == "gn" else (d_h >= delta_lo_vec)
                 sat = s1ok & s2ok
                 prog = (lrec_h/target_lrec).clamp(max=1) + (lq_h/target_lq).clamp(max=1)
                 score = torch.where(sat, 10.0 - cur_mse*SEQ, prog - 0.001*cur_mse*SEQ)
@@ -791,6 +875,181 @@ def assemble(mn_tag: str = "down", nm_tag: str = "up",
     np.savez_compressed("/out/submission.npz", images=out, names=names)
     out_vol.commit()
     return buf.getvalue()
+
+
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
+def diag_blocks_jm(names: str = "attack_gn_600", src_lo: int = 600, temp: float = 0.7,
+                   batch: int = 30):
+    """NON-DESTRUCTIVE white-box scorer for existing /out block arrays. `names` is a
+    comma-separated list of basenames (without .npy) of (300,256,256,3) uint8 blocks
+    on /out. Computes per-image L_A (=rho*L_Q), Delta under the discriminative clf
+    class and under RAR-argmax c*, and q=1-normMSE vs the SOURCE refs[src_lo:src_lo+300].
+    Prints summary; returns nothing persisted unless the block lacks a diag (never
+    overwrites)."""
+    import torch, numpy as np
+    dev = "cuda"
+    tok, rar = _load_models(dev)
+    refs = _load_refs()
+    clf = _read_clf()[src_lo:src_lo+300]
+    cstar = _read_cstar()[src_lo:src_lo+300]
+    src = torch.from_numpy(refs[src_lo:src_lo+300]).float().div(255).permute(0,3,1,2).to(dev)
+    results = {}
+    for name in names.split(","):
+        name = name.strip()
+        arr = np.load(f"/out/{name}.npy")
+        assert arr.shape == (300, IMG, IMG, 3), f"{name}: {arr.shape}"
+        n = 300
+        la = np.zeros(n); dcl = np.zeros(n); dcs = np.zeros(n); q = np.zeros(n); lrec = np.zeros(n)
+        with torch.no_grad():
+            for i in range(0, n, batch):
+                j = min(i+batch, n)
+                x = torch.from_numpy(arr[i:j]).float().div(255).permute(0,3,1,2).to(dev)
+                lr, lqv, rho = _stage1_signals(tok, x)
+                la[i:j] = (rho*lqv).cpu().numpy(); lrec[i:j] = lr.cpu().numpy()
+                _, hard, _ = _encode_soft(tok, x, temp=temp)
+                emb = rar.embeddings(hard)
+                cc = torch.tensor(clf[i:j], device=dev)
+                cs = torch.tensor(cstar[i:j], device=dev)
+                dclt, _, _ = _delta(rar, emb, None, cc, hard, expected=False)
+                dcst, _, _ = _delta(rar, emb, None, cs, hard, expected=False)
+                dcl[i:j] = dclt.cpu().numpy(); dcs[i:j] = dcst.cpu().numpy()
+                q[i:j] = (1 - _mse01(x, src[i:j])).cpu().numpy()
+        results[name] = dict(la=la, dcl=dcl, dcs=dcs, q=q, lrec=lrec)
+        print(f"[{name}] L_A mean {la.mean():.3f} med {np.median(la):.3f} | "
+              f"L_Rec med {np.median(lrec):.4f} | "
+              f"Delta_clf mean {dcl.mean():.2f} med {np.median(dcl):.2f} | "
+              f"Delta_c* mean {dcs.mean():.2f} med {np.median(dcs):.2f} | "
+              f"q mean {q.mean():.4f} | frac dclf<13.8 {(dcl<13.78).mean():.2%} "
+              f"frac dclf<-1.4 {(dcl<-1.39).mean():.2%}")
+    return {k: {kk: vv.tolist() for kk, vv in v.items()} for k, v in results.items()}
+
+
+# 5-model ensemble true-class for N->M max flip. Extends ENS_MODELS with two more
+# strong, architecturally-diverse ImageNet classifiers so a wrong RAR-conditioning
+# class (the main N->M failure cause) is corrected on more images.
+ENS5_MODELS = [
+    "eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",           # ~90.0
+    "beit_large_patch16_512.in22k_ft_in22k_in1k",               # ~88.6
+    "convnext_large.fb_in22k_ft_in1k",                          # ~87.5
+    "beitv2_large_patch16_224.in1k_ft_in22k_in1k",              # ~88.4
+    "swinv2_large_window12to24_192to384.ms_in22k_ft_in1k",      # ~87.1
+]
+
+
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=5400)
+def predict_classes_ens5(idx_lo: int = 300, idx_hi: int = 600,
+                         out_name: str = "clf_ens5_300_600_nmmax",
+                         models: str = ""):
+    """5-classifier ensemble ImageNet top-1 for refs [idx_lo,idx_hi): majority vote,
+    ties -> most accurate (earliest listed) model. NEW file /out/{out_name}.npy plus
+    per-model preds. `models` = optional comma-separated timm names (default ENS5)."""
+    import torch, numpy as np, timm
+    import torch.nn.functional as F
+    dev = "cuda"
+    mlist = [m.strip() for m in models.split(",") if m.strip()] or ENS5_MODELS
+    n = idx_hi - idx_lo
+    refs = _load_refs()
+    per = np.zeros((len(mlist), n), np.int64)
+    for mi, mname in enumerate(mlist):
+        model = timm.create_model(mname, pretrained=True).to(dev).eval()
+        cfg = timm.data.resolve_data_config({}, model=model)
+        sz = cfg["input_size"][-1]
+        mean = torch.tensor(cfg["mean"], device=dev).view(1, 3, 1, 1)
+        std = torch.tensor(cfg["std"], device=dev).view(1, 3, 1, 1)
+        with torch.no_grad():
+            for i in range(idx_lo, idx_hi, 25):
+                j = min(i + 25, idx_hi)
+                x = torch.from_numpy(refs[i:j]).float().div(255).permute(0, 3, 1, 2).to(dev)
+                x = F.interpolate(x, size=(sz, sz), mode="bicubic", align_corners=False)
+                x = (x - mean) / std
+                per[mi, i - idx_lo:j - idx_lo] = model(x).argmax(1).cpu().numpy()
+        print(f"[{mname}] in{sz} done; sample {per[mi, :8].tolist()}")
+        del model; torch.cuda.empty_cache()
+    ens = np.zeros(n, np.int64)
+    for k in range(n):
+        votes = per[:, k]
+        vals, cnts = np.unique(votes, return_counts=True)
+        mx = cnts.max(); cand = set(vals[cnts == mx].tolist())
+        for mi in range(len(mlist)):
+            if int(per[mi, k]) in cand:
+                ens[k] = int(per[mi, k]); break
+    np.save(f"/out/{out_name}.npy", ens)
+    np.save(f"/out/{out_name}_permodel.npy", per)
+    out_vol.commit()
+    for mi, mname in enumerate(mlist):
+        print(f"  ens5 vs {mname.split('.')[0]}: {(ens == per[mi]).mean():.1%} agree")
+    unan = np.all(per == per[0], axis=0)
+    print(f"  all-5-agree {unan.mean():.1%}; ens5 differs from EVA-02 on {(ens != per[0]).sum()}/{n}")
+    # compare vs existing 3-clf ensemble if present
+    try:
+        e3 = np.load("/out/clf_ens_300_600.npy")
+        print(f"  ens5 differs from 3-clf ens on {(ens != e3).sum()}/{n} imgs")
+    except Exception as e:
+        print(f"  (no 3-clf ens to compare: {e})")
+    return ens.tolist()
+
+
+@app.function(gpu=GPU, volumes={"/weights": weights_vol, "/out": out_vol}, timeout=3600)
+def diag_nm(names: str, cls_files: str = "", src_lo: int = 300, temp: float = 0.7,
+            batch: int = 30, thr: float = 13.78):
+    """N->M diagnostic: for each block basename in `names` (on /out, (300,256,256,3)
+    uint8), compute per-image HARD Delta under each class source in `cls_files`
+    (comma-separated: '' means the 3-clf ens clf_ens_300_600; a path to a (300,) .npy;
+    or 'clf'/'cstar'), plus L_Rec and q=1-normMSE vs source refs[src_lo:src_lo+300].
+    Reports fraction with Delta<thr (marginal/failing) per (block,class). Persists
+    per-image arrays to /out/diagnm_<block>.npz. Non-destructive."""
+    import torch, numpy as np
+    dev = "cuda"
+    tok, rar = _load_models(dev)
+    refs = _load_refs()
+    src = torch.from_numpy(refs[src_lo:src_lo + 300]).float().div(255).permute(0, 3, 1, 2).to(dev)
+
+    def load_cls(spec):
+        spec = spec.strip()
+        if spec == "" or spec == "ens3":
+            return np.load("/out/clf_ens_300_600.npy"), "ens3"
+        if spec == "clf":
+            return _read_clf()[src_lo:src_lo + 300], "clf"
+        if spec == "cstar":
+            return _read_cstar()[src_lo:src_lo + 300], "cstar"
+        arr = np.load(spec if spec.startswith("/") else f"/out/{spec}")
+        assert arr.shape == (300,), f"{spec}: {arr.shape}"
+        return arr, spec.split("/")[-1].replace(".npy", "")
+
+    cls_specs = [c for c in (cls_files.split(",") if cls_files else [""])]
+    clsmap = {tag: torch.tensor(a, device=dev) for a, tag in (load_cls(c) for c in cls_specs)}
+    out = {}
+    for name in names.split(","):
+        name = name.strip()
+        arr = np.load(f"/out/{name}.npy")
+        assert arr.shape == (300, IMG, IMG, 3), f"{name}: {arr.shape}"
+        n = 300
+        deltas = {t: np.zeros(n) for t in clsmap}
+        lrec = np.zeros(n); q = np.zeros(n)
+        with torch.no_grad():
+            for i in range(0, n, batch):
+                j = min(i + batch, n)
+                x = torch.from_numpy(arr[i:j]).float().div(255).permute(0, 3, 1, 2).to(dev)
+                _, hard, _ = _encode_soft(tok, x, temp=temp)
+                emb = rar.embeddings(hard)
+                for t, cls in clsmap.items():
+                    d, _, _ = _delta(rar, emb, None, cls[i:j], hard, expected=False)
+                    deltas[t][i:j] = d.cpu().numpy()
+                rec = torch.clamp(tok.decoder(tok.quantize.get_codebook_entry(hard)), 0, 1)
+                lrec[i:j] = _mse01(x, rec).cpu().numpy()
+                q[i:j] = (1 - _mse01(x, src[i:j])).cpu().numpy()
+        print(f"[{name}] L_Rec med {np.median(lrec):.4f} q mean {q.mean():.4f}")
+        for t in clsmap:
+            d = deltas[t]
+            print(f"   Delta[{t}]: mean {d.mean():.2f} med {np.median(d):.2f} "
+                  f"min {d.min():.2f} | frac<thr({thr}) {(d < thr).mean():.2%} "
+                  f"frac<{thr-15:.0f} {(d < thr-15).mean():.2%}")
+        np.savez(f"/out/diagnm_{name}.npz", lrec=lrec, q=q,
+                 **{f"delta_{t}": deltas[t] for t in clsmap})
+        out[name] = {"lrec": lrec.tolist(), "q": q.tolist(),
+                     **{t: deltas[t].tolist() for t in clsmap}}
+    out_vol.commit()
+    return out
 
 
 @app.local_entrypoint()

@@ -42,3 +42,16 @@ task3/submission.pt
 # from the attack pipeline / submission npz) and any local .npy class caches
 task2/attack/snapshots/
 task2/attack/**/*.npy
+
+# --- task2 session artifacts (large regeneratable binaries; > GitHub 100MB limit) ---
+task2/compose/out/
+task2/compose/candidates*/
+task2/compose/scores/
+task2/compose/sweep*/
+task2/compose/__pycache__/
+task2/generated/
+task2/generated.zip
+task2/scratch_*/
+task2/submission_v*.npz
+task2/*.npz
+task2/Task 2 Description (1).pdf

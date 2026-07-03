@@ -12,11 +12,52 @@
 
 ## Current status
 
-- **Best public score: 0.9139** (submission id 845, file `submission_v8.npz`).
-  Trajectory 0.3277 → 0.564 → 0.8357 → 0.9076 → 0.9093 → 0.9127 → 0.9139.
+- **🏁 COMPETITION ENDED — FINAL Task-2 MGI public score: 0.9669.** (Leaderboard
+  now serves "Results Incoming"; submit endpoint 403.) Final = sibling's v13 (0.961)
+  + judge-man's `nm_hybrid_improve` N→M (+0.0043 → 0.9653, id 2350) + α=0.85 →G
+  quality blend (+0.0016 → **0.9669**, `v13_nmhybrid_a0p85.npz`). Targets: 0.95 ✅,
+  0.965 ✅, **0.97 ✗ (missed by 0.0031)** — the final combined shot (crossres G→N +
+  adaptive-α G→M, both natural transforms, `b969_combo_gnC_gmMid.npz`) was mid-upload
+  when the window closed; its POST read-timed-out and never registered. Untested at
+  the buzzer (whitebox-promising, may or may not have transferred): crossres G→N
+  `x+α(N_ref−A(N_ref))`, per-image adaptive-α G→M residual.
+- Trajectory this session: 0.9653 = **sibling's v13 (0.961) +
+  judge-man's `nm_hybrid_improve` N→M block** (+0.0043). N→M was the lever: the
+  sibling's v10-v13 all reused single-classifier EVA-02 N→M; our harder-Δ tail-fix
+  (5-clf ensemble class + per-image adaptive Δ floor, MONOTONE-safe — only touches
+  the failing/at-risk images, keeps the validated flips) pushed N→M ~90%→~97% and
+  it transferred cleanly. File `compose/out/v13_nmhybrid.npz` (= `best_current.npz`).
+  The sibling cracked the G→ blocks earlier (recon + CFG-α sweep): v9 0.9194 → 0.9588
+  → 0.961 (v13). Our own from-v9 campaign independently reached 0.9239 (below):
+    v9 0.9194 → **0.9199** →G quality α=0.85 blend (+0.0005)
+    → **0.9216** N→M 3-classifier ensemble true-class (id 1699, +0.0017)
+    → **0.9239** G→N "jm1" cleaner-escape block (id 1824, +0.0023).
+  Then, given the sibling's stronger v13 base, our N→M lever stacked onto it →0.9653.
+  Reliable submit/score via `compose/lb.py` (page-read + front-run shared cooldown).
+  Best file assembled at `compose/out/best_current.npz`. Reliable submit/score via
+  `compose/lb.py` (reads the leaderboard PAGE — survives the 290MB-upload client
+  kills; front-runs the shared cooldown vs the sibling).
+- **G→M cap-break RULED OUT (id 1848: 0.8959, −0.028).** Tried conditioning the
+  G→M joint attack on a 3-classifier ENSEMBLE true-class (the trick that won N→M).
+  It could NOT hold Δ high while raising L_A — landed at Δ≈26/L_A≈7.7 (the loss
+  zone the sibling already mapped) and G→M flips collapsed ~82%→~65%. **Live
+  confirmation that the G→ autoencoder cap is real** — matches the MGI paper thesis
+  + the sibling's 2D-optimum finding. **0.95 is very likely unreachable**: the three
+  ~100% blocks are maxed, N→M/G→N near their transfer limits, G→ capped. Realistic
+  ceiling ~0.925–0.927 with remaining marginal levers (α=0.7 →G, stronger N→M).
+- Prior: this worktree reached 0.9139 (v8, id 845); golden-composer experiments
+  (ids 1388, 1491) regressed — see below. **Two worktrees share one leaderboard +
+  ~240s cooldown → submissions collide; front-run or coordinate.**
+  Trajectory 0.3277 → … → 0.9139 → 0.9194 → 0.9199 → 0.9216 → 0.9239.
   Ceiling (all 6 blocks 100% flip) ≈ 0.993. v8 is the best-of-each-block
   assembly: v5 M→N, recon `->G`, v7 higher-margin N→M, v5 moderate G→M,
   v6 aggressive G→N.
+- **Golden-composer verdict (ids 1388, 1491): DEAD END.** Per-image selection by
+  the white-box (L_A, Δ) proxy does NOT transfer — confirmed independently by the
+  `cispa-task-2` agent's G→M sweep ("offline (L_A, Δ) does NOT predict real
+  score"). min-MSE selection actively picks the weakest-margin/smallest-perturbation
+  candidate → drops real flips. The `generated/` pools are proxy-overfit. Don't
+  rebuild golden sets from offline signals; only leaderboard-validated blocks.
 - **Submission cooldown ≈ 120 s** (undocumented but real — server returns
   "You submitted too recently, wait N seconds").
 - **Per-block flip rates (est.):** M→N ~100%, M→G/N→G ~100%, N→M ~90%,
@@ -65,8 +106,41 @@
 | 6 | 762 | 2026-07-02 | `submission/submission_v6.npz` | aggressive Stage-1 push on both G→ blocks | 0.8918 | −0.0175 (not best) |
 | 7 | 833 | 2026-07-02 | `submission/submission_v7.npz` | v5 + higher-Δ-margin N→M (spliced) | **0.9127** | +0.0034 |
 | 8 | 845 | 2026-07-02 | `submission/submission_v8.npz` | v7 + aggressive G→N spliced in (best-of-each-block) | **0.9139** | +0.0012 |
+| 9 | 1388 | 2026-07-03 | `compose/out/golden_safe.npz` | golden composer: per-image min-MSE among white-box-`flip` candidates (M→N + N→M from teammates' `generated/` pools), spliced over v8 | 0.8262 | **−0.093 (regressed)** |
+| 10 | 1491 | 2026-07-03 | `compose/out/golden_v7v8.npz` | per-image lowest-MSE of v7+v8 (differs only in G→N: reverts 283 slots to v7's lower-MSE block) | 0.9127 | −0.0067 (= v7 exactly; min-MSE dropped G→N flips) |
 
 ## Detail entries
+
+### 2026-07-03 — id 1388: golden-set composer REGRESSED to 0.8262 (−0.093)
+
+First test of the per-image "golden set" composer (`task2/compose/`). Took the
+teammates' `generated/` candidate pools (6 white-box-scored variants per image
+for M→N, N→M, G→M) and, per slot, spliced the **lowest-MSE candidate whose
+white-box `flip` bool was true** over the v8 baseline. `golden_safe` (M→N + N→M
+upgrades only, G→M held) scored **0.8262 vs standing best 0.9194 (−0.093)**.
+
+**Verified NOT a bug:** the spliced images have *lower* MSE than v8 (q 0.999 vs
+0.994–0.997) and correct source alignment. The entire loss is **flip
+non-transfer** — the candidates flip the white-box RAR Δ but not the hidden
+detector, and we *replaced v8's validated-transferring flips* with them.
+
+**Root cause (the core lesson): the white-box `flip` proxy does not transfer for
+these candidates, and per-image min-MSE selection actively makes it worse.**
+- v8's M→N/N→M blocks were leaderboard-validated (the 0.564→0.919 climb). The
+  `generated/` candidates were tuned to the white-box Δ *only*, never validated
+  live → they overfit the proxy.
+- **min-MSE = min-perturbation = min real-detector margin.** Among proxy-flips we
+  picked the smallest change, i.e. the candidate *least* likely to cross the real
+  boundary. On N→M the picks averaged Δ-margin 20.8 vs 36.9 available; 21% were
+  the single weakest-margin flip.
+- **Stage-1 leak:** ~37% of picks sit at L_Rec < 0.015 (natural ≈0.025), so the
+  real detector's autoencoder likely reads them as *generated* (G), not the
+  target "real" class → M→N/N→M silently fails.
+
+**Consequence for the composer:** blindly replacing v8's validated slots with
+proxy-only-validated candidates destroys working flips. Any candidate must be
+shown to beat v8 *on the real detector* (block-level ablation) before replacing —
+the white-box P_flip alone is not a sufficient gate for these pools.
 
 ### 2026-07-02 — ids 676–845: fine-tuning to 0.9139, and the G→M ceiling
 

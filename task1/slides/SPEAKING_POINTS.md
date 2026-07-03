@@ -86,3 +86,66 @@
 | Final blend recipe | z(union-B) + z(6·vE+3·b8+1·m79) at 1:1; union-B = rank-mean 0.54 v9 + 0.36 blend8 + 0.10 fable |
 | Compute | JURECA A100s for all 7B extractions (p_obs, greenlist masses, full-vocab argmax ranks ~8 min on 6 GPUs); everything else pure numpy on a laptop-class box |
 | Submissions | 90+ accepted; every one logged with HTTP response in RUNLOG.md |
+
+---
+
+## ORGANIZER Q&A — "How did you handle the edges of watermarked regions?"
+
+**Short answer:** edges were *the* problem of this task, and we solved them
+three times, each generation more structural. Use visual
+`04_halo_vs_matched_filter.png`.
+
+**The 60-second narrative:**
+
+1. **Why edges dominate.** The metric (TPR @ 0.1% FPR pooled) is decided by
+   ~1,400 clean tokens. We measured where our false positives lived:
+   **86% sat within 10 tokens of a true span boundary** — clean tokens
+   contaminated by evidence bleeding out of an adjacent watermarked span.
+   An oracle that deleted just those halo FPs was worth +0.06 — bigger than
+   most of our levers. Edges were literally the prize.
+
+2. **Generation 1 — the edge gate (window era).** Our first detector already
+   fought this: every token's window z-score was gated by
+   `min(z_left-half, z_right-half)` — a token only scores high if BOTH sides
+   of its neighborhood look watermarked. Clean tokens just outside a span
+   have a dead half-window, so the gate zeroes them. Necessary, but a
+   heuristic — and it costs recall for tokens just INSIDE the edge.
+
+3. **What did NOT work — post-hoc boundary repair.** We tried CUSUM
+   change-point relocation, morphological erosion, Kadane max-subarray
+   re-segmentation, per-segment boundary refinement. All failed — they trim
+   real watermarked tokens ~2:1 against halo FPs, because post-processing
+   only sees the same smoothed scores that created the halo. Conclusion we
+   wrote in the log that night: *the halo needs better boundary structure,
+   not better cleanup.*
+
+4. **Generation 2 — probabilistic boundaries (HMM).** Boundaries become
+   latent state transitions; forward–backward gives each token the
+   posterior of being inside a span. Better — but with geometric durations
+   the posterior still decays *slowly* past a real edge (for weak channels
+   like KGW, ~0.06 nats/token means a ~50-token halo).
+
+5. **Generation 3 — the matched filter (menu-HSMM), the actual solution.**
+   The dataset discovery: 94% of spans have exactly one of 7 lengths.
+   The semi-Markov model therefore proposes *whole blocks* — "a span of
+   exactly 159 tokens starts HERE" — and a clean token one position past
+   the true edge is simply OUTSIDE every high-likelihood block. The
+   boundary is not estimated by decay; it **snaps** to the block edge that
+   maximizes total span evidence. The halo pool died structurally: that
+   single change moved one model 0.3914 → 0.4195, our largest single-model
+   step, with zero post-processing.
+
+6. **Edge fine-structure we also handled:** documents that *start*
+   mid-span (29% of docs — spans at position 0 are first-class in the DP);
+   spans truncated by document end (explicit terminal transitions); the
+   within-span ranking at edges (an own-token evidence bonus so tokens just
+   inside an edge are ranked by their own likelihood ratio, not only by
+   neighborhood belief); and inter-span gap structure ({12,16}-token
+   chat-template gaps — measured, modeled, found to add nothing, killed).
+
+**One-liner if short on time:**
+> "Everyone's false positives live at span edges — 86% of ours did. Windows
+> smear; post-hoc trimming provably fails. We made boundaries *structural*:
+> the generator draws span lengths from a 7-value menu, so our semi-Markov
+> model scores whole menu-length blocks and the boundary snaps into place.
+> The halo didn't get cleaned up — it stopped existing."

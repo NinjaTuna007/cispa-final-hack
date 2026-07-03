@@ -1706,3 +1706,7 @@ per team is what counts for the private-split final — keep feeding it.
 
 - **2026-07-03T08:08:58+02:00** submit `submission_fable_v18_b13.jsonl` — fable v18: 0.6*vE+0.4*blend13 (freshest b8-family member)
   - HTTP 200 · response: `{'submission_id': 2192, 'status': 'success', 'score': 0.4876, 'previous_best': 0.4893, 'delta': -0.0016, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T08:14:42+02:00** submit `mega_penta.jsonl` — penta z(4879)+z(4763)+z(fable)+z(4858b)+z(b8) 1:1:1:1:2
+  - HTTP 200 · response: `{'submission_id': 2202, 'status': 'success', 'score': 0.4841, 'previous_best': 0.4893, 'delta': -0.0052, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+  - (merged in from a stash-pop conflict during a parallel-agent rebase — union resolution)

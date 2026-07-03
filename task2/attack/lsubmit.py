@@ -14,14 +14,15 @@ try:
         r = requests.post(f"{cfg.CISPA_LEADERBOARD_URL}/submit/{cfg.TASK_IDS[2]}",
                           headers={"X-API-Key": cfg.CISPA_API_KEY},
                           files={"file": (os.path.basename(f), fh, "application/octet-stream")},
-                          timeout=(10, 900))          # 10s connect, 15min read/upload (our upstream is ~0.5MB/s -> 270MB≈9min)
+                          timeout=(600, 600))         # BIG connect timeout: slow body-send trips the connect timer, not read
     try:
         b = r.json()
     except Exception:
         b = {"raw": r.text}
-    if isinstance(b, dict) and "detail" in b and "too recently" in str(b.get("detail", "")):
-        import re
-        m = re.search(r"(\d+)\s*second", str(b["detail"]))
+    import re
+    txt = str(b)
+    if r.status_code == 429 or "too recently" in txt.lower():
+        m = re.search(r"(\d+)\s*second", txt)
         print(f"COOLDOWN {m.group(1) if m else 120}"); sys.exit(0)
     sc = b.get("score") if isinstance(b, dict) else None
     if sc is not None:

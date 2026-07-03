@@ -12,7 +12,7 @@
 
 ## Current status
 
-- **Best public score: 0.9199** (submission id ~1544, file `submission_v10.npz` =
+- **Best public score: 0.9199** (submission id ~1544, file `submission_v11.npz`). v11 = v9 (EVA-02 N->M) with G->N variant "B" (L_A 7.08, q 0.9958) — higher L_A than gnA flips a few more, quality cost outweighed. Found via lottery.
   `submission_best.npz`). v10 = v9 (EVA-02 N→M) with a **higher-quality G→N**
   block (variant "A": moderate L_A 6.81, q 0.9967 vs v9's aggressive L_A 10 /
   q 0.993 — the higher quality won at sufficient flip). Found via the blind

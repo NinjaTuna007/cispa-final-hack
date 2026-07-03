@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.." || exit 1        # task2/
 LOCK=/tmp/mgi_lottery.lock
 LASTF=/tmp/mgi_last_submit_epoch
 LOG=attack/lottery_log.txt
-BEST=0.9199
+BEST=0.9216
 MAXWAIT=1200
 
 NOW=$(date +%s); LAST=$(cat "$LASTF" 2>/dev/null || echo 0); ELAPSED=$(( NOW-LAST ))
@@ -27,14 +27,7 @@ for f in submission/lottery/cand_gnB.npz submission/lottery/cand_gn*.npz submiss
 done
 [ -z "$CAND" ] && { echo "$(date '+%H:%M') no untested candidates"; exit 0; }
 B=$(basename "$CAND")
-
-# bandwidth gate: our ~270MB upload aborts if slower than ~2.3MB/s (server kills
-# connections >~2min). Measure a quick upload; skip if too slow (unless overdue).
-BPS=$(head -c 8000000 /dev/zero | curl -s -m 12 -o /dev/null -w "%{speed_upload}" -X POST --data-binary @- https://httpbin.org/post 2>/dev/null)
-BPS=${BPS%.*}; BPS=${BPS:-0}
-if [ "$BPS" -lt 2300000 ] && [ "$OVERDUE" -eq 0 ]; then
-  echo "$(date '+%H:%M') $B: upstream $((BPS/1000))KB/s too slow for 270MB (need ~2300KB/s), yielding"; exit 0
-fi
+# (uploads use a big connect timeout in lsubmit.py; slow upstream is fine)
 
 sub() { uv run --with requests python3 attack/lsubmit.py "$CAND" 2>/dev/null | tail -1; }
 R=$(sub)

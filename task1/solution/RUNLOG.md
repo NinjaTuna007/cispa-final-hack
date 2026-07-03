@@ -1305,6 +1305,14 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
   not translate into a better channel).
 - **blend12 final gate** (13 members incl. condsig v2, condfamt12,
   condfam64): winner UNCHANGED = b8+condrank_w2 train 0.4961 val 0.5153.
+- **condkgw (official-parity KGW/unigram channel on states 3/4, theory
+  LLR from fable's H100 S_g/S_u cache + our CUDA green bits): train
+  0.4717 / val 0.4237 — val collapse, KILLED.** (KGW family signal
+  reaches the blend via fable's own model, empirically calibrated.)
+- **~03:23: teammate submitted 0.4856 off-box (not this box) — new team
+  best.** Our queues kept losing cooldown races to their streak ("last
+  submission successful" 429s). Asked human for the teammate's 0.4856
+  file for the z-blend playbook (same as fable v7 -> 0.4798).
 - **GENERATOR-IDENTITY PROBE** (probe_genid.py, fp64 cache, 792 labeled
   spans): best-key rank-0 hit rate mean 0.68, only 7.6% of spans >=0.95.
   If organizers decoded with our exact 7B fp32 pass, gumbel spans would
@@ -1347,3 +1355,9 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
 
 - **2026-07-03T03:08:17+02:00** submit `scores_test_fable_b8_13.jsonl` — v28c fable_b8_13: z(fable):z(blend8) 1:3 — bisecting (0->0.4678, 1/3->0.4787, 1/2->0.4656)
   - HTTP 200 · response: `{'submission_id': 1546, 'status': 'success', 'score': 0.4798, 'previous_best': 0.4787, 'delta': 0.0011, 'improved': True, 'message': 'New best on this task. Score shown is on the public split; the final ranking uses the held out subset, revealed after submissions close.', '_status_code': 200}`
+
+- **2026-07-03T03:21:48+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 33 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T03:22:50+02:00** submit `scores_test_fable_b12_12.jsonl` — v29 fable_b12_12: z(fable):z(blend12) 1:2 — blend12 = b8 + condrank w2 (val 0.5153, local record)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 273 seconds before sending another submission.', '_status_code': 429}`

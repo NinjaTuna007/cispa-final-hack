@@ -1349,6 +1349,26 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
 - 328MB repo pull on the user's side was our score-file commits — pushed
   score jsonls are heavy; keep committing but expect slow syncs.
 
+## ~05:15-06:00 — friend-blend calibration round
+
+Blend scores (all vs team best 0.4893):
+| mix | public |
+|---|---|
+| fr70+b8 2:2 (watcher A) | 0.4827 |
+| fr70+fable+b8 2:1:2 (watcher B) | 0.4851 |
+| fr70:b8 3:1 | 0.4858 |
+| fr70:b8 5:1 | 0.4840 |
+| **fr63+b8 2:2 (watcher A)** | **0.4870 (+0.0107 over fr63 solo 0.4763!)** |
+
+LESSON: the 0.4763 model decorrelates FAR better with our family than
+the 0.487x line (0.487x is probably already a blend of theirs). Friend-
+heavy weighting of 0.4870 tops at 0.4858 — dilution either way. The
+promising direction: multi-member stacks centered on DIVERSE members.
+Queue5: quad z(0.4879)x2+z(0.4763)+z(fable)+z(b8)x2, tri 79/63/b8 2:1:1,
+tri 63x2/fable/b8x2. Watcher paused in favor of manual curation (its
+fixed 2:2 policy underperforms for strong friend files); friends/ folder
+polled manually each round. Friend files now: 0_4083..0_4879 (11 files).
+
 - **2026-07-03T01:49:23+02:00** submit `scores_test_hsmm_blend11.jsonl` — v27 blend11: blend8 members + hsmm-m3 (member train 0.4728/val 0.4796)
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 150 seconds before sending another submission.', '_status_code': 429}`
 
@@ -1441,3 +1461,57 @@ argmax/kgw caches, README). Validated: 1320 lines, schema OK.
 
 - **2026-07-03T04:57:25+02:00** submit `scores_test_fr_0_4870_A.jsonl` — fr_0_4870_A: z(friend 0.487):z(blend8) 2:2
   - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 175 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:00:48+02:00** submit `scores_test_fr_0_4870_A.jsonl` — fr_0_4870_A: z(friend 0.487):z(blend8) 2:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 275 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:05:55+02:00** submit `scores_test_fr_0_4870_A.jsonl` — fr_0_4870_A: z(friend 0.487):z(blend8) 2:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 280 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:11:03+02:00** submit `scores_test_fr_0_4870_A.jsonl` — fr_0_4870_A: z(friend 0.487):z(blend8) 2:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 289 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:16:33+02:00** submit `scores_test_fr_0_4870_A.jsonl` — fr_0_4870_A: z(friend 0.487):z(blend8) 2:2
+  - HTTP 200 · response: `{'submission_id': 1839, 'status': 'success', 'score': 0.4827, 'previous_best': 0.4893, 'delta': -0.0066, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:18:52+02:00** submit `scores_test_fr4870_31.jsonl` — fr4870_31: z(friend 0.4870):z(blend8) 3:1 — friend-heavy (2:2 gave 0.4827, diluted)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 148 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:21:47+02:00** submit `scores_test_fr4870_31.jsonl` — fr4870_31: z(friend 0.4870):z(blend8) 3:1 — friend-heavy (2:2 gave 0.4827, diluted)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 278 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:22:11+02:00** submit `scores_test_fr_0_4870_B.jsonl` — fr_0_4870_B: z(friend 0.487) + z(fable) + z(blend8) 2:1:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 254 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:27:13+02:00** submit `scores_test_fr_0_4870_B.jsonl` — fr_0_4870_B: z(friend 0.487) + z(fable) + z(blend8) 2:1:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 261 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:27:20+02:00** submit `scores_test_fr4870_31.jsonl` — fr4870_31: z(friend 0.4870):z(blend8) 3:1 — friend-heavy (2:2 gave 0.4827, diluted)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 254 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:32:11+02:00** submit `scores_test_fr_0_4870_B.jsonl` — fr_0_4870_B: z(friend 0.487) + z(fable) + z(blend8) 2:1:2
+  - HTTP 200 · response: `{'submission_id': 1877, 'status': 'success', 'score': 0.4851, 'previous_best': 0.4893, 'delta': -0.0042, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:32:24+02:00** submit `scores_test_fr4870_31.jsonl` — fr4870_31: z(friend 0.4870):z(blend8) 3:1 — friend-heavy (2:2 gave 0.4827, diluted)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 286 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:37:44+02:00** submit `scores_test_fr4870_31.jsonl` — fr4870_31: z(friend 0.4870):z(blend8) 3:1 — friend-heavy (2:2 gave 0.4827, diluted)
+  - HTTP 200 · response: `{'submission_id': 1890, 'status': 'success', 'score': 0.4858, 'previous_best': 0.4893, 'delta': -0.0034, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:40:28+02:00** submit `scores_test_fr_0_4763_A.jsonl` — fr_0_4763_A: z(friend 0.4763):z(blend8) 2:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 132 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:43:10+02:00** submit `scores_test_fr_0_4763_A.jsonl` — fr_0_4763_A: z(friend 0.4763):z(blend8) 2:2
+  - HTTP 200 · response: `{'submission_id': 1903, 'status': 'success', 'score': 0.487, 'previous_best': 0.4893, 'delta': -0.0022, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:43:39+02:00** submit `scores_test_fr4870_51.jsonl` — fr4870_51: z(friend 0.4870):z(blend8) 5:1
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 271 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:48:37+02:00** submit `scores_test_fr4870_51.jsonl` — fr4870_51: z(friend 0.4870):z(blend8) 5:1
+  - HTTP 200 · response: `{'submission_id': 1915, 'status': 'success', 'score': 0.484, 'previous_best': 0.4893, 'delta': -0.0053, 'improved': False, 'message': 'Submission accepted. Your previous best on this task still leads. Public-split score; final ranking uses the held out subset.', '_status_code': 200}`
+
+- **2026-07-03T05:49:02+02:00** submit `scores_test_fr_0_4763_B.jsonl` — fr_0_4763_B: z(friend 0.4763) + z(fable) + z(blend8) 2:1:2
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 274 seconds before sending another submission.', '_status_code': 429}`
+
+- **2026-07-03T05:51:20+02:00** submit `scores_test_quad_79_63_fable_b8.jsonl` — quad: z(0.4879)x2 + z(0.4763) + z(fable) + z(blend8)x2 — max decorrelation stack (fr63+b8 2:2 gave +0.0107 over solo)
+  - HTTP 429 · response: `{'detail': 'You submitted too recently (last submission successful). Wait 137 seconds before sending another submission.', '_status_code': 429}`

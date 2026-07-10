@@ -1,0 +1,7 @@
+# Image banks and raw dataset downloads are large — keep only code + docs in git.
+datasets/
+*.pt
+*.npy
+*.png
+_*.log
+__pycache__/

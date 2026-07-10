@@ -1,0 +1,43 @@
+model     tau repl_prec  repl_k  s_wrong  real_k est_real_score   Δbase
+/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/lookup/build_swap.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:219.)
+  bc = torch.from_numpy(np.ascontiguousarray(BANK[s:e])).float().div_(255)
+model1   0.04      0.90      29     0.17      47          0.620  +0.170
+model1   0.08      0.80      15     0.17      31          0.543  +0.093
+model1   0.12      1.00       4     0.00      21          0.540  +0.090
+
+model4   0.04      0.95      56     0.22      63          0.736  +0.216
+model4   0.08      0.97      33     0.09      54          0.711  +0.191
+model4   0.12      1.00      14     0.00      37          0.659  +0.139
+
+model5   0.04      0.88       8     0.19      24          0.534  +0.084
+model5   0.08      1.00       3     0.00       8          0.484  +0.034
+model5   0.12      0.00       0     0.00       3          0.439  -0.011
+
+model6   0.04      0.87      30     0.23      50          0.625  +0.175
+model6   0.08      0.90      20     0.22      41          0.601  +0.151
+model6   0.12      0.80      10     0.22      27          0.533  +0.083
+
+model8   0.04      0.93      15     0.06      50          0.640  +0.190
+model8   0.08      0.83       6     0.06      38          0.567  +0.117
+model8   0.12      1.00       4     0.00      23          0.549  +0.099
+
+model10  0.04      1.00       3     0.00       7          0.480  +0.030
+model10  0.08      1.00       1     0.00       1          0.454  +0.004
+model10  0.12      1.00       1     0.00       0          0.450  +0.000
+
+model12  0.04      1.00       8     0.00      11          0.497  +0.047
+model12  0.08      1.00       5     0.00       3          0.463  +0.013
+model12  0.12      1.00       2     0.00       2          0.459  +0.009
+
+model2   0.04      0.75      20     0.22      31          0.536  +0.086
+model2   0.08      0.71       7     0.23      18          0.496  +0.046
+model2   0.12      1.00       4     0.00      11          0.497  +0.047
+
+model3   0.04      0.00      19     0.24      20          0.417  -0.033
+model3   0.08      0.00       1     0.13       4          0.440  -0.010
+model3   0.12      0.00       0     0.00       0          0.450  +0.000
+
+model7   0.04      0.00      10     0.27       4          0.444  -0.006
+model7   0.08      0.00       0     0.00       0          0.450  +0.000
+model7   0.12      0.00       0     0.00       0          0.450  +0.000
+

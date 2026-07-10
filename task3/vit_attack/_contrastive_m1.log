@@ -1,0 +1,25 @@
+[model1] generating pairs...
+  train=10240 val=1024 (311s)
+  ep 1 loss=4.8517
+  ep 2 loss=3.9705
+  ep 3 loss=3.1716
+  ep 4 loss=2.6853
+  ep 5 loss=2.3684
+  ep 6 loss=2.0605
+  ep 7 loss=1.8213
+  ep 8 loss=1.6420
+  ep 9 loss=1.5053
+  ep10 loss=1.3663
+  ep11 loss=1.2536
+  ep12 loss=1.1382
+[model1] encoding bank...
+/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/vit_attack/contrastive.py:123: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:219.)
+  bc = torch.from_numpy(np.ascontiguousarray(BANK[s:e])).float().div_(255).to(DEV)
+  bank encoded (17s)
+
+[model1] HELD-OUT SHORTLIST RECALL (learned vs pixel):
+   @1    learned=0.143   pixel=0.359   Δ=-0.217
+   @32   learned=0.303   pixel=0.471   Δ=-0.168
+   @128  learned=0.378   pixel=0.511   Δ=-0.133
+   @512  learned=0.472   pixel=0.565   Δ=-0.094
+[model1] REAL-recon NN SSIM (learned shortlist): med=0.233 p75=0.288 p90=0.340  >0.6:0/128

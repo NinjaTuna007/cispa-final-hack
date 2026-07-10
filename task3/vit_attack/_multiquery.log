@@ -1,0 +1,30 @@
+building pixel bank (once)...
+/Users/michael/Documents/GitHub/cispa-worktrees/cispa-1/task3/vit_attack/multi_query_probe.py:44: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:219.)
+  bc = torch.from_numpy(np.ascontiguousarray(BANK[s:e])).float().div_(255)
+  ready (6s)
+
+model     @k   single   unionR   unionC     ΔR     ΔC
+model1    32    0.492    0.492    0.766 +0.000 +0.273
+model1   128    0.555    0.555    0.773 +0.000 +0.219
+model1   512    0.586    0.586    0.773 +0.000 +0.188
+
+model4    32    0.602    0.602    0.781 +0.000 +0.180
+model4   128    0.633    0.633    0.789 +0.000 +0.156
+model4   512    0.664    0.664    0.836 +0.000 +0.172
+
+model6    32    0.305    0.305    0.391 +0.000 +0.086
+model6   128    0.320    0.320    0.391 +0.000 +0.070
+model6   512    0.336    0.336    0.422 +0.000 +0.086
+
+model8    32    0.203    0.203    0.312 +0.000 +0.109
+model8   128    0.219    0.219    0.320 +0.000 +0.102
+model8   512    0.250    0.250    0.320 +0.000 +0.070
+
+model5    32    0.219    0.219    0.320 +0.000 +0.102
+model5   128    0.258    0.266    0.352 +0.008 +0.094
+model5   512    0.336    0.344    0.375 +0.008 +0.039
+
+model12   32    0.227    0.227    0.758 +0.000 +0.531
+model12  128    0.359    0.359    0.836 +0.000 +0.477
+model12  512    0.414    0.414    0.914 +0.000 +0.500
+
